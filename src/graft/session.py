@@ -16,7 +16,7 @@ import subprocess
 from . import invariants as inv
 from .merge import merge
 from .models import MODELS, detect
-from .store import open_store, schema_keys, stable, write
+from .store import copy, open_store, remove, schema_keys, stable, write
 
 
 def git(*args: str, cwd: str | None = None) -> str:
@@ -28,6 +28,8 @@ def merge_in_progress(repo: str) -> bool:
 
 
 def is_store(path: str) -> bool:
+    if path.endswith(".rl"):
+        return os.path.isfile(path)
     return (os.path.exists(os.path.join(path, "manifest.json")) and os.path.isdir(os.path.join(path, "wal"))) or \
         os.path.exists(os.path.join(path, ".cypherlite", "manifest.json"))
 
@@ -37,6 +39,9 @@ def conflicted_stores(repo: str) -> list[str]:
     out = git("diff", "--name-only", "--diff-filter=U", cwd=repo)
     roots = set()
     for path in filter(None, out.splitlines()):
+        if path.endswith(".rl"):                       # a single-file store is its own root
+            roots.add(path)
+            continue
         parts = path.split("/")
         for i in range(len(parts) - 1, 0, -1):
             candidate = "/".join(parts[:i])
@@ -60,10 +65,15 @@ class Session:
         slug = self.store.replace(os.sep, "__").replace("/", "__")
         self.dir = os.path.join(git("rev-parse", "--absolute-git-dir", cwd=self.repo), "graft", slug)
         self.model_name = model_name
+        self.ext = ".rl" if self.store.endswith(".rl") else ""
 
     # ------------------------------------------------------------- state
     def _path(self, *parts):
         return os.path.join(self.dir, *parts)
+
+    def _v(self, version: str) -> str:
+        """Where one version of the store (base, ours, theirs, merged) lives in the session."""
+        return self._path(version + self.ext)
 
     def prepare(self) -> None:
         """Export base / ours / theirs once per merge (re-exported if HEAD or MERGE_HEAD moved)."""
@@ -79,7 +89,7 @@ class Session:
             tmp = self._path("_export")
             os.makedirs(tmp, exist_ok=True)
             subprocess.run(["tar", "-x", "-C", tmp], input=tar, check=True)
-            shutil.move(os.path.join(tmp, self.store), self._path(side))
+            shutil.move(os.path.join(tmp, self.store), self._v(side))
             shutil.rmtree(tmp)
         json.dump(revs, open(meta, "w"))
 
@@ -97,20 +107,20 @@ class Session:
         return json.load(open(path)) if os.path.exists(path) else {}
 
     def model(self):
-        return MODELS[self.model_name] if self.model_name else detect(self._path("base"))
+        return MODELS[self.model_name] if self.model_name else detect(self._v("base"))
 
     # ------------------------------------------------------------- merge
     def run(self) -> dict:
         """Merge with the recorded decisions. On success the merged store replaces the working copy and is staged."""
         self.prepare()
         model = self.model()
-        result = merge(self._path("base"), self._path("ours"), self._path("theirs"),
+        result = merge(self._v("base"), self._v("ours"), self._v("theirs"),
                        resolver=model.resolver, decisions=self.decisions())
         violated = {}
-        merged = self._path("merged")
-        shutil.rmtree(merged, ignore_errors=True)
+        merged = self._v("merged")
+        remove(merged)
         if not result.conflicts:
-            write(merged, self._path("base"), result.nodes, result.rels)
+            write(merged, self._v("base"), result.nodes, result.rels)
             violated = inv.check(merged, model.invariants)
         if result.conflicts or violated:
             report = {"store": self.store, "model": model.name, "invariant_violations": violated,
@@ -119,8 +129,8 @@ class Session:
             self._write_conflict_graph(report)
             return {"merged": False, **report}
         target = os.path.join(self.repo, self.store)
-        shutil.rmtree(target, ignore_errors=True)
-        shutil.copytree(merged, target)
+        remove(target)
+        copy(merged, target)
         git("add", "-A", "--", self.store, cwd=self.repo)
         notes = [list(map(str, n)) for n in result.notes]
         shutil.rmtree(self.dir, ignore_errors=True)
@@ -135,7 +145,7 @@ class Session:
     def _match(self, side: str, key: list, var: str):
         """A MATCH clause binding `var` to the node with this key in one version, or None for unkeyed nodes."""
         label, value = key[0], key[1]
-        prop = schema_keys(self._path(side)).get(label)
+        prop = schema_keys(self._v(side)).get(label)
         if prop is None:
             return None
         return f"MATCH ({var}:`{label}`) WHERE toString({var}.`{prop}`) = ${var}_key", {f"{var}_key": value}
@@ -153,7 +163,7 @@ class Session:
             if not m:
                 return None
             query, params = f"{m[0]} RETURN properties(n) AS p", m[1]
-        conn = open_store(self._path(side))
+        conn = open_store(self._v(side))
         try:
             rows = conn.execute(query, params).fetchall()
         finally:
@@ -181,7 +191,7 @@ class Session:
         m = self._match(side, key, "n")
         if not m:
             return []
-        c = open_store(self._path(side))
+        c = open_store(self._v(side))
         try:
             rows = c.execute(m[0] + " MATCH (n)-[r]-(x) RETURN type(r) AS rel, startNode(r) = n AS out, "
                                     "labels(x) AS labels, properties(x) AS props", m[1]).fetchall()

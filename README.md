@@ -18,7 +18,7 @@ graft merged the Relate store memory (memory model, 19 nodes, 33 relationships) 
 | Criterion | Where it is answered |
 |---|---|
 | Relate and connected context | [How it uses Relate](#how-it-uses-relate): identity from the store's own uniqueness constraints, lineage from element IDs, referential integrity, invariants written in Cypher, the schema replayed from `schema-as-files`, all three codecs |
-| Functionality and completeness | `make test` (24 tests: every merge rule, the agent-memory model, real `git merge` → `graft resolve` → fresh clone on JSON, markdown and Parquet, the Claude Code hook and the MCP tools), `make demo`, `make bench` |
+| Functionality and completeness | `make test` (26 tests: every merge rule, the agent-memory model, real `git merge` → `graft resolve` → fresh clone on JSON, markdown, Parquet and single-file `.rl` stores, the Claude Code hook, the MCP tools, the viewer export), `make demo`, `make view`, `make bench` |
 | Usefulness | [Use case](#use-case): a failure that Relate's own docs list for the workflow they recommend, and that the Relate ideas list calls "deliberately deferred" |
 | Documentation and reproducibility | `make install && make test && make demo` from a fresh clone; `make bench` regenerates [bench/RESULTS.md](bench/RESULTS.md) |
 | Creativity | Three-way merge for embedded graph stores, with domain invariants and a chronological resolver for Relate's bitemporal memory model |
@@ -49,6 +49,8 @@ teams that branch per task.
 
 - **Mode: directory store.** The committed example ([examples/team-memory/](examples/team-memory/)) uses the `json`
   codec; Graft works the same with `markdown` and the default `parquet` (tested end to end).
+- **Also:** single-file `.rl` stores (same merge, tested end to end), and Relate's WebAssembly build, which runs the
+  [merge viewer](#see-a-merge-the-viewer) in the browser.
 - **Why this mode:** it's the mode Relate recommends for memory in git; a directory store is what branches change and
   what Graft merges. Graft reads base, ours and theirs from git, merges them through Relate's Python client, and
   writes a fresh store through Relate, so the result is always a valid store, never hand-edited files.
@@ -83,8 +85,9 @@ Prerequisites: Python 3.10+, git, and [uv](https://docs.astral.sh/uv/) (or `pip`
 
 ```bash
 make install     # .venv with graft, the MCP SDK and pytest (or: pip install -e '.[dev]')
-make test        # 24 tests, about 15 seconds
+make test        # 26 tests, about 15 seconds
 make demo        # git merge fails, graft resolve merges; then a real conflict, settled by an agent over MCP
+make view        # the merge viewer on http://localhost:8000 (Relate in the browser, as WebAssembly)
 make bench       # regenerate bench/RESULTS.md (about 15 minutes); make bench-quick for a short run
 ```
 
@@ -122,6 +125,24 @@ graft setup-claude            # merges into .claude/settings.json and .mcp.json;
 `make demo` part 2 runs this loop for real: two agents give Kim different full names, `git merge` fails, the hook
 reports conflict `property on Entity kim .name`, and the script, playing the agent, calls `graft_explain` and
 `graft_resolve` on the MCP server over stdio and picks the branch with the more recent episode.
+
+## See a merge: the viewer
+
+`graft view -o DIR` (during a merge, or `graft view BASE OURS THEIRS -o DIR`) writes a static page. The page runs
+Relate itself, as WebAssembly, in a worker: it loads base, ours, theirs, the merge, and the merge under each choice of
+each conflict into separate in-memory Relate stores, then draws and queries them with Cypher. Nothing is drawn straight from
+a file: every node and edge on screen came back from a `MATCH`.
+
+- **Base / Ours / Theirs / Merged**, with one layout for all four, so what changed stands still while it changes
+  colour: from ours (blue), from theirs (amber), written by the merge (green, moving), removed (faint), in conflict
+  (red ring). **Play merge** steps through them. A slot's facts stack in time order, so a rebuilt `SUPERSEDES` chain
+  reads top to bottom.
+- **Conflicts:** each one with its base, ours and theirs values, and a button per choice that shows the merge
+  `graft_resolve` would write.
+- **A Cypher console** against any version: current facts, correction chains, the invariants, provenance.
+
+[docs/](docs/) is the viewer for both of the demo's merges (`make view` regenerates and serves it). It loads
+`@relate/relate-wasm@1.0.1` and d3 from public CDNs, so it needs a network connection; it was checked in Chrome.
 
 ## Where the data lives
 
@@ -175,7 +196,8 @@ would leave two current facts in one slot**: without the invariant check they wo
   schemas get the generic merge plus whatever invariants you add.
 - **Keys:** labels whose nodes change need a uniqueness constraint (Relate's agent-memory model has one on every
   label); without one, Graft flags the change instead of guessing.
-- **Not yet supported:** single-file `.rl` stores.
+- **Single-file `.rl` stores** merge like directory stores. A `.rl` file has no schema files, so Graft rebuilds the
+  schema from `SHOW CONSTRAINTS` and `SHOW INDEXES`: node uniqueness constraints and node range indexes only.
 - **One merge at a time:** merge state is per store in `.git/graft/`; rebases and octopus merges are not handled.
 
 ## Built with

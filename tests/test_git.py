@@ -25,13 +25,26 @@ def graft(*args, cwd):
     return subprocess.run([sys.executable, "-m", "graft.cli", *args], cwd=cwd, capture_output=True, text=True)
 
 
+def schema(store):
+    c = open_store(store)
+    try:
+        return sorted(r["name"] for q in ("SHOW CONSTRAINTS", "SHOW INDEXES") for r in c.execute(q).fetchall()
+                      if r.get("type") != "LOOKUP")
+    finally:
+        c.close()
+
+
+def store_name(codec):
+    return "memory.rl" if codec == "rl" else "memory"                     # "rl": a single-file store
+
+
 def two_branch_repo(tmp_path, codec, ours, theirs):
     repo = tmp_path / "repo"
     repo.mkdir()
     sh("git init -q -b main && git config user.email t@t && git config user.name t", repo)
-    mem = str(repo / "memory")
+    mem = str(repo / store_name(codec))
     run(mem, memory_base(), codec)
-    assert graft("install", "memory", cwd=repo).returncode == 0
+    assert graft("install", store_name(codec), cwd=repo).returncode == 0
     sh("git add -A && git commit -qm base", repo)
     sh("git checkout -q -b agent-a", repo); run(mem, ours, codec); sh("git add -A && git commit -qm a", repo)
     sh("git checkout -q main && git checkout -q -b agent-b", repo); run(mem, theirs, codec); sh("git add -A && git commit -qm b", repo)
@@ -39,23 +52,25 @@ def two_branch_repo(tmp_path, codec, ours, theirs):
     return repo
 
 
-@pytest.mark.parametrize("codec", ["json", "markdown", "parquet"])
+@pytest.mark.parametrize("codec", ["json", "markdown", "parquet", "rl"])
 def test_merge_resolve_commit_clone(tmp_path, codec):
     repo = two_branch_repo(tmp_path, codec, [ADA], [LIN, NOOR])
     assert sh("git merge --no-edit agent-b", repo, check=False).returncode != 0      # git alone cannot merge it
-    r = graft("resolve", "memory", cwd=repo)
+    r = graft("resolve", store_name(codec), cwd=repo)
     assert r.returncode == 0, r.stdout + r.stderr
     sh("git commit -qm 'merge agent-b' --no-edit", repo)
     clone = tmp_path / "clone"
     sh(f"git clone -q {repo} {clone}", tmp_path)
-    store = str(clone / "memory")
-    assert codec_of(store) == codec                                            # the merge keeps the store's codec
-    oracle = str(tmp_path / "oracle")
+    store = str(clone / store_name(codec))
+    if codec != "rl":
+        assert codec_of(store) == codec                                        # the merge keeps the store's codec
+    oracle = str(tmp_path / ("oracle" + (".rl" if codec == "rl" else "")))
     sh(f"git -C {repo} worktree add -q {tmp_path}/wt main", repo)
-    copy_store(str(tmp_path / "wt" / "memory"), oracle)
+    copy_store(str(tmp_path / "wt" / store_name(codec)), oracle)
     run(oracle, [ADA, LIN, NOOR], codec)                                       # already in time order
     assert canonical(store) == canonical(oracle)
     assert check(store, INVARIANTS) == {}
+    assert schema(store) == schema(oracle)                                     # constraints and indexes survive
     c = open_store(store, read_only=False)                                     # the clone is a healthy, writable store
     c.execute("MERGE (:Entity:Person {key: 'zed', name: 'Zed'})")
     c.close()

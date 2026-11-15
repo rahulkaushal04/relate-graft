@@ -9,6 +9,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import shutil
 from typing import NamedTuple
 
 import relate
@@ -84,17 +85,58 @@ def snapshot(path: str, keys: dict[str, str]) -> tuple[dict, dict]:
     return nodes, rels
 
 
+def is_single_file(path: str) -> bool:
+    return path.endswith(".rl")
+
+
+def copy(src: str, dst: str) -> None:
+    """Copy a closed store whole: a .rl file, or a directory with its marker files."""
+    (shutil.copyfile if is_single_file(src) else shutil.copytree)(src, dst)
+
+
+def remove(path: str) -> None:
+    if os.path.isdir(path):
+        shutil.rmtree(path)
+    elif os.path.exists(path):
+        os.remove(path)
+
+
+def schema_statements(path: str) -> list[str]:
+    """The store's schema as Cypher. A directory store keeps it as files (schema-as-files); a .rl store does not, so
+    it is rebuilt from SHOW CONSTRAINTS and SHOW INDEXES."""
+    schema_file = os.path.join(path, ".cypherlite", "schema", "schema.cypher")
+    if os.path.exists(schema_file):
+        return [s.strip() for s in open(schema_file).read().split(";") if s.strip() and not s.strip().startswith("//")]
+    if not is_single_file(path):
+        return []
+    # shortcut: rebuilds node uniqueness constraints and node range indexes only, the kinds Relate's memory model
+    # uses; other constraint kinds need their own CREATE form here.
+    c = open_store(path)
+    try:
+        out = []
+        for r in c.execute("SHOW CONSTRAINTS").fetchall():
+            if r["type"] == "NODE_PROPERTY_UNIQUENESS":
+                props = ", ".join(f"n.`{p}`" for p in r["properties"])
+                out.append(f"CREATE CONSTRAINT `{r['name']}` IF NOT EXISTS FOR (n:`{r['labelsOrTypes'][0]}`) "
+                           f"REQUIRE ({props}) IS UNIQUE")
+        for r in c.execute("SHOW INDEXES").fetchall():
+            if r["type"] == "RANGE" and r["entityType"] == "NODE" and not r["owningConstraint"]:
+                props = ", ".join(f"n.`{p}`" for p in r["properties"])
+                out.append(f"CREATE INDEX `{r['name']}` IF NOT EXISTS FOR (n:`{r['labelsOrTypes'][0]}`) ON ({props})")
+        return out
+    finally:
+        c.close()
+
+
 def write(out: str, schema_from: str, nodes: dict, rels: dict) -> None:
-    """Write a fresh store through Relate, with the same codec and schema as `schema_from`."""
-    os.environ["RELATE_SNAPSHOT_FORMAT"] = codec(schema_from)
+    """Write a fresh store through Relate, with the same layout, codec and schema as `schema_from`."""
+    if not is_single_file(schema_from):
+        os.environ["RELATE_SNAPSHOT_FORMAT"] = codec(schema_from)
+    schema = schema_statements(schema_from)
     c = open_store(out, read_only=False)
     try:
-        schema_file = os.path.join(schema_from, ".cypherlite", "schema", "schema.cypher")
-        if os.path.exists(schema_file):
-            for stmt in open(schema_file).read().split(";"):
-                stmt = stmt.strip()
-                if stmt and not stmt.startswith("//"):
-                    c.execute(stmt)
+        for stmt in schema:
+            c.execute(stmt)
         eid = {}
         for k, n in nodes.items():
             labels = "".join(f":`{label}`" for label in n.labels)

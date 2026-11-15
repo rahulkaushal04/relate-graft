@@ -3,6 +3,7 @@
   python examples/demo.py                 run in a temporary repository and print each step
   python examples/demo.py --keep DIR      keep the demo repository at DIR
   python examples/demo.py --export DIR    also copy the merged store to DIR (used for examples/team-memory)
+  python examples/demo.py --view DIR      also write the merge viewer for both merges to DIR (used for docs/)
 
 Part 2: two agents disagree about the same property. Graft will not guess; the Claude Code hook reports the conflict,
 and an agent settles it through the Graft MCP server (here the script plays the agent, over a real stdio connection).
@@ -101,6 +102,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--keep")
     ap.add_argument("--export")
+    ap.add_argument("--view")
     a = ap.parse_args()
     repo = a.keep or tempfile.mkdtemp(prefix="graft-demo-")
     os.makedirs(repo, exist_ok=True)
@@ -129,6 +131,7 @@ def main():
     sh("git merge --no-edit agent-b", repo, check=False)
     print("   git cannot merge two versions of a one-line graph.json (Relate's docs list this; their remedy is to keep one side).")
 
+    scenarios = [capture(repo, "Two agents, one memory", PART1)]
     step("graft resolve memory")
     sh(f"{graft} resolve memory", repo)
     sh("git commit -qm 'merge agent-b (graft)'", repo, show=False)
@@ -156,13 +159,32 @@ def main():
     out = subprocess.run([sys.executable, "-m", "graft.cli", "hook"], input=hook, capture_output=True, text=True)
     print("   " + json.loads(out.stdout)["hookSpecificOutput"]["additionalContext"].replace("\n", "\n   "))
 
+    scenarios.append(capture(repo, "A real conflict", PART2))
     step("The agent resolves it through the Graft MCP server")
     as_agent(repo)
     sh("git commit -qm 'merge agent-d (graft, resolved by agent)'", repo, show=False)
     recall(mem)
     sh(f"{graft} check memory", repo)
 
+    if a.view:
+        from graft.view import write_view
+        print(f"\n   merge viewer written to {write_view(a.view, scenarios)}")
     print(f"\n   demo repository: {repo}" + ("" if a.keep else " (temporary)"))
+
+
+PART1 = ("Agent A and agent B each corrected who reviews releases and who owns the docs, on separate branches. git "
+         "cannot merge the store; Graft merges the graphs and rebuilds each slot's SUPERSEDES chain in time order.")
+PART2 = ("Two agents gave Kim different full names. Graft will not guess: it reports the conflict, with the episode "
+         "each branch learned the name from. Pick a side to see the merge an agent's graft_resolve would write.")
+
+
+def capture(repo, title, story):
+    """The merge as the viewer draws it, captured before it is resolved (from Graft's session state)."""
+    from graft.session import Session
+    from graft.view import scenario
+    s = Session(repo, "memory")
+    s.prepare()
+    return scenario(title, s._v("base"), s._v("ours"), s._v("theirs"), story=story)
 
 
 def export(mem, dest):

@@ -1,0 +1,72 @@
+"""`graft view`: a static page that shows a merge. Each version of the store (base, ours, theirs, merged, and the
+merge under each choice of each conflict) is exported to merge.json; the page loads every version into its own
+in-memory Relate store (Relate's WebAssembly build, in a worker) and draws and queries it with Cypher.
+"""
+from __future__ import annotations
+
+import datetime as dt
+import json
+import os
+import shutil
+
+from .merge import merge
+from .models import MODELS, detect
+from .store import schema_keys, snapshot
+
+STATIC = os.path.join(os.path.dirname(__file__), "viewer")
+
+
+def _value(v):
+    if isinstance(v, dt.datetime):
+        return {"$datetime": v.isoformat()}
+    if isinstance(v, (list, tuple)):
+        return [_value(x) for x in v]
+    if hasattr(v, "dimension"):                    # shortcut: vectors (embeddings) are dropped; the page draws, it
+        return None                                # does not search
+    return v if isinstance(v, (str, int, float, bool)) or v is None else str(v)
+
+
+def _key(k) -> str:
+    return json.dumps(list(k))
+
+
+def _graph(nodes: dict, rels: dict) -> dict:
+    clean = lambda props: {p: x for p, v in props.items() if (x := _value(v)) is not None}
+    return {"nodes": [{"k": _key(k), "labels": list(n.labels), "props": clean(n.props)} for k, n in nodes.items()],
+            "rels": [{"type": t, "s": _key(a), "e": _key(b), "props": clean(r.props)} for (t, a, b), r in rels.items()]}
+
+
+def _element(key) -> dict:
+    if len(key) == 3 and isinstance(key[1], (tuple, list)):
+        return {"rel": {"type": key[0], "s": _key(key[1]), "e": _key(key[2])}}
+    return {"node": _key(key)}
+
+
+def scenario(title: str, base: str, ours: str, theirs: str, model_name: str | None = None,
+             decisions: dict | None = None, story: str = "") -> dict:
+    """One merge, ready to draw: the three inputs, the merge, and the merge under every choice of every conflict."""
+    model = MODELS[model_name] if model_name else detect(base)
+    keys = schema_keys(base)
+    run = lambda d: merge(base, ours, theirs, resolver=model.resolver, decisions=d)
+    result = run(decisions or {})
+    conflicts = []
+    for c in result.conflicts:
+        outcomes = {}
+        for choice in c.choices:
+            r = run({**(decisions or {}), c.id: choice})
+            outcomes[choice] = {"graph": _graph(r.nodes, r.rels), "open": [x.id for x in r.conflicts]}
+        conflicts.append({"id": c.id, "kind": c.kind, "detail": c.detail, "choices": list(c.choices),
+                          **_element(c.key), "outcomes": outcomes})
+    return {"title": title, "story": story, "model": model.name,
+            "versions": {"base": _graph(*snapshot(base, keys)), "ours": _graph(*snapshot(ours, keys)),
+                         "theirs": _graph(*snapshot(theirs, keys)), "merged": _graph(result.nodes, result.rels)},
+            "conflicts": conflicts, "notes": [list(map(str, n)) for n in result.notes]}
+
+
+def write_view(out: str, scenarios: list[dict]) -> str:
+    os.makedirs(out, exist_ok=True)
+    for name in os.listdir(STATIC):
+        shutil.copy(os.path.join(STATIC, name), os.path.join(out, name))
+    with open(os.path.join(out, "merge.json"), "w") as f:
+        json.dump({"scenarios": scenarios}, f, indent=1)
+    return os.path.join(out, "index.html")

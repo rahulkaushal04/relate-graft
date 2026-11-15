@@ -38,10 +38,10 @@ def status(repo: str = ".") -> dict:
 
 
 def install(store: str, repo: str = ".") -> str:
-    """Mark the store's files as binary for git, so a conflicted merge never writes conflict markers into them."""
+    """Mark the store's file(s) as binary for git, so a conflicted merge never writes conflict markers into them."""
     root = git("rev-parse", "--show-toplevel", cwd=repo)
     rel = os.path.relpath(os.path.abspath(os.path.join(repo, store)), root).replace(os.sep, "/")
-    line = f"{rel}/** binary\n"
+    line = f"{rel} binary\n" if rel.endswith(".rl") else f"{rel}/** binary\n"
     path = os.path.join(root, ".gitattributes")
     existing = open(path).read() if os.path.exists(path) else ""
     if line not in existing:

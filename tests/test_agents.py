@@ -112,3 +112,19 @@ def test_mcp_tools_resolve_a_conflict(tmp_path, monkeypatch):
     assert name_in(str(repo / "memory")) == "Ada L."
     assert sh("git diff --name-only --diff-filter=U", repo).stdout == ""
     assert mcp_server.graft_status()["stores"] == []
+
+
+def test_view_exports_every_version_and_each_choice(tmp_path):
+    repo = conflicted(tmp_path)
+    out = tmp_path / "view"
+    r = graft("view", "-o", str(out), cwd=repo)
+    assert r.returncode == 0, r.stderr
+    assert {p.name for p in out.iterdir()} == {"index.html", "viewer.js", "worker.js", "merge.json"}
+    (sc,) = json.loads((out / "merge.json").read_text())["scenarios"]
+    assert set(sc["versions"]) == {"base", "ours", "theirs", "merged"}
+    (c,) = sc["conflicts"]
+    name = lambda g: next(n["props"]["name"] for n in g["nodes"] if n["k"] == c["node"])
+    assert name(c["outcomes"]["ours"]["graph"]) == "Ada L." and name(c["outcomes"]["theirs"]["graph"]) == "Ada Lovelace"
+    assert c["outcomes"]["theirs"]["open"] == []
+    fact = next(n for n in sc["versions"]["merged"]["nodes"] if "Fact" in n["labels"])
+    assert "$datetime" in fact["props"]["recordedAt"] and "embedding" not in fact["props"]

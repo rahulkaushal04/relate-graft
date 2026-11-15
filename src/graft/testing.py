@@ -3,9 +3,8 @@ agent-memory guide does (https://relatedb.ai/docs/guides/agents/model-agent-memo
 from __future__ import annotations
 
 import os
-import shutil
 
-from .store import open_store
+from .store import copy, open_store
 
 MEMORY_SCHEMA = [
     "CREATE CONSTRAINT entity_key IF NOT EXISTS FOR (e:Entity) REQUIRE e.key IS UNIQUE",
@@ -34,7 +33,8 @@ FOREACH (o IN CASE WHEN old IS NULL THEN [] ELSE [old] END |
 
 def run(path: str, statements, codec: str = "json") -> None:
     """Open (or create) a store and run (statement, params) pairs, then close it so it checkpoints."""
-    os.environ["RELATE_SNAPSHOT_FORMAT"] = codec
+    if not path.endswith(".rl"):
+        os.environ["RELATE_SNAPSHOT_FORMAT"] = codec
     c = open_store(path, read_only=False)
     try:
         for stmt, params in statements:
@@ -50,7 +50,7 @@ def run(path: str, statements, codec: str = "json") -> None:
 
 def copy_store(src: str, dst: str) -> None:
     """Copy a closed store whole (marker files included), as git would commit it."""
-    shutil.copytree(src, dst)
+    copy(src, dst)
 
 
 def entity(key: str, label: str = "Person"):
