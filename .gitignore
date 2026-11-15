@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+dist/
+build/
+*.egg-info/
+graft-conflicts.json
+# Relate stores are committed WHOLE, including .cypherlite.lock and .cypherlite.writer:
+# they mark the directory's storage role, and a clone without them fails to open.

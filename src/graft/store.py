@@ -1,0 +1,118 @@
+"""Reading and writing Relate stores for merging.
+
+Identity: a node's key is (label, value) for a label that has a single-property uniqueness constraint in the
+store's schema. Nodes with no keyed label are identified by a content hash, which is only safe for nodes that
+never change (the merge flags any change to them). Relationships are keyed by (type, start key, end key).
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+from typing import NamedTuple
+
+import relate
+
+
+class Node(NamedTuple):
+    eid: str            # Relate element id: lineage (same key + new eid = the node was re-created)
+    labels: tuple
+    props: dict
+
+
+class Rel(NamedTuple):
+    ends: tuple         # (start eid, end eid) as seen in that version
+    props: dict
+
+
+def open_store(path: str, read_only: bool = True):
+    return relate.connect(path, read_only=read_only)
+
+
+def codec(path: str) -> str:
+    """The store's snapshot codec. JSON and Parquet stores keep manifest.json at the root; markdown stores keep it
+    under .cypherlite/ (the root holds one note per node)."""
+    for manifest in (os.path.join(path, "manifest.json"), os.path.join(path, ".cypherlite", "manifest.json")):
+        if os.path.exists(manifest):
+            return json.load(open(manifest)).get("codec", "parquet")
+    return "parquet"
+
+
+def stable(value) -> str:
+    """Comparable form of any property value (datetimes and typed vectors included)."""
+    return json.dumps(value, sort_keys=True, default=str)
+
+
+def schema_keys(path: str) -> dict[str, str]:
+    """label -> key property, from single-property uniqueness constraints."""
+    c = open_store(path)
+    try:
+        rows = c.execute(
+            "SHOW CONSTRAINTS YIELD labelsOrTypes, properties, type "
+            "RETURN labelsOrTypes AS l, properties AS p, type AS t").fetchall()
+    finally:
+        c.close()
+    return {r["l"][0]: r["p"][0] for r in rows if "UNIQUE" in str(r["t"]).upper() and len(r["p"]) == 1}
+
+
+def node_key(labels, props, keys) -> tuple:
+    keyed = sorted(label for label in labels if label in keys)
+    if keyed:
+        return (keyed[0], str(props.get(keys[keyed[0]])))
+    digest = hashlib.sha1(stable(props).encode()).hexdigest()[:16]
+    return ("~" + "|".join(sorted(labels)), digest)
+
+
+def is_unkeyed(key: tuple) -> bool:
+    return key[0].startswith("~")
+
+
+def snapshot(path: str, keys: dict[str, str]) -> tuple[dict, dict]:
+    c = open_store(path)
+    try:
+        nodes, key_of = {}, {}
+        for r in c.execute("MATCH (n) RETURN elementId(n) AS id, labels(n) AS l, properties(n) AS p").fetchall():
+            k = node_key(r["l"], r["p"], keys)
+            nodes[k] = Node(r["id"], tuple(sorted(r["l"])), r["p"])
+            key_of[r["id"]] = k
+        rels = {}
+        for r in c.execute("MATCH (a)-[x]->(b) RETURN type(x) AS t, elementId(a) AS a, "
+                           "elementId(b) AS b, properties(x) AS p").fetchall():
+            rels[(r["t"], key_of[r["a"]], key_of[r["b"]])] = Rel((r["a"], r["b"]), r["p"])
+    finally:
+        c.close()
+    return nodes, rels
+
+
+def write(out: str, schema_from: str, nodes: dict, rels: dict) -> None:
+    """Write a fresh store through Relate, with the same codec and schema as `schema_from`."""
+    os.environ["RELATE_SNAPSHOT_FORMAT"] = codec(schema_from)
+    c = open_store(out, read_only=False)
+    try:
+        schema_file = os.path.join(schema_from, ".cypherlite", "schema", "schema.cypher")
+        if os.path.exists(schema_file):
+            for stmt in open(schema_file).read().split(";"):
+                stmt = stmt.strip()
+                if stmt and not stmt.startswith("//"):
+                    c.execute(stmt)
+        eid = {}
+        for k, n in nodes.items():
+            labels = "".join(f":`{label}`" for label in n.labels)
+            eid[k] = c.execute(f"CREATE (n{labels}) SET n = $p RETURN elementId(n) AS id", {"p": n.props}).fetchall()[0]["id"]
+        for (rtype, a, b), r in rels.items():
+            c.execute(f"MATCH (a), (b) WHERE elementId(a) = $a AND elementId(b) = $b "
+                      f"CREATE (a)-[r:`{rtype}`]->(b) SET r = $p", {"a": eid[a], "b": eid[b], "p": r.props})
+        if hasattr(c, "commit"):
+            try:
+                c.commit()
+            except Exception:
+                pass
+    finally:
+        c.close()
+
+
+def canonical(path: str) -> tuple:
+    """Order- and id-independent view of a store, for comparing merge results."""
+    nodes, rels = snapshot(path, schema_keys(path))
+    return (tuple(sorted((str(k), stable(sorted(n.labels)), stable(n.props)) for k, n in nodes.items())),
+            tuple(sorted((str(k), stable(r.props)) for k, r in rels.items())))

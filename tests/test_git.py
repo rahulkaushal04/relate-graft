@@ -1,0 +1,74 @@
+"""End to end with real git: branches, `git merge`, `graft resolve`, commit, fresh clone, open."""
+import json
+import os
+import subprocess
+import sys
+
+import pytest
+
+from graft.invariants import check
+from graft.models.memory import INVARIANTS
+from graft.store import canonical, open_store
+from graft.store import codec as codec_of
+from graft.testing import copy_store, fact, memory_base, run
+
+ADA = fact("a-f1", "a-e1", "A", "2026-03-10T09:00:00Z", "relate/release-reviewer", ["ada", "relate"], "Ada reviews releases.")
+LIN = fact("b-f1", "b-e1", "B", "2026-03-12T09:00:00Z", "relate/release-reviewer", ["lin", "relate"], "Lin reviews releases.")
+NOOR = fact("b-f2", "b-e2", "B", "2026-03-13T09:00:00Z", "docs/owner", ["noor", "docs"], "Noor owns the docs.")
+
+
+def sh(cmd, cwd, check=True):
+    return subprocess.run(cmd, cwd=cwd, shell=True, capture_output=True, text=True, check=check)
+
+
+def graft(*args, cwd):
+    return subprocess.run([sys.executable, "-m", "graft.cli", *args], cwd=cwd, capture_output=True, text=True)
+
+
+def two_branch_repo(tmp_path, codec, ours, theirs):
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    sh("git init -q -b main && git config user.email t@t && git config user.name t", repo)
+    mem = str(repo / "memory")
+    run(mem, memory_base(), codec)
+    assert graft("install", "memory", cwd=repo).returncode == 0
+    sh("git add -A && git commit -qm base", repo)
+    sh("git checkout -q -b agent-a", repo); run(mem, ours, codec); sh("git add -A && git commit -qm a", repo)
+    sh("git checkout -q main && git checkout -q -b agent-b", repo); run(mem, theirs, codec); sh("git add -A && git commit -qm b", repo)
+    sh("git checkout -q agent-a", repo)
+    return repo
+
+
+@pytest.mark.parametrize("codec", ["json", "markdown", "parquet"])
+def test_merge_resolve_commit_clone(tmp_path, codec):
+    repo = two_branch_repo(tmp_path, codec, [ADA], [LIN, NOOR])
+    assert sh("git merge --no-edit agent-b", repo, check=False).returncode != 0      # git alone cannot merge it
+    r = graft("resolve", "memory", cwd=repo)
+    assert r.returncode == 0, r.stdout + r.stderr
+    sh("git commit -qm 'merge agent-b' --no-edit", repo)
+    clone = tmp_path / "clone"
+    sh(f"git clone -q {repo} {clone}", tmp_path)
+    store = str(clone / "memory")
+    assert codec_of(store) == codec                                            # the merge keeps the store's codec
+    oracle = str(tmp_path / "oracle")
+    sh(f"git -C {repo} worktree add -q {tmp_path}/wt main", repo)
+    copy_store(str(tmp_path / "wt" / "memory"), oracle)
+    run(oracle, [ADA, LIN, NOOR], codec)                                       # already in time order
+    assert canonical(store) == canonical(oracle)
+    assert check(store, INVARIANTS) == {}
+    c = open_store(store, read_only=False)                                     # the clone is a healthy, writable store
+    c.execute("MERGE (:Entity:Person {key: 'zed', name: 'Zed'})")
+    c.close()
+
+
+def test_real_conflict_leaves_store_intact_and_reports(tmp_path):
+    rename = lambda name: [("MATCH (e:Entity {key: 'ada'}) SET e.name = $n", {"n": name})]
+    repo = two_branch_repo(tmp_path, "json", rename("Ada L."), rename("Ada Lovelace"))
+    sh("git merge --no-edit agent-b", repo, check=False)
+    r = graft("resolve", "memory", cwd=repo)
+    assert r.returncode == 1 and "NOT merged" in r.stdout
+    report = json.load(open(repo / "graft-conflicts.json"))
+    assert report["conflicts"][0]["kind"] == "property" and report["conflicts"][0]["detail"] == "name"
+    graph = open(repo / "memory" / "graph.json").read()
+    assert "<<<<<<<" not in graph                                               # binary attribute: no conflict markers
+    open_store(str(repo / "memory")).close()                                   # and the store still opens
