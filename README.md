@@ -8,8 +8,9 @@ corrections in time, checks the memory's own invariants, and never writes a brok
 $ git merge agent-b
 CONFLICT (content): Merge conflict in memory/graph.json
 $ graft resolve memory
-graft: merged memory (memory model): 19 nodes, 33 relationships
-  note: chronological slot chain ('relate/release-reviewer', 3)
+graft merged the Relate store memory (memory model, 19 nodes, 33 relationships) and staged it. Commit to finish the merge.
+  note: chronological slot chain docs/owner 2
+  note: chronological slot chain relate/release-reviewer 3
 ```
 
 ## For judges
@@ -17,7 +18,7 @@ graft: merged memory (memory model): 19 nodes, 33 relationships
 | Criterion | Where it is answered |
 |---|---|
 | Relate and connected context | [How it uses Relate](#how-it-uses-relate): identity from the store's own uniqueness constraints, lineage from element IDs, referential integrity, invariants written in Cypher, the schema replayed from `schema-as-files`, all three codecs |
-| Functionality and completeness | `make test` (19 tests: every merge rule, the agent-memory model, real `git merge` → `graft resolve` → fresh clone on JSON, markdown and Parquet), `make demo`, `make bench` |
+| Functionality and completeness | `make test` (24 tests: every merge rule, the agent-memory model, real `git merge` → `graft resolve` → fresh clone on JSON, markdown and Parquet, the Claude Code hook and the MCP tools), `make demo`, `make bench` |
 | Usefulness | [Use case](#use-case): a failure that Relate's own docs list for the workflow they recommend, and that the Relate ideas list calls "deliberately deferred" |
 | Documentation and reproducibility | `make install && make test && make demo` from a fresh clone; `make bench` regenerates [bench/RESULTS.md](bench/RESULTS.md) |
 | Creativity | Three-way merge for embedded graph stores, with domain invariants and a chronological resolver for Relate's bitemporal memory model |
@@ -81,9 +82,9 @@ How the merge uses the graph:
 Prerequisites: Python 3.10+, git, and [uv](https://docs.astral.sh/uv/) (or `pip`).
 
 ```bash
-make install     # .venv with graft and pytest (or: pip install -e '.[dev]')
-make test        # 19 tests, about 10 seconds
-make demo        # two agents, two branches: git merge fails, graft resolve merges
+make install     # .venv with graft, the MCP SDK and pytest (or: pip install -e '.[dev]')
+make test        # 24 tests, about 15 seconds
+make demo        # git merge fails, graft resolve merges; then a real conflict, settled by an agent over MCP
 make bench       # regenerate bench/RESULTS.md (about 15 minutes); make bench-quick for a short run
 ```
 
@@ -92,11 +93,35 @@ In your own repository:
 ```bash
 graft install memory          # once: mark the store's files binary so git never writes conflict markers into them
 git merge other-branch        # git reports a conflict in memory/
-graft resolve memory          # merge the store semantically and stage it; or write graft-conflicts.json and stop
+graft resolve memory          # merge the store semantically and stage it; or list the conflicts and stop
+graft explain <id>            # a conflict: base / ours / theirs values, and the evidence each branch added
+graft resolve memory --choose <id>=theirs
 git commit
 ```
 
 Outside git: `graft merge BASE OURS THEIRS -o OUT`. To check a store's invariants: `graft check memory`.
+
+## With agents (Claude Code)
+
+```bash
+pip install 'relate-graft[mcp]'
+graft setup-claude            # merges into .claude/settings.json and .mcp.json; adds .claude/skills/graft
+```
+
+- **Hook.** `graft hook` runs after every Bash call (registered on `PostToolUse` and `PostToolUseFailure`, since a
+  conflicted `git merge` exits non-zero). It does nothing unless a git merge is in progress with a Relate store in
+  it. Then it merges what it can, stages it, and tells the agent in `additionalContext`: merged, or the open
+  conflicts with their IDs.
+- **MCP server** (`graft mcp`, stdio): `graft_status`, `graft_explain(conflict_id)` and
+  `graft_resolve(conflict_id, choice)`. `graft_explain` returns the connected context the agent needs to decide: the
+  neighbours each branch added since the base, for memory the episodes a fact came `FROM` or that `MENTION` an
+  entity. Graft never guesses a real conflict; the agent decides, with evidence, and the decision is recorded.
+- **Merge state** lives in `.git/graft/<store>/` (never committed): the three exported versions, `decisions.json`,
+  `report.json`, and the same report as a small Relate store, `(:Merge)-[:HAS]->(:Conflict)`, queryable with Cypher.
+
+`make demo` part 2 runs this loop for real: two agents give Kim different full names, `git merge` fails, the hook
+reports conflict `property on Entity kim .name`, and the script, playing the agent, calls `graft_explain` and
+`graft_resolve` on the MCP server over stdio and picks the branch with the more recent episode.
 
 ## Where the data lives
 
@@ -151,6 +176,7 @@ would leave two current facts in one slot**: without the invariant check they wo
 - **Keys:** labels whose nodes change need a uniqueness constraint (Relate's agent-memory model has one on every
   label); without one, Graft flags the change instead of guessing.
 - **Not yet supported:** single-file `.rl` stores.
+- **One merge at a time:** merge state is per store in `.git/graft/`; rebases and octopus merges are not handled.
 
 ## Built with
 

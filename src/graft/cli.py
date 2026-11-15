@@ -1,13 +1,19 @@
 """graft: semantic three-way merge for Relate stores.
 
-  graft install <store>                      prepare a git repo (store files marked binary)
-  graft resolve <store> [--model M]          during a conflicted `git merge`: merge the store and stage it
-  graft merge <base> <ours> <theirs> -o OUT  merge three store directories outside git
-  graft check <store> [--model M]            run a model's invariants on a store
+  graft install <store>                          prepare a git repo (store files marked binary)
+  graft resolve <store> [--choose ID=CHOICE]...  during a conflicted `git merge`: merge the store and stage it
+  graft status                                   open merges and their conflicts (JSON)
+  graft explain <conflict id>                    one conflict: each side's value and the evidence each branch added
+  graft merge <base> <ours> <theirs> -o OUT      merge three store directories outside git
+  graft check <store> [--model M]                run a model's invariants on a store
+  graft setup-claude                             register the Claude Code hook, MCP server and skill in this repo
+  graft hook                                     (Claude Code hook entry point; reads hook JSON on stdin)
+  graft mcp                                      run the MCP server on stdio
 """
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 
 from . import gitops, invariants
@@ -21,16 +27,44 @@ def main(argv: list[str] | None = None) -> int:
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("install"); p.add_argument("store")
     p = sub.add_parser("resolve"); p.add_argument("store"); p.add_argument("--model", choices=sorted(MODELS))
+    p.add_argument("--choose", action="append", default=[], metavar="ID=CHOICE")
+    sub.add_parser("status")
+    p = sub.add_parser("explain"); p.add_argument("conflict_id")
     p = sub.add_parser("merge"); p.add_argument("base"); p.add_argument("ours"); p.add_argument("theirs")
     p.add_argument("-o", "--out", required=True); p.add_argument("--model", choices=sorted(MODELS))
     p = sub.add_parser("check"); p.add_argument("store"); p.add_argument("--model", choices=sorted(MODELS))
+    sub.add_parser("setup-claude"); sub.add_parser("hook"); sub.add_parser("mcp")
     a = ap.parse_args(argv)
 
     if a.cmd == "install":
-        gitops.install(a.store)
+        print(f"{gitops.install(a.store)}/** marked binary in .gitattributes; commit it with the store")
         return 0
     if a.cmd == "resolve":
-        return gitops.resolve(a.store, a.model)
+        from .hook import summarize
+        outcome = gitops.resolve(a.store, a.model, a.choose)
+        print(summarize([outcome]))
+        return 0 if outcome["merged"] else 1
+    if a.cmd == "status":
+        print(json.dumps(gitops.status(), indent=2, default=str))
+        return 0
+    if a.cmd == "explain":
+        for s in gitops.open_sessions():
+            if any(c["id"] == a.conflict_id for c in s.report().get("conflicts", [])):
+                print(json.dumps(s.explain(a.conflict_id), indent=2, default=str))
+                return 0
+        print(f"no open conflict {a.conflict_id}", file=sys.stderr)
+        return 1
+    if a.cmd == "setup-claude":
+        from .claude import setup
+        print("wrote " + ", ".join(setup()) + "; restart Claude Code to load the hook and MCP server")
+        return 0
+    if a.cmd == "hook":
+        from .hook import main as hook
+        return hook()
+    if a.cmd == "mcp":
+        from .mcp_server import main as serve
+        serve()
+        return 0
     if a.cmd == "check":
         model = MODELS[a.model] if a.model else detect(a.store)
         bad = invariants.check(a.store, model.invariants)
@@ -40,7 +74,7 @@ def main(argv: list[str] | None = None) -> int:
     result = merge(a.base, a.ours, a.theirs, resolver=model.resolver)
     if result.conflicts:
         for c in result.conflicts:
-            print(f"conflict {c.kind:24} {c.key} {c.detail}")
+            print(f"conflict {c.id} {c.kind:24} {c.key} {c.detail}")
         return 1
     write(a.out, a.base, result.nodes, result.rels)
     bad = invariants.check(a.out, model.invariants)

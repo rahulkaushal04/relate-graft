@@ -1,0 +1,114 @@
+"""The agent-facing pieces: decisions, explain, the Claude Code hook, setup-claude and the MCP server."""
+import json
+import subprocess
+import sys
+
+import anyio
+
+from graft.store import open_store
+from graft.testing import fact
+from test_git import ADA, LIN, NOOR, graft, sh, two_branch_repo
+
+
+def renamed(name, fact_id, at, session):
+    """A branch that renames ada and records the episode it learned the new name from."""
+    return [("MATCH (e:Entity {key: 'ada'}) SET e.name = $n", {"n": name}),
+            fact(fact_id, fact_id.replace("f", "e"), session, at, "people/ada/name", ["ada"], f"Ada goes by {name}")]
+
+
+def conflicted(tmp_path):
+    repo = two_branch_repo(tmp_path, "json", renamed("Ada L.", "a-f9", "2026-03-10T09:00:00Z", "A"),
+                           renamed("Ada Lovelace", "b-f9", "2026-03-14T09:00:00Z", "B"))
+    sh("git merge --no-edit agent-b", repo, check=False)
+    return repo
+
+
+def name_in(store):
+    c = open_store(store)
+    try:
+        return c.execute("MATCH (e:Entity {key: 'ada'}) RETURN e.name AS n").fetchall()[0]["n"]
+    finally:
+        c.close()
+
+
+def test_explain_shows_each_branchs_evidence(tmp_path):
+    repo = conflicted(tmp_path)
+    assert graft("resolve", "memory", cwd=repo).returncode == 1
+    (c,) = json.loads(graft("status", cwd=repo).stdout)["stores"][0]["conflicts"]
+    assert c["values"] == {"base": "Ada", "ours": "Ada L.", "theirs": "Ada Lovelace"}
+    ev = json.loads(graft("explain", c["id"], cwd=repo).stdout)["evidence_added_since_base"]
+    texts = {side: {n["properties"].get("text") for n in ev[side]} for side in ev}
+    assert "Ada goes by Ada L." in texts["ours"] and "Ada goes by Ada Lovelace" in texts["theirs"]
+    assert "Ada goes by Ada Lovelace" not in texts["ours"]
+
+
+def test_decision_resolves_and_survives_clone(tmp_path):
+    repo = conflicted(tmp_path)
+    graft("resolve", "memory", cwd=repo)
+    cid = json.loads(graft("status", cwd=repo).stdout)["stores"][0]["conflicts"][0]["id"]
+    r = graft("resolve", "memory", "--choose", f"{cid}=theirs", cwd=repo)
+    assert r.returncode == 0, r.stdout + r.stderr
+    sh("git commit -qm merge --no-edit", repo)
+    sh(f"git clone -q {repo} {tmp_path}/clone", tmp_path)
+    assert name_in(str(tmp_path / "clone" / "memory")) == "Ada Lovelace"
+    assert graft("check", str(tmp_path / "clone" / "memory"), cwd=tmp_path).returncode == 0
+
+
+def hook(repo, event="PostToolUseFailure"):
+    payload = {"hook_event_name": event, "cwd": str(repo), "tool_name": "Bash",
+               "tool_input": {"command": "git merge agent-b"}}
+    return subprocess.run([sys.executable, "-m", "graft.cli", "hook"], input=json.dumps(payload),
+                          capture_output=True, text=True)
+
+
+def test_hook_merges_clean_stores_and_reports_conflicts(tmp_path):
+    (tmp_path / "clean").mkdir()
+    clean = two_branch_repo(tmp_path / "clean", "json", [ADA], [LIN, NOOR])
+    assert sh("git merge --no-edit agent-b", clean, check=False).returncode != 0
+    ctx = json.loads(hook(clean).stdout)["hookSpecificOutput"]
+    assert "merged the Relate store memory" in ctx["additionalContext"]
+    assert sh("git diff --name-only --diff-filter=U", clean).stdout == ""     # staged: ready to commit
+
+    repo = conflicted(tmp_path)
+    out = hook(repo)
+    assert out.returncode == 0, out.stderr
+    ctx = json.loads(out.stdout)["hookSpecificOutput"]
+    assert ctx["hookEventName"] == "PostToolUseFailure"
+    assert "NOT merged" in ctx["additionalContext"] and "graft_resolve" in ctx["additionalContext"]
+
+    sh("git merge --abort", repo)
+    assert hook(repo).stdout == ""                     # no merge in progress: silent
+    assert hook(tmp_path).stdout == ""                 # not a git repository: silent
+
+
+def test_setup_claude_keeps_existing_config(tmp_path):
+    repo = tmp_path / "r"
+    repo.mkdir()
+    sh("git init -q", repo)
+    (repo / ".claude").mkdir()
+    (repo / ".claude" / "settings.json").write_text(json.dumps({"permissions": {"allow": ["Bash(ls)"]}}))
+    (repo / ".mcp.json").write_text(json.dumps({"mcpServers": {"other": {"command": "x"}}}))
+    for _ in range(2):                                 # idempotent
+        assert graft("setup-claude", cwd=repo).returncode == 0
+    settings = json.loads((repo / ".claude" / "settings.json").read_text())
+    assert settings["permissions"] == {"allow": ["Bash(ls)"]}
+    for event in ("PostToolUse", "PostToolUseFailure"):
+        assert len(settings["hooks"][event]) == 1 and settings["hooks"][event][0]["matcher"] == "Bash"
+    assert set(json.loads((repo / ".mcp.json").read_text())["mcpServers"]) == {"other", "graft"}
+    assert (repo / ".claude" / "skills" / "graft" / "SKILL.md").exists()
+
+
+def test_mcp_tools_resolve_a_conflict(tmp_path, monkeypatch):
+    from graft import mcp_server
+    repo = conflicted(tmp_path)
+    monkeypatch.setenv("GRAFT_REPO", str(repo))
+    status = mcp_server.graft_status()
+    (c,) = status["stores"][0]["conflicts"]
+    assert mcp_server.graft_explain(c["id"])["evidence_added_since_base"]["theirs"]
+
+    async def call():
+        return await mcp_server.server.call_tool("graft_resolve", {"conflict_id": c["id"], "choice": "ours"})
+    anyio.run(call)                                    # through the MCP layer, as an agent would call it
+    assert name_in(str(repo / "memory")) == "Ada L."
+    assert sh("git diff --name-only --diff-filter=U", repo).stdout == ""
+    assert mcp_server.graft_status()["stores"] == []

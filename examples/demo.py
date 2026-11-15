@@ -3,15 +3,21 @@
   python examples/demo.py                 run in a temporary repository and print each step
   python examples/demo.py --keep DIR      keep the demo repository at DIR
   python examples/demo.py --export DIR    also copy the merged store to DIR (used for examples/team-memory)
+
+Part 2: two agents disagree about the same property. Graft will not guess; the Claude Code hook reports the conflict,
+and an agent settles it through the Graft MCP server (here the script plays the agent, over a real stdio connection).
 """
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import shutil
 import subprocess
 import sys
 import tempfile
+
+import anyio
 
 from graft.store import open_store
 from graft.testing import entity, fact, memory_base, run
@@ -27,6 +33,40 @@ AGENT_B = [  # Tuesday's session, on another branch: a message from the team lea
          "Lin reviews each relate release from this sprint."),
     fact("b-f2", "b-e2", "agent-b", "2026-03-13T16:30:00Z", "docs/owner", ["kim", "docs"], "Kim owns the docs."),
 ]
+
+
+
+def rename_kim(name, fact_id, at, session):
+    return [("MATCH (e:Entity {key: 'kim'}) SET e.name = $n", {"n": name}),
+            fact(fact_id, fact_id.replace("f", "e"), session, at, "people/kim/name", ["kim"], f"Kim's full name is {name}.")]
+
+
+def as_agent(repo):
+    """What an agent does with the hook's message: explain, weigh the evidence, resolve. Over MCP, on stdio."""
+    from mcp import ClientSession, StdioServerParameters
+    from mcp.client.stdio import stdio_client
+
+    async def go():
+        params = StdioServerParameters(command=sys.executable, args=["-m", "graft.cli", "mcp"],
+                                       env={**os.environ, "GRAFT_REPO": repo})
+        async with stdio_client(params) as (r, w), ClientSession(r, w) as s:
+            await s.initialize()
+            call = lambda tool, **args: s.call_tool(tool, args)
+            status = json.loads((await call("graft_status")).content[0].text)
+            for c in status["stores"][0]["conflicts"]:
+                ex = json.loads((await call("graft_explain", conflict_id=c["id"])).content[0].text)
+                print(f"   graft_explain({c['id']}): {ex['kind']} {ex['element']} .{ex['detail']}  {ex['values']}")
+                when = {}
+                for side, ev in ex["evidence_added_since_base"].items():
+                    eps = [n["properties"] for n in ev if "Episode" in n["labels"]]
+                    when[side] = max(e["at"] for e in eps)
+                    for e in eps:
+                        print(f"     {side:6} evidence: episode {e['id']} at {e['at']}: {e['text']}")
+                choice = max(when, key=when.get)
+                print(f"   agent: the {choice} branch has the more recent evidence -> graft_resolve({c['id']}, '{choice}')")
+                out = json.loads((await call("graft_resolve", conflict_id=c["id"], choice=choice)).content[0].text)
+                print(f"   merged: {out['merged']}")
+    anyio.run(go)
 
 
 def step(title):
@@ -98,11 +138,38 @@ def main():
     sh(f"{graft} check memory", repo)
 
     if a.export:
-        if os.path.exists(a.export):
-            shutil.rmtree(a.export)
-        shutil.copytree(mem, a.export)
-        print(f"\n   merged store copied to {a.export}")
+        export(mem, a.export)
+
+    step("Part 2. Two agents disagree: Kim's full name")
+    for branch, name, fid, at in (("agent-c", "Kim Park", "c-f1", "2026-03-14T09:00:00Z"),
+                                  ("agent-d", "Kim Park-Lee", "d-f1", "2026-03-16T11:00:00Z")):
+        sh(f"git checkout -q agent-a && git checkout -q -b {branch}", repo)
+        run(mem, rename_kim(name, fid, at, branch))
+        sh(f"git add -A && git commit -qm '{branch} session'", repo, show=False)
+        print(f"   {branch}: Kim's name is {name!r} (learned {at})")
+    sh("git checkout -q agent-c", repo)
+    sh("git merge --no-edit agent-d", repo, check=False, show=False)
+
+    step("The Claude Code hook runs after that failed `git merge` and tells the agent")
+    hook = json.dumps({"hook_event_name": "PostToolUseFailure", "cwd": repo, "tool_name": "Bash",
+                       "tool_input": {"command": "git merge agent-d"}})
+    out = subprocess.run([sys.executable, "-m", "graft.cli", "hook"], input=hook, capture_output=True, text=True)
+    print("   " + json.loads(out.stdout)["hookSpecificOutput"]["additionalContext"].replace("\n", "\n   "))
+
+    step("The agent resolves it through the Graft MCP server")
+    as_agent(repo)
+    sh("git commit -qm 'merge agent-d (graft, resolved by agent)'", repo, show=False)
+    recall(mem)
+    sh(f"{graft} check memory", repo)
+
     print(f"\n   demo repository: {repo}" + ("" if a.keep else " (temporary)"))
+
+
+def export(mem, dest):
+    if os.path.exists(dest):
+        shutil.rmtree(dest)
+    shutil.copytree(mem, dest)
+    print(f"\n   merged store copied to {dest}")
 
 
 if __name__ == "__main__":

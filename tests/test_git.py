@@ -67,7 +67,7 @@ def test_real_conflict_leaves_store_intact_and_reports(tmp_path):
     sh("git merge --no-edit agent-b", repo, check=False)
     r = graft("resolve", "memory", cwd=repo)
     assert r.returncode == 1 and "NOT merged" in r.stdout
-    report = json.load(open(repo / "graft-conflicts.json"))
+    report = json.loads(graft("status", cwd=repo).stdout)["stores"][0]
     assert report["conflicts"][0]["kind"] == "property" and report["conflicts"][0]["detail"] == "name"
     graph = open(repo / "memory" / "graph.json").read()
     assert "<<<<<<<" not in graph                                               # binary attribute: no conflict markers

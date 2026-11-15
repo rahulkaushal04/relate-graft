@@ -1,80 +1,50 @@
-"""Git integration: resolve a conflicted Relate store during `git merge`, and set a repository up for it."""
+"""Git integration: resolve conflicted Relate stores during a merge, and prepare a repository for it."""
 from __future__ import annotations
 
-import json
 import os
-import shutil
-import subprocess
-import tempfile
 
-from . import invariants as inv
-from .merge import merge
-from .models import MODELS, detect
-from .store import write
-
-REPORT = "graft-conflicts.json"
+from .session import Session, conflicted_stores, git, merge_in_progress
 
 
-def _git(*args: str) -> str:
-    return subprocess.run(["git", *args], capture_output=True, text=True, check=True).stdout.strip()
+def resolve(store: str, model_name: str | None = None, choices: list[str] | None = None, repo: str = ".") -> dict:
+    """Run (or re-run, with new decisions) the merge of one store. Returns the session outcome."""
+    session = Session(repo, store, model_name)
+    session.prepare()
+    for item in choices or []:
+        conflict_id, _, choice = item.partition("=")
+        session.decide(conflict_id.strip(), choice.strip())
+    return session.run()
 
 
-def _export(rev: str, path: str, dest: str) -> str:
-    """Materialise `path` as it is at `rev` (the whole store directory, marker files included)."""
-    os.makedirs(dest, exist_ok=True)
-    tar = subprocess.run(["git", "archive", rev, "--", path], capture_output=True, check=True).stdout
-    subprocess.run(["tar", "-x", "-C", dest], input=tar, check=True)
-    return os.path.join(dest, path)
+def open_sessions(repo: str = ".") -> list[Session]:
+    """Stores with a merge in progress: conflicted in git, or with Graft state from an earlier run."""
+    root = git("rev-parse", "--show-toplevel", cwd=repo)
+    stores = set(conflicted_stores(root))
+    state = os.path.join(git("rev-parse", "--absolute-git-dir", cwd=root), "graft")
+    if os.path.isdir(state):
+        for slug in os.listdir(state):
+            stores.add(slug.replace("__", "/"))
+    return [Session(root, s) for s in sorted(stores)]
 
 
-def resolve(store: str, model_name: str | None = None) -> int:
-    """Merge the store between HEAD and MERGE_HEAD. Returns 0 if merged and staged, 1 if conflicts remain."""
-    store = os.path.relpath(os.path.abspath(store), _git("rev-parse", "--show-toplevel"))
-    os.chdir(_git("rev-parse", "--show-toplevel"))
-    ours, theirs = _git("rev-parse", "HEAD"), _git("rev-parse", "MERGE_HEAD")
-    base_rev = _git("merge-base", ours, theirs)
-    tmp = tempfile.mkdtemp(prefix="graft-")
-    try:
-        base, mine, other = (_export(rev, store, os.path.join(tmp, name))
-                             for rev, name in ((base_rev, "base"), (ours, "ours"), (theirs, "theirs")))
-        model = MODELS[model_name] if model_name else detect(base)
-        result = merge(base, mine, other, resolver=model.resolver)
-        merged = os.path.join(tmp, "merged")
-        violated = {}
-        if not result.conflicts:
-            write(merged, base, result.nodes, result.rels)
-            violated = inv.check(merged, model.invariants)
-        if result.conflicts or violated:
-            report = {"store": store, "model": model.name,
-                      "conflicts": [{"kind": c.kind, "key": list(c.key), "detail": c.detail} for c in result.conflicts],
-                      "invariant_violations": violated}
-            json.dump(report, open(REPORT, "w"), indent=2, default=str)
-            print(f"graft: {store} NOT merged ({len(result.conflicts)} conflicts, "
-                  f"{len(violated)} invariant violations); details in {REPORT}")
-            for c in result.conflicts:
-                print(f"  conflict  {c.kind:24} {c.key} {c.detail}")
-            for name, n in violated.items():
-                print(f"  invariant {name}: {n} violation(s)")
-            return 1
-        shutil.rmtree(store)
-        shutil.copytree(merged, store)
-        _git("add", "-A", "--", store)
-        print(f"graft: merged {store} ({model.name} model): {len(result.nodes)} nodes, {len(result.rels)} relationships")
-        for note in result.notes:
-            print("  note:", note[0], note[1:] if len(note) > 1 else "")
-        return 0
-    finally:
-        shutil.rmtree(tmp, ignore_errors=True)
+def status(repo: str = ".") -> dict:
+    if not merge_in_progress(repo):
+        return {"merge_in_progress": False, "stores": []}
+    stores = []
+    for s in open_sessions(repo):
+        report = s.report() if os.path.exists(os.path.join(s.dir, "report.json")) else s.run()
+        stores.append(report)
+    return {"merge_in_progress": True, "stores": stores}
 
 
-def install(store: str) -> None:
+def install(store: str, repo: str = ".") -> str:
     """Mark the store's files as binary for git, so a conflicted merge never writes conflict markers into them."""
-    root = _git("rev-parse", "--show-toplevel")
-    rel = os.path.relpath(os.path.abspath(store), root).replace(os.sep, "/")
+    root = git("rev-parse", "--show-toplevel", cwd=repo)
+    rel = os.path.relpath(os.path.abspath(os.path.join(repo, store)), root).replace(os.sep, "/")
     line = f"{rel}/** binary\n"
     path = os.path.join(root, ".gitattributes")
     existing = open(path).read() if os.path.exists(path) else ""
     if line not in existing:
         with open(path, "a") as f:
             f.write(line)
-    print(f"graft: {rel}/ is marked binary in .gitattributes. After a conflicted `git merge`, run: graft resolve {rel}")
+    return rel
