@@ -10,8 +10,7 @@ import json
 import subprocess
 import sys
 
-from .gitops import open_sessions
-from .session import merge_in_progress
+from .gitops import status
 
 
 def summarize(outcomes: list[dict]) -> str:
@@ -20,7 +19,7 @@ def summarize(outcomes: list[dict]) -> str:
         if o.get("merged"):
             lines.append(f"graft merged the Relate store {o['store']} ({o['model']} model, {o['nodes']} nodes, "
                          f"{o['relationships']} relationships) and staged it. Commit to finish the merge.")
-            lines += [f"  note: {' '.join(n)}" for n in o["notes"]]
+            lines += [f"  {n}." for n in o["notes"]]
         else:
             lines.append(f"graft: Relate store {o['store']} NOT merged automatically: "
                          f"{len(o['conflicts'])} conflict(s), {len(o['invariant_violations'])} invariant violation(s).")
@@ -40,9 +39,7 @@ def main() -> int:
         return 0
     cwd = payload.get("cwd") or "."
     try:
-        if not merge_in_progress(cwd):
-            return 0
-        outcomes = [s.run() for s in open_sessions(cwd)]
+        outcomes = status(cwd)["stores"]              # reuses a merge's saved report, so `ls` does not re-merge
     except subprocess.CalledProcessError:
         return 0                                    # not a git repository, or nothing to merge
     if not outcomes:

@@ -6,7 +6,7 @@ import sys
 import anyio
 
 from graft.store import open_store
-from graft.testing import fact
+from graft.testing import fact, run
 from test_git import ADA, LIN, NOOR, graft, sh, two_branch_repo
 
 
@@ -128,3 +128,16 @@ def test_view_exports_every_version_and_each_choice(tmp_path):
     assert c["outcomes"]["theirs"]["open"] == []
     fact = next(n for n in sc["versions"]["merged"]["nodes"] if "Fact" in n["labels"])
     assert "$datetime" in fact["props"]["recordedAt"] and "embedding" not in fact["props"]
+
+
+def test_status_forgets_an_aborted_merge(tmp_path):
+    """After `git merge --abort` and a different merge, status must describe the new merge, not the old one."""
+    repo = conflicted(tmp_path)
+    graft("resolve", "memory", cwd=repo)                                 # records the conflict on ada.name
+    sh("git merge --abort", repo)
+    sh("git checkout -q -b agent-e main", repo)
+    run(str(repo / "memory"), [ADA])
+    sh("git add -A && git commit -qm e && git checkout -q agent-a", repo)
+    sh("git merge --no-edit agent-e", repo, check=False)
+    stores = json.loads(graft("status", cwd=repo).stdout)["stores"]
+    assert all(not s.get("conflicts") for s in stores), stores

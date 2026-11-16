@@ -32,9 +32,18 @@ def status(repo: str = ".") -> dict:
         return {"merge_in_progress": False, "stores": []}
     stores = []
     for s in open_sessions(repo):
-        report = s.report() if os.path.exists(os.path.join(s.dir, "report.json")) else s.run()
-        stores.append(report)
+        s.prepare()                                   # drops state left by an aborted or different merge
+        stores.append(s.report() if os.path.exists(os.path.join(s.dir, "report.json")) else s.run())
     return {"merge_in_progress": True, "stores": stores}
+
+
+def session_for(conflict_id: str, repo: str = ".") -> Session:
+    """The open merge that has this conflict."""
+    for s in open_sessions(repo):
+        s.prepare()
+        if any(c["id"] == conflict_id for c in s.report().get("conflicts", [])):
+            return s
+    raise ValueError(f"no open conflict {conflict_id}; graft status lists the current ones")
 
 
 def install(store: str, repo: str = ".") -> str:

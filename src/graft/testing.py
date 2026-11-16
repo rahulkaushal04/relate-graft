@@ -39,11 +39,6 @@ def run(path: str, statements, codec: str = "json") -> None:
     try:
         for stmt, params in statements:
             c.execute(stmt, params)
-        if hasattr(c, "commit"):
-            try:
-                c.commit()
-            except Exception:
-                pass
     finally:
         c.close()
 

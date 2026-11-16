@@ -57,9 +57,9 @@ def schema_keys(path: str) -> dict[str, str]:
 
 
 def node_key(labels, props, keys) -> tuple:
-    keyed = sorted(label for label in labels if label in keys)
+    keyed = sorted(label for label in labels if label in keys and props.get(keys[label]) is not None)
     if keyed:
-        return (keyed[0], str(props.get(keys[keyed[0]])))
+        return (keyed[0], str(props[keys[keyed[0]]]))
     digest = hashlib.sha1(stable(props).encode()).hexdigest()[:16]
     return ("~" + "|".join(sorted(labels)), digest)
 
@@ -74,6 +74,10 @@ def snapshot(path: str, keys: dict[str, str]) -> tuple[dict, dict]:
         nodes, key_of = {}, {}
         for r in c.execute("MATCH (n) RETURN elementId(n) AS id, labels(n) AS l, properties(n) AS p").fetchall():
             k = node_key(r["l"], r["p"], keys)
+            n = 0
+            while (k if n == 0 else (k[0], f"{k[1]}#{n}")) in nodes:     # identical unkeyed nodes: count them
+                n += 1
+            k = k if n == 0 else (k[0], f"{k[1]}#{n}")
             nodes[k] = Node(r["id"], tuple(sorted(r["l"])), r["p"])
             key_of[r["id"]] = k
         groups = {}
@@ -160,11 +164,6 @@ def write(out: str, schema_from, nodes: dict, rels: dict) -> None:
         for (rtype, a, b, *_), r in rels.items():
             c.execute(f"MATCH (a), (b) WHERE elementId(a) = $a AND elementId(b) = $b "
                       f"CREATE (a)-[r:`{rtype}`]->(b) SET r = $p", {"a": eid[a], "b": eid[b], "p": r.props})
-        if hasattr(c, "commit"):
-            try:
-                c.commit()
-            except Exception:
-                pass
     finally:
         c.close()
 

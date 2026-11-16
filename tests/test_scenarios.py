@@ -11,6 +11,7 @@ expected merge before it runs.
   Scenario 8  three agents, 300 facts, overlapping corrections across 60 slots, an index added on one branch and two
               successive real `git merge`s; the result must equal one agent replaying every episode in time order
   Scenario 9  a branch that deletes and re-creates a few nodes of a small graph
+  Scenario 10 nodes with no key value of their own: an entity missing its key, two identical tags
 """
 import time
 
@@ -253,3 +254,16 @@ def test_scenario_9_replacing_a_few_nodes_is_still_a_conflict(tmp_path):
     base, ours, theirs = versions(tmp_path, people, recreate, [("MATCH (p:P {id: 0}) SET p.v = 2", {})])
     result, _, _ = merged(tmp_path, base, ours, theirs, "generic")
     assert [(c.kind, c.key) for c in result.conflicts] == [("replace/modify", ("P", "0"))]
+
+
+def test_scenario_10_nodes_without_their_own_key_are_all_kept(tmp_path):
+    """An Entity created without its key, and two identical unkeyed Tags, must each survive a merge that touches
+    neither of them."""
+    base_stmts = [("CREATE CONSTRAINT k IF NOT EXISTS FOR (e:Entity) REQUIRE e.key IS UNIQUE", {}),
+                  ("CREATE (:Entity {key: 'ada'}), (:Entity {name: 'draft one'}), (:Entity {name: 'draft two'})", {}),
+                  ("CREATE (:Tag {name: 'x'}), (:Tag {name: 'x'})", {})]
+    base, ours, theirs = versions(tmp_path, base_stmts, [("MATCH (e:Entity {key: 'ada'}) SET e.name = 'Ada'", {})], [])
+    result, out, _ = merged(tmp_path, base, ours, theirs, "generic")
+    assert result.conflicts == []
+    assert q(out, "MATCH (e:Entity) RETURN count(e) AS n")[0]["n"] == 3
+    assert q(out, "MATCH (t:Tag) RETURN count(t) AS n")[0]["n"] == 2

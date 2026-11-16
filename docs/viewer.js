@@ -247,7 +247,7 @@ function renderTitle() {
   const n = sc.conflicts.length;
   $("title").textContent = sc.title;
   $("status").replaceChildren(el("span", { class: `pill ${n ? "bad" : "ok"}` }, n ? plural(n, "conflict") : "Ready to commit"));
-  const chains = sc.notes.filter((x) => x[0] === "chronological slot chain").length;
+  const chains = sc.chains;
   if (n) {
     const c = sc.conflicts[0];
     const what = c.detail ? `the ${c.detail} of ${nodeName(sc, c.node || c.rel?.s)}` : nodeName(sc, c.node || c.rel?.s);
@@ -315,20 +315,13 @@ async function renderInvariants() {
       el("td", { class: `num ${bad ? "bad-count" : "zero"}` }, bad == null ? "—" : String(bad)))))));
 }
 
-const NOTE = {
-  "chronological slot chain": (slot, n) => `Rebuilt the correction chain of ${slot} (${plural(Number(n), "fact")}) in time order`,
-  "delete wins over modify": (k) => `Kept the delete of ${k}, edited on the other branch`,
-  "edge to deleted node dropped": () => "Dropped a relationship to a deleted node",
-  "decision applied": (id, kind, key, choice) => `Applied the decision ${id} → ${choice}`,
-  "element ids renumbered, replacements merged as edits": (side) => `${SIDE_NAME[side] || side} was rewritten; its changes merged as edits`,
-};
 function renderChanges() {
   const sc = data.scenarios[state.s], g = classify(sc, "merged");
   const tally = (origin) => ["nodes", "rels"].map((k) => [...g[k].values()].filter((x) => x.cls.split(" ")[0] === origin).length);
   const rows = [["ours", `From ${revName(sc, "ours")}`], ["theirs", `From ${revName(sc, "theirs")}`],
     ["graft", "Written by the merge"], ["ghost", "Removed"]];
   const fig = (n) => el("td", { class: `num ${n ? "" : "zero"}` }, String(n));
-  const notes = sc.notes.map((n) => (NOTE[n[0]] ? NOTE[n[0]](...n.slice(1)) : n.join(" ")));
+  const notes = sc.notes;
   $("changes").replaceChildren(
     el("table", {},
       el("thead", {}, el("tr", {}, el("th", {}, "Origin"), el("th", { class: "num" }, "Nodes"), el("th", { class: "num" }, "Relationships"))),

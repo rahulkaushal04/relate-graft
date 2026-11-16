@@ -12,8 +12,7 @@ import os
 
 from mcp.server.mcpserver import MCPServer
 
-from .gitops import open_sessions, status
-from .session import Session
+from .gitops import session_for, status
 
 INSTRUCTIONS = """Graft merges Relate graph stores (for example an agent's memory kept in git) during a git merge.
 When a merge leaves conflicts, call graft_status to list them, graft_explain to see each side's value and the evidence
@@ -27,13 +26,6 @@ def _repo() -> str:
     return os.environ.get("GRAFT_REPO", os.getcwd())
 
 
-def _session_for(conflict_id: str) -> Session:
-    for s in open_sessions(_repo()):
-        if any(c["id"] == conflict_id for c in s.report().get("conflicts", [])):
-            return s
-    raise ValueError(f"no open conflict {conflict_id}; call graft_status for the current ones")
-
-
 @server.tool()
 def graft_status() -> dict:
     """Whether a git merge is in progress, and for each Relate store being merged: merged, or its open conflicts."""
@@ -43,14 +35,14 @@ def graft_status() -> dict:
 @server.tool()
 def graft_explain(conflict_id: str) -> dict:
     """One conflict in detail: base, ours and theirs values, plus the neighbours each branch added since the base."""
-    return _session_for(conflict_id).explain(conflict_id)
+    return session_for(conflict_id, _repo()).explain(conflict_id)
 
 
 @server.tool()
 def graft_resolve(conflict_id: str, choice: str) -> dict:
     """Record a decision ('ours' or 'theirs', or 'keep'/'drop' for an edge to a replaced node) and re-run the merge.
     If no conflicts remain, the merged store is written and staged; commit to finish the git merge."""
-    s = _session_for(conflict_id)
+    s = session_for(conflict_id, _repo())
     allowed = next(c["choices"] for c in s.report()["conflicts"] if c["id"] == conflict_id)
     if choice not in allowed:
         raise ValueError(f"choice must be one of {allowed}")

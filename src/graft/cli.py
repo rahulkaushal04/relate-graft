@@ -51,12 +51,12 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(gitops.status(), indent=2, default=str))
         return 0
     if a.cmd == "explain":
-        for s in gitops.open_sessions():
-            if any(c["id"] == a.conflict_id for c in s.report().get("conflicts", [])):
-                print(json.dumps(s.explain(a.conflict_id), indent=2, default=str))
-                return 0
-        print(f"no open conflict {a.conflict_id}", file=sys.stderr)
-        return 1
+        try:
+            print(json.dumps(gitops.session_for(a.conflict_id).explain(a.conflict_id), indent=2, default=str))
+        except ValueError as e:
+            print(e, file=sys.stderr)
+            return 1
+        return 0
     if a.cmd == "view":
         from .view import revisions, scenario, write_view
         if len(a.stores) == 3:

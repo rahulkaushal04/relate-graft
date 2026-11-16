@@ -9,7 +9,7 @@ import json
 import os
 import shutil
 
-from .merge import merge
+from .merge import describe, merge
 from .models import MODELS, detect
 from .store import schema_keys, snapshot
 
@@ -72,7 +72,8 @@ def scenario(title: str, base: str, ours: str, theirs: str, model_name: str | No
             "invariants": model.invariants,
             "versions": {"base": _graph(*snapshot(base, keys)), "ours": _graph(*snapshot(ours, keys)),
                          "theirs": _graph(*snapshot(theirs, keys)), "merged": _graph(result.nodes, result.rels)},
-            "conflicts": conflicts, "notes": [list(map(str, n)) for n in result.notes]}
+            "conflicts": conflicts, "notes": [describe(n) for n in result.notes],
+            "chains": sum(n[0] == "chronological slot chain" for n in result.notes)}
 
 
 def write_view(out: str, scenarios: list[dict]) -> str:

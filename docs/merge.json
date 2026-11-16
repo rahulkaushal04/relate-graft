@@ -7,15 +7,15 @@
    "store": "memory",
    "revs": {
     "ours": {
-     "sha": "a07ec7f",
+     "sha": "751987b",
      "branch": "agent-a"
     },
     "theirs": {
-     "sha": "17acf5d",
+     "sha": "53d4ec5",
      "branch": "agent-b"
     },
     "base": {
-     "sha": "46d7094",
+     "sha": "10dea90",
      "branch": "main"
     }
    },
@@ -900,138 +900,44 @@
     "merged": {
      "nodes": [
       {
-       "k": "[\"Entity\", \"lin\"]",
+       "k": "[\"Entity\", \"kim\"]",
        "labels": [
         "Entity",
         "Person"
        ],
        "props": {
-        "key": "lin",
-        "name": "Lin"
+        "key": "kim",
+        "name": "Kim"
        }
       },
       {
-       "k": "[\"Entity\", \"relate\"]",
-       "labels": [
-        "Entity",
-        "Project"
-       ],
-       "props": {
-        "key": "relate",
-        "name": "Relate"
-       }
-      },
-      {
-       "k": "[\"Fact\", \"f1\"]",
-       "labels": [
-        "Fact"
-       ],
-       "props": {
-        "text": "Grace reviews each relate release.",
-        "slot": "relate/release-reviewer",
-        "recordedAt": {
-         "$datetime": "2026-03-02T10:00:00+00:00"
-        },
-        "validFrom": {
-         "$datetime": "2026-03-02T10:00:00+00:00"
-        },
-        "id": "f1",
-        "validTo": {
-         "$datetime": "2026-03-10T09:00:00+00:00"
-        },
-        "closedAt": {
-         "$datetime": "2026-03-10T09:00:00+00:00"
-        }
-       }
-      },
-      {
-       "k": "[\"Entity\", \"grace\"]",
-       "labels": [
-        "Entity",
-        "Person"
-       ],
-       "props": {
-        "key": "grace",
-        "name": "Grace"
-       }
-      },
-      {
-       "k": "[\"Episode\", \"e1\"]",
+       "k": "[\"Episode\", \"e2\"]",
        "labels": [
         "Episode"
        ],
        "props": {
         "at": {
-         "$datetime": "2026-03-02T10:00:00+00:00"
+         "$datetime": "2026-03-02T10:05:00+00:00"
         },
-        "id": "e1",
+        "id": "e2",
         "kind": "message",
         "session": "s1",
-        "text": "Grace reviews each relate release."
+        "text": "Noor triages new relate issues."
        }
       },
       {
-       "k": "[\"Fact\", \"f2\"]",
-       "labels": [
-        "Fact"
-       ],
-       "props": {
-        "id": "f2",
-        "recordedAt": {
-         "$datetime": "2026-03-02T10:05:00+00:00"
-        },
-        "slot": "relate/triage",
-        "text": "Noor triages new relate issues.",
-        "validFrom": {
-         "$datetime": "2026-03-02T10:05:00+00:00"
-        }
-       }
-      },
-      {
-       "k": "[\"Fact\", \"b-f2\"]",
-       "labels": [
-        "Fact"
-       ],
-       "props": {
-        "id": "b-f2",
-        "recordedAt": {
-         "$datetime": "2026-03-13T16:30:00+00:00"
-        },
-        "slot": "docs/owner",
-        "text": "Kim owns the docs.",
-        "validFrom": {
-         "$datetime": "2026-03-13T16:30:00+00:00"
-        }
-       }
-      },
-      {
-       "k": "[\"Episode\", \"b-e1\"]",
+       "k": "[\"Episode\", \"a-e2\"]",
        "labels": [
         "Episode"
        ],
        "props": {
         "at": {
-         "$datetime": "2026-03-12T10:00:00+00:00"
+         "$datetime": "2026-03-11T14:00:00+00:00"
         },
-        "id": "b-e1",
-        "kind": "message",
-        "session": "agent-b",
-        "text": "Lin reviews each relate release from this sprint."
-       }
-      },
-      {
-       "k": "[\"Episode\", \"a-e1\"]",
-       "labels": [
-        "Episode"
-       ],
-       "props": {
-        "at": {
-         "$datetime": "2026-03-10T09:00:00+00:00"
-        },
-        "id": "a-e1",
+        "id": "a-e2",
         "kind": "message",
         "session": "agent-a",
-        "text": "Ada reviews each relate release."
+        "text": "Ada owns the docs."
        }
       },
       {
@@ -1058,46 +964,57 @@
        }
       },
       {
-       "k": "[\"Entity\", \"docs\"]",
+       "k": "[\"Entity\", \"noor\"]",
        "labels": [
         "Entity",
-        "Project"
+        "Person"
        ],
        "props": {
-        "key": "docs",
-        "name": "Docs"
+        "key": "noor",
+        "name": "Noor"
        }
       },
       {
-       "k": "[\"Fact\", \"b-f1\"]",
-       "labels": [
-        "Fact"
-       ],
-       "props": {
-        "id": "b-f1",
-        "recordedAt": {
-         "$datetime": "2026-03-12T10:00:00+00:00"
-        },
-        "slot": "relate/release-reviewer",
-        "text": "Lin reviews each relate release from this sprint.",
-        "validFrom": {
-         "$datetime": "2026-03-12T10:00:00+00:00"
-        }
-       }
-      },
-      {
-       "k": "[\"Episode\", \"a-e2\"]",
+       "k": "[\"Episode\", \"b-e2\"]",
        "labels": [
         "Episode"
        ],
        "props": {
         "at": {
-         "$datetime": "2026-03-11T14:00:00+00:00"
+         "$datetime": "2026-03-13T16:30:00+00:00"
         },
-        "id": "a-e2",
+        "id": "b-e2",
         "kind": "message",
-        "session": "agent-a",
-        "text": "Ada owns the docs."
+        "session": "agent-b",
+        "text": "Kim owns the docs."
+       }
+      },
+      {
+       "k": "[\"Fact\", \"b-f2\"]",
+       "labels": [
+        "Fact"
+       ],
+       "props": {
+        "id": "b-f2",
+        "recordedAt": {
+         "$datetime": "2026-03-13T16:30:00+00:00"
+        },
+        "slot": "docs/owner",
+        "text": "Kim owns the docs.",
+        "validFrom": {
+         "$datetime": "2026-03-13T16:30:00+00:00"
+        }
+       }
+      },
+      {
+       "k": "[\"Entity\", \"ada\"]",
+       "labels": [
+        "Entity",
+        "Person"
+       ],
+       "props": {
+        "key": "ada",
+        "name": "Ada"
        }
       },
       {
@@ -1124,110 +1041,157 @@
        }
       },
       {
-       "k": "[\"Entity\", \"noor\"]",
+       "k": "[\"Fact\", \"b-f1\"]",
        "labels": [
-        "Entity",
-        "Person"
+        "Fact"
        ],
        "props": {
-        "key": "noor",
-        "name": "Noor"
+        "id": "b-f1",
+        "recordedAt": {
+         "$datetime": "2026-03-12T10:00:00+00:00"
+        },
+        "slot": "relate/release-reviewer",
+        "text": "Lin reviews each relate release from this sprint.",
+        "validFrom": {
+         "$datetime": "2026-03-12T10:00:00+00:00"
+        }
        }
       },
       {
-       "k": "[\"Episode\", \"e2\"]",
+       "k": "[\"Episode\", \"a-e1\"]",
        "labels": [
         "Episode"
        ],
        "props": {
         "at": {
+         "$datetime": "2026-03-10T09:00:00+00:00"
+        },
+        "id": "a-e1",
+        "kind": "message",
+        "session": "agent-a",
+        "text": "Ada reviews each relate release."
+       }
+      },
+      {
+       "k": "[\"Entity\", \"docs\"]",
+       "labels": [
+        "Entity",
+        "Project"
+       ],
+       "props": {
+        "key": "docs",
+        "name": "Docs"
+       }
+      },
+      {
+       "k": "[\"Entity\", \"grace\"]",
+       "labels": [
+        "Entity",
+        "Person"
+       ],
+       "props": {
+        "key": "grace",
+        "name": "Grace"
+       }
+      },
+      {
+       "k": "[\"Entity\", \"lin\"]",
+       "labels": [
+        "Entity",
+        "Person"
+       ],
+       "props": {
+        "key": "lin",
+        "name": "Lin"
+       }
+      },
+      {
+       "k": "[\"Fact\", \"f2\"]",
+       "labels": [
+        "Fact"
+       ],
+       "props": {
+        "id": "f2",
+        "recordedAt": {
          "$datetime": "2026-03-02T10:05:00+00:00"
         },
-        "id": "e2",
-        "kind": "message",
-        "session": "s1",
-        "text": "Noor triages new relate issues."
+        "slot": "relate/triage",
+        "text": "Noor triages new relate issues.",
+        "validFrom": {
+         "$datetime": "2026-03-02T10:05:00+00:00"
+        }
        }
       },
       {
-       "k": "[\"Episode\", \"b-e2\"]",
+       "k": "[\"Episode\", \"b-e1\"]",
        "labels": [
         "Episode"
        ],
        "props": {
         "at": {
-         "$datetime": "2026-03-13T16:30:00+00:00"
+         "$datetime": "2026-03-12T10:00:00+00:00"
         },
-        "id": "b-e2",
+        "id": "b-e1",
         "kind": "message",
         "session": "agent-b",
-        "text": "Kim owns the docs."
+        "text": "Lin reviews each relate release from this sprint."
        }
       },
       {
-       "k": "[\"Entity\", \"ada\"]",
+       "k": "[\"Fact\", \"f1\"]",
        "labels": [
-        "Entity",
-        "Person"
+        "Fact"
        ],
        "props": {
-        "key": "ada",
-        "name": "Ada"
+        "text": "Grace reviews each relate release.",
+        "slot": "relate/release-reviewer",
+        "validFrom": {
+         "$datetime": "2026-03-02T10:00:00+00:00"
+        },
+        "closedAt": {
+         "$datetime": "2026-03-10T09:00:00+00:00"
+        },
+        "validTo": {
+         "$datetime": "2026-03-10T09:00:00+00:00"
+        },
+        "id": "f1",
+        "recordedAt": {
+         "$datetime": "2026-03-02T10:00:00+00:00"
+        }
        }
       },
       {
-       "k": "[\"Entity\", \"kim\"]",
+       "k": "[\"Entity\", \"relate\"]",
        "labels": [
         "Entity",
-        "Person"
+        "Project"
        ],
        "props": {
-        "key": "kim",
-        "name": "Kim"
+        "key": "relate",
+        "name": "Relate"
+       }
+      },
+      {
+       "k": "[\"Episode\", \"e1\"]",
+       "labels": [
+        "Episode"
+       ],
+       "props": {
+        "at": {
+         "$datetime": "2026-03-02T10:00:00+00:00"
+        },
+        "id": "e1",
+        "kind": "message",
+        "session": "s1",
+        "text": "Grace reviews each relate release."
        }
       }
      ],
      "rels": [
       {
        "type": "ABOUT",
-       "s": "[\"Fact\", \"b-f1\"]",
-       "e": "[\"Entity\", \"lin\"]",
-       "props": {}
-      },
-      {
-       "type": "ABOUT",
-       "s": "[\"Fact\", \"b-f2\"]",
-       "e": "[\"Entity\", \"kim\"]",
-       "props": {}
-      },
-      {
-       "type": "ABOUT",
-       "s": "[\"Fact\", \"a-f2\"]",
-       "e": "[\"Entity\", \"docs\"]",
-       "props": {}
-      },
-      {
-       "type": "MENTIONS",
-       "s": "[\"Episode\", \"a-e1\"]",
-       "e": "[\"Entity\", \"relate\"]",
-       "props": {}
-      },
-      {
-       "type": "FROM",
        "s": "[\"Fact\", \"f1\"]",
-       "e": "[\"Episode\", \"e1\"]",
-       "props": {}
-      },
-      {
-       "type": "ABOUT",
-       "s": "[\"Fact\", \"a-f1\"]",
-       "e": "[\"Entity\", \"relate\"]",
-       "props": {}
-      },
-      {
-       "type": "MENTIONS",
-       "s": "[\"Episode\", \"e2\"]",
-       "e": "[\"Entity\", \"noor\"]",
+       "e": "[\"Entity\", \"grace\"]",
        "props": {}
       },
       {
@@ -1237,62 +1201,8 @@
        "props": {}
       },
       {
-       "type": "MENTIONS",
-       "s": "[\"Episode\", \"e1\"]",
-       "e": "[\"Entity\", \"relate\"]",
-       "props": {}
-      },
-      {
-       "type": "FROM",
-       "s": "[\"Fact\", \"b-f2\"]",
-       "e": "[\"Episode\", \"b-e2\"]",
-       "props": {}
-      },
-      {
-       "type": "MENTIONS",
-       "s": "[\"Episode\", \"b-e1\"]",
-       "e": "[\"Entity\", \"relate\"]",
-       "props": {}
-      },
-      {
-       "type": "FROM",
-       "s": "[\"Fact\", \"f2\"]",
-       "e": "[\"Episode\", \"e2\"]",
-       "props": {}
-      },
-      {
-       "type": "MENTIONS",
-       "s": "[\"Episode\", \"b-e2\"]",
-       "e": "[\"Entity\", \"docs\"]",
-       "props": {}
-      },
-      {
-       "type": "MENTIONS",
-       "s": "[\"Episode\", \"a-e2\"]",
-       "e": "[\"Entity\", \"ada\"]",
-       "props": {}
-      },
-      {
-       "type": "MENTIONS",
-       "s": "[\"Episode\", \"e1\"]",
-       "e": "[\"Entity\", \"grace\"]",
-       "props": {}
-      },
-      {
-       "type": "ABOUT",
-       "s": "[\"Fact\", \"f2\"]",
-       "e": "[\"Entity\", \"noor\"]",
-       "props": {}
-      },
-      {
        "type": "ABOUT",
        "s": "[\"Fact\", \"b-f1\"]",
-       "e": "[\"Entity\", \"relate\"]",
-       "props": {}
-      },
-      {
-       "type": "MENTIONS",
-       "s": "[\"Episode\", \"e2\"]",
        "e": "[\"Entity\", \"relate\"]",
        "props": {}
       },
@@ -1303,8 +1213,8 @@
        "props": {}
       },
       {
-       "type": "MENTIONS",
-       "s": "[\"Episode\", \"a-e2\"]",
+       "type": "ABOUT",
+       "s": "[\"Fact\", \"b-f2\"]",
        "e": "[\"Entity\", \"docs\"]",
        "props": {}
       },
@@ -1317,12 +1227,24 @@
       {
        "type": "MENTIONS",
        "s": "[\"Episode\", \"a-e1\"]",
+       "e": "[\"Entity\", \"relate\"]",
+       "props": {}
+      },
+      {
+       "type": "MENTIONS",
+       "s": "[\"Episode\", \"a-e1\"]",
        "e": "[\"Entity\", \"ada\"]",
        "props": {}
       },
       {
        "type": "ABOUT",
-       "s": "[\"Fact\", \"f1\"]",
+       "s": "[\"Fact\", \"a-f1\"]",
+       "e": "[\"Entity\", \"relate\"]",
+       "props": {}
+      },
+      {
+       "type": "MENTIONS",
+       "s": "[\"Episode\", \"b-e1\"]",
        "e": "[\"Entity\", \"relate\"]",
        "props": {}
       },
@@ -1335,19 +1257,43 @@
       {
        "type": "ABOUT",
        "s": "[\"Fact\", \"a-f2\"]",
-       "e": "[\"Entity\", \"ada\"]",
+       "e": "[\"Entity\", \"docs\"]",
+       "props": {}
+      },
+      {
+       "type": "FROM",
+       "s": "[\"Fact\", \"b-f2\"]",
+       "e": "[\"Episode\", \"b-e2\"]",
+       "props": {}
+      },
+      {
+       "type": "ABOUT",
+       "s": "[\"Fact\", \"b-f1\"]",
+       "e": "[\"Entity\", \"lin\"]",
+       "props": {}
+      },
+      {
+       "type": "MENTIONS",
+       "s": "[\"Episode\", \"b-e2\"]",
+       "e": "[\"Entity\", \"docs\"]",
+       "props": {}
+      },
+      {
+       "type": "MENTIONS",
+       "s": "[\"Episode\", \"e2\"]",
+       "e": "[\"Entity\", \"noor\"]",
+       "props": {}
+      },
+      {
+       "type": "MENTIONS",
+       "s": "[\"Episode\", \"a-e2\"]",
+       "e": "[\"Entity\", \"docs\"]",
        "props": {}
       },
       {
        "type": "ABOUT",
        "s": "[\"Fact\", \"f2\"]",
-       "e": "[\"Entity\", \"relate\"]",
-       "props": {}
-      },
-      {
-       "type": "ABOUT",
-       "s": "[\"Fact\", \"b-f2\"]",
-       "e": "[\"Entity\", \"docs\"]",
+       "e": "[\"Entity\", \"noor\"]",
        "props": {}
       },
       {
@@ -1358,14 +1304,74 @@
       },
       {
        "type": "FROM",
+       "s": "[\"Fact\", \"f1\"]",
+       "e": "[\"Episode\", \"e1\"]",
+       "props": {}
+      },
+      {
+       "type": "FROM",
        "s": "[\"Fact\", \"a-f2\"]",
        "e": "[\"Episode\", \"a-e2\"]",
        "props": {}
       },
       {
        "type": "ABOUT",
+       "s": "[\"Fact\", \"a-f2\"]",
+       "e": "[\"Entity\", \"ada\"]",
+       "props": {}
+      },
+      {
+       "type": "MENTIONS",
+       "s": "[\"Episode\", \"e1\"]",
+       "e": "[\"Entity\", \"relate\"]",
+       "props": {}
+      },
+      {
+       "type": "ABOUT",
        "s": "[\"Fact\", \"f1\"]",
+       "e": "[\"Entity\", \"relate\"]",
+       "props": {}
+      },
+      {
+       "type": "MENTIONS",
+       "s": "[\"Episode\", \"a-e2\"]",
+       "e": "[\"Entity\", \"ada\"]",
+       "props": {}
+      },
+      {
+       "type": "ABOUT",
+       "s": "[\"Fact\", \"b-f2\"]",
+       "e": "[\"Entity\", \"kim\"]",
+       "props": {}
+      },
+      {
+       "type": "FROM",
+       "s": "[\"Fact\", \"f2\"]",
+       "e": "[\"Episode\", \"e2\"]",
+       "props": {}
+      },
+      {
+       "type": "MENTIONS",
+       "s": "[\"Episode\", \"e2\"]",
+       "e": "[\"Entity\", \"relate\"]",
+       "props": {}
+      },
+      {
+       "type": "MENTIONS",
+       "s": "[\"Episode\", \"e1\"]",
        "e": "[\"Entity\", \"grace\"]",
+       "props": {}
+      },
+      {
+       "type": "ABOUT",
+       "s": "[\"Fact\", \"f2\"]",
+       "e": "[\"Entity\", \"relate\"]",
+       "props": {}
+      },
+      {
+       "type": "SUPERSEDES",
+       "s": "[\"Fact\", \"b-f2\"]",
+       "e": "[\"Fact\", \"a-f2\"]",
        "props": {}
       },
       {
@@ -1379,29 +1385,16 @@
        "s": "[\"Fact\", \"b-f1\"]",
        "e": "[\"Fact\", \"a-f1\"]",
        "props": {}
-      },
-      {
-       "type": "SUPERSEDES",
-       "s": "[\"Fact\", \"b-f2\"]",
-       "e": "[\"Fact\", \"a-f2\"]",
-       "props": {}
       }
      ]
     }
    },
    "conflicts": [],
    "notes": [
-    [
-     "chronological slot chain",
-     "relate/release-reviewer",
-     "3"
-    ],
-    [
-     "chronological slot chain",
-     "docs/owner",
-     "2"
-    ]
-   ]
+    "Rebuilt the correction chain of docs/owner (2 facts) in time order",
+    "Rebuilt the correction chain of relate/release-reviewer (3 facts) in time order"
+   ],
+   "chains": 2
   },
   {
    "title": "A real conflict",
@@ -1410,15 +1403,15 @@
    "store": "memory",
    "revs": {
     "ours": {
-     "sha": "09af2e6",
+     "sha": "465cbcf",
      "branch": "agent-c"
     },
     "theirs": {
-     "sha": "5140f7c",
+     "sha": "f688f60",
      "branch": "agent-d"
     },
     "base": {
-     "sha": "cc3ddf4",
+     "sha": "c6c17e5",
      "branch": "agent-a"
     }
    },
@@ -1449,44 +1442,6 @@
        }
       },
       {
-       "k": "[\"Episode\", \"a-e2\"]",
-       "labels": [
-        "Episode"
-       ],
-       "props": {
-        "at": {
-         "$datetime": "2026-03-11T14:00:00+00:00"
-        },
-        "id": "a-e2",
-        "kind": "message",
-        "session": "agent-a",
-        "text": "Ada owns the docs."
-       }
-      },
-      {
-       "k": "[\"Fact\", \"a-f1\"]",
-       "labels": [
-        "Fact"
-       ],
-       "props": {
-        "closedAt": {
-         "$datetime": "2026-03-12T10:00:00+00:00"
-        },
-        "id": "a-f1",
-        "recordedAt": {
-         "$datetime": "2026-03-10T09:00:00+00:00"
-        },
-        "slot": "relate/release-reviewer",
-        "text": "Ada reviews each relate release.",
-        "validFrom": {
-         "$datetime": "2026-03-10T09:00:00+00:00"
-        },
-        "validTo": {
-         "$datetime": "2026-03-12T10:00:00+00:00"
-        }
-       }
-      },
-      {
        "k": "[\"Fact\", \"b-f2\"]",
        "labels": [
         "Fact"
@@ -1501,6 +1456,21 @@
         "validFrom": {
          "$datetime": "2026-03-13T16:30:00+00:00"
         }
+       }
+      },
+      {
+       "k": "[\"Episode\", \"e1\"]",
+       "labels": [
+        "Episode"
+       ],
+       "props": {
+        "at": {
+         "$datetime": "2026-03-02T10:00:00+00:00"
+        },
+        "id": "e1",
+        "kind": "message",
+        "session": "s1",
+        "text": "Grace reviews each relate release."
        }
       },
       {
@@ -1519,70 +1489,53 @@
        }
       },
       {
-       "k": "[\"Entity\", \"ada\"]",
+       "k": "[\"Entity\", \"docs\"]",
+       "labels": [
+        "Entity",
+        "Project"
+       ],
+       "props": {
+        "key": "docs",
+        "name": "Docs"
+       }
+      },
+      {
+       "k": "[\"Entity\", \"kim\"]",
        "labels": [
         "Entity",
         "Person"
        ],
        "props": {
-        "key": "ada",
-        "name": "Ada"
+        "key": "kim",
+        "name": "Kim"
        }
       },
       {
-       "k": "[\"Episode\", \"e2\"]",
+       "k": "[\"Entity\", \"noor\"]",
        "labels": [
-        "Episode"
+        "Entity",
+        "Person"
        ],
        "props": {
-        "at": {
+        "key": "noor",
+        "name": "Noor"
+       }
+      },
+      {
+       "k": "[\"Fact\", \"f2\"]",
+       "labels": [
+        "Fact"
+       ],
+       "props": {
+        "id": "f2",
+        "recordedAt": {
          "$datetime": "2026-03-02T10:05:00+00:00"
         },
-        "id": "e2",
-        "kind": "message",
-        "session": "s1",
-        "text": "Noor triages new relate issues."
-       }
-      },
-      {
-       "k": "[\"Entity\", \"grace\"]",
-       "labels": [
-        "Entity",
-        "Person"
-       ],
-       "props": {
-        "key": "grace",
-        "name": "Grace"
-       }
-      },
-      {
-       "k": "[\"Episode\", \"b-e2\"]",
-       "labels": [
-        "Episode"
-       ],
-       "props": {
-        "at": {
-         "$datetime": "2026-03-13T16:30:00+00:00"
-        },
-        "id": "b-e2",
-        "kind": "message",
-        "session": "agent-b",
-        "text": "Kim owns the docs."
-       }
-      },
-      {
-       "k": "[\"Episode\", \"e1\"]",
-       "labels": [
-        "Episode"
-       ],
-       "props": {
-        "at": {
-         "$datetime": "2026-03-02T10:00:00+00:00"
-        },
-        "id": "e1",
-        "kind": "message",
-        "session": "s1",
-        "text": "Grace reviews each relate release."
+        "slot": "relate/triage",
+        "text": "Noor triages new relate issues.",
+        "validFrom": {
+         "$datetime": "2026-03-02T10:05:00+00:00"
+        }
        }
       },
       {
@@ -1609,14 +1562,78 @@
        }
       },
       {
-       "k": "[\"Entity\", \"docs\"]",
+       "k": "[\"Fact\", \"a-f1\"]",
        "labels": [
-        "Entity",
-        "Project"
+        "Fact"
        ],
        "props": {
-        "key": "docs",
-        "name": "Docs"
+        "closedAt": {
+         "$datetime": "2026-03-12T10:00:00+00:00"
+        },
+        "id": "a-f1",
+        "recordedAt": {
+         "$datetime": "2026-03-10T09:00:00+00:00"
+        },
+        "slot": "relate/release-reviewer",
+        "text": "Ada reviews each relate release.",
+        "validFrom": {
+         "$datetime": "2026-03-10T09:00:00+00:00"
+        },
+        "validTo": {
+         "$datetime": "2026-03-12T10:00:00+00:00"
+        }
+       }
+      },
+      {
+       "k": "[\"Entity\", \"lin\"]",
+       "labels": [
+        "Entity",
+        "Person"
+       ],
+       "props": {
+        "key": "lin",
+        "name": "Lin"
+       }
+      },
+      {
+       "k": "[\"Episode\", \"a-e2\"]",
+       "labels": [
+        "Episode"
+       ],
+       "props": {
+        "at": {
+         "$datetime": "2026-03-11T14:00:00+00:00"
+        },
+        "id": "a-e2",
+        "kind": "message",
+        "session": "agent-a",
+        "text": "Ada owns the docs."
+       }
+      },
+      {
+       "k": "[\"Episode\", \"b-e2\"]",
+       "labels": [
+        "Episode"
+       ],
+       "props": {
+        "at": {
+         "$datetime": "2026-03-13T16:30:00+00:00"
+        },
+        "id": "b-e2",
+        "kind": "message",
+        "session": "agent-b",
+        "text": "Kim owns the docs."
+       }
+      },
+      {
+       "k": "[\"Entity\", \"ada\"]",
+       "labels": [
+        "Entity",
+        "Person"
+       ],
+       "props": {
+        "key": "ada",
+        "name": "Ada"
        }
       },
       {
@@ -1628,6 +1645,21 @@
        "props": {
         "key": "relate",
         "name": "Relate"
+       }
+      },
+      {
+       "k": "[\"Episode\", \"e2\"]",
+       "labels": [
+        "Episode"
+       ],
+       "props": {
+        "at": {
+         "$datetime": "2026-03-02T10:05:00+00:00"
+        },
+        "id": "e2",
+        "kind": "message",
+        "session": "s1",
+        "text": "Noor triages new relate issues."
        }
       },
       {
@@ -1643,45 +1675,6 @@
         "kind": "message",
         "session": "agent-b",
         "text": "Lin reviews each relate release from this sprint."
-       }
-      },
-      {
-       "k": "[\"Entity\", \"noor\"]",
-       "labels": [
-        "Entity",
-        "Person"
-       ],
-       "props": {
-        "key": "noor",
-        "name": "Noor"
-       }
-      },
-      {
-       "k": "[\"Entity\", \"lin\"]",
-       "labels": [
-        "Entity",
-        "Person"
-       ],
-       "props": {
-        "key": "lin",
-        "name": "Lin"
-       }
-      },
-      {
-       "k": "[\"Fact\", \"f2\"]",
-       "labels": [
-        "Fact"
-       ],
-       "props": {
-        "id": "f2",
-        "recordedAt": {
-         "$datetime": "2026-03-02T10:05:00+00:00"
-        },
-        "slot": "relate/triage",
-        "text": "Noor triages new relate issues.",
-        "validFrom": {
-         "$datetime": "2026-03-02T10:05:00+00:00"
-        }
        }
       },
       {
@@ -1708,14 +1701,14 @@
        }
       },
       {
-       "k": "[\"Entity\", \"kim\"]",
+       "k": "[\"Entity\", \"grace\"]",
        "labels": [
         "Entity",
         "Person"
        ],
        "props": {
-        "key": "kim",
-        "name": "Kim"
+        "key": "grace",
+        "name": "Grace"
        }
       }
      ],
@@ -1745,51 +1738,15 @@
        "props": {}
       },
       {
-       "type": "MENTIONS",
-       "s": "[\"Episode\", \"a-e2\"]",
-       "e": "[\"Entity\", \"ada\"]",
-       "props": {}
-      },
-      {
-       "type": "MENTIONS",
-       "s": "[\"Episode\", \"a-e2\"]",
-       "e": "[\"Entity\", \"docs\"]",
-       "props": {}
-      },
-      {
-       "type": "ABOUT",
-       "s": "[\"Fact\", \"a-f1\"]",
-       "e": "[\"Entity\", \"relate\"]",
-       "props": {}
-      },
-      {
-       "type": "ABOUT",
-       "s": "[\"Fact\", \"a-f1\"]",
-       "e": "[\"Entity\", \"ada\"]",
-       "props": {}
-      },
-      {
-       "type": "FROM",
-       "s": "[\"Fact\", \"a-f1\"]",
-       "e": "[\"Episode\", \"a-e1\"]",
-       "props": {}
-      },
-      {
-       "type": "SUPERSEDES",
-       "s": "[\"Fact\", \"a-f1\"]",
-       "e": "[\"Fact\", \"f1\"]",
-       "props": {}
-      },
-      {
-       "type": "ABOUT",
-       "s": "[\"Fact\", \"b-f2\"]",
-       "e": "[\"Entity\", \"docs\"]",
-       "props": {}
-      },
-      {
        "type": "ABOUT",
        "s": "[\"Fact\", \"b-f2\"]",
        "e": "[\"Entity\", \"kim\"]",
+       "props": {}
+      },
+      {
+       "type": "ABOUT",
+       "s": "[\"Fact\", \"b-f2\"]",
+       "e": "[\"Entity\", \"docs\"]",
        "props": {}
       },
       {
@@ -1806,7 +1763,13 @@
       },
       {
        "type": "MENTIONS",
-       "s": "[\"Episode\", \"a-e1\"]",
+       "s": "[\"Episode\", \"e1\"]",
+       "e": "[\"Entity\", \"grace\"]",
+       "props": {}
+      },
+      {
+       "type": "MENTIONS",
+       "s": "[\"Episode\", \"e1\"]",
        "e": "[\"Entity\", \"relate\"]",
        "props": {}
       },
@@ -1818,20 +1781,80 @@
       },
       {
        "type": "MENTIONS",
-       "s": "[\"Episode\", \"e2\"]",
+       "s": "[\"Episode\", \"a-e1\"]",
        "e": "[\"Entity\", \"relate\"]",
        "props": {}
       },
       {
-       "type": "MENTIONS",
-       "s": "[\"Episode\", \"e2\"]",
+       "type": "ABOUT",
+       "s": "[\"Fact\", \"f2\"]",
+       "e": "[\"Entity\", \"relate\"]",
+       "props": {}
+      },
+      {
+       "type": "ABOUT",
+       "s": "[\"Fact\", \"f2\"]",
        "e": "[\"Entity\", \"noor\"]",
        "props": {}
       },
       {
+       "type": "FROM",
+       "s": "[\"Fact\", \"f2\"]",
+       "e": "[\"Episode\", \"e2\"]",
+       "props": {}
+      },
+      {
+       "type": "FROM",
+       "s": "[\"Fact\", \"f1\"]",
+       "e": "[\"Episode\", \"e1\"]",
+       "props": {}
+      },
+      {
+       "type": "ABOUT",
+       "s": "[\"Fact\", \"f1\"]",
+       "e": "[\"Entity\", \"grace\"]",
+       "props": {}
+      },
+      {
+       "type": "ABOUT",
+       "s": "[\"Fact\", \"f1\"]",
+       "e": "[\"Entity\", \"relate\"]",
+       "props": {}
+      },
+      {
+       "type": "ABOUT",
+       "s": "[\"Fact\", \"a-f1\"]",
+       "e": "[\"Entity\", \"ada\"]",
+       "props": {}
+      },
+      {
+       "type": "ABOUT",
+       "s": "[\"Fact\", \"a-f1\"]",
+       "e": "[\"Entity\", \"relate\"]",
+       "props": {}
+      },
+      {
+       "type": "FROM",
+       "s": "[\"Fact\", \"a-f1\"]",
+       "e": "[\"Episode\", \"a-e1\"]",
+       "props": {}
+      },
+      {
+       "type": "SUPERSEDES",
+       "s": "[\"Fact\", \"a-f1\"]",
+       "e": "[\"Fact\", \"f1\"]",
+       "props": {}
+      },
+      {
        "type": "MENTIONS",
-       "s": "[\"Episode\", \"b-e2\"]",
+       "s": "[\"Episode\", \"a-e2\"]",
        "e": "[\"Entity\", \"docs\"]",
+       "props": {}
+      },
+      {
+       "type": "MENTIONS",
+       "s": "[\"Episode\", \"a-e2\"]",
+       "e": "[\"Entity\", \"ada\"]",
        "props": {}
       },
       {
@@ -1842,32 +1865,26 @@
       },
       {
        "type": "MENTIONS",
-       "s": "[\"Episode\", \"e1\"]",
+       "s": "[\"Episode\", \"b-e2\"]",
+       "e": "[\"Entity\", \"docs\"]",
+       "props": {}
+      },
+      {
+       "type": "MENTIONS",
+       "s": "[\"Episode\", \"e2\"]",
+       "e": "[\"Entity\", \"noor\"]",
+       "props": {}
+      },
+      {
+       "type": "MENTIONS",
+       "s": "[\"Episode\", \"e2\"]",
        "e": "[\"Entity\", \"relate\"]",
        "props": {}
       },
       {
        "type": "MENTIONS",
-       "s": "[\"Episode\", \"e1\"]",
-       "e": "[\"Entity\", \"grace\"]",
-       "props": {}
-      },
-      {
-       "type": "ABOUT",
-       "s": "[\"Fact\", \"f1\"]",
+       "s": "[\"Episode\", \"b-e1\"]",
        "e": "[\"Entity\", \"relate\"]",
-       "props": {}
-      },
-      {
-       "type": "ABOUT",
-       "s": "[\"Fact\", \"f1\"]",
-       "e": "[\"Entity\", \"grace\"]",
-       "props": {}
-      },
-      {
-       "type": "FROM",
-       "s": "[\"Fact\", \"f1\"]",
-       "e": "[\"Episode\", \"e1\"]",
        "props": {}
       },
       {
@@ -1877,39 +1894,15 @@
        "props": {}
       },
       {
-       "type": "MENTIONS",
-       "s": "[\"Episode\", \"b-e1\"]",
-       "e": "[\"Entity\", \"relate\"]",
-       "props": {}
-      },
-      {
        "type": "ABOUT",
-       "s": "[\"Fact\", \"f2\"]",
-       "e": "[\"Entity\", \"noor\"]",
-       "props": {}
-      },
-      {
-       "type": "ABOUT",
-       "s": "[\"Fact\", \"f2\"]",
-       "e": "[\"Entity\", \"relate\"]",
-       "props": {}
-      },
-      {
-       "type": "FROM",
-       "s": "[\"Fact\", \"f2\"]",
-       "e": "[\"Episode\", \"e2\"]",
+       "s": "[\"Fact\", \"a-f2\"]",
+       "e": "[\"Entity\", \"docs\"]",
        "props": {}
       },
       {
        "type": "ABOUT",
        "s": "[\"Fact\", \"a-f2\"]",
        "e": "[\"Entity\", \"ada\"]",
-       "props": {}
-      },
-      {
-       "type": "ABOUT",
-       "s": "[\"Fact\", \"a-f2\"]",
-       "e": "[\"Entity\", \"docs\"]",
        "props": {}
       },
       {
@@ -1940,44 +1933,6 @@
        }
       },
       {
-       "k": "[\"Episode\", \"a-e2\"]",
-       "labels": [
-        "Episode"
-       ],
-       "props": {
-        "at": {
-         "$datetime": "2026-03-11T14:00:00+00:00"
-        },
-        "id": "a-e2",
-        "kind": "message",
-        "session": "agent-a",
-        "text": "Ada owns the docs."
-       }
-      },
-      {
-       "k": "[\"Fact\", \"a-f1\"]",
-       "labels": [
-        "Fact"
-       ],
-       "props": {
-        "closedAt": {
-         "$datetime": "2026-03-12T10:00:00+00:00"
-        },
-        "id": "a-f1",
-        "recordedAt": {
-         "$datetime": "2026-03-10T09:00:00+00:00"
-        },
-        "slot": "relate/release-reviewer",
-        "text": "Ada reviews each relate release.",
-        "validFrom": {
-         "$datetime": "2026-03-10T09:00:00+00:00"
-        },
-        "validTo": {
-         "$datetime": "2026-03-12T10:00:00+00:00"
-        }
-       }
-      },
-      {
        "k": "[\"Fact\", \"b-f2\"]",
        "labels": [
         "Fact"
@@ -1992,6 +1947,21 @@
         "validFrom": {
          "$datetime": "2026-03-13T16:30:00+00:00"
         }
+       }
+      },
+      {
+       "k": "[\"Episode\", \"e1\"]",
+       "labels": [
+        "Episode"
+       ],
+       "props": {
+        "at": {
+         "$datetime": "2026-03-02T10:00:00+00:00"
+        },
+        "id": "e1",
+        "kind": "message",
+        "session": "s1",
+        "text": "Grace reviews each relate release."
        }
       },
       {
@@ -2010,70 +1980,53 @@
        }
       },
       {
-       "k": "[\"Entity\", \"ada\"]",
+       "k": "[\"Entity\", \"docs\"]",
+       "labels": [
+        "Entity",
+        "Project"
+       ],
+       "props": {
+        "key": "docs",
+        "name": "Docs"
+       }
+      },
+      {
+       "k": "[\"Entity\", \"kim\"]",
        "labels": [
         "Entity",
         "Person"
        ],
        "props": {
-        "key": "ada",
-        "name": "Ada"
+        "key": "kim",
+        "name": "Kim Park"
        }
       },
       {
-       "k": "[\"Episode\", \"e2\"]",
+       "k": "[\"Entity\", \"noor\"]",
        "labels": [
-        "Episode"
+        "Entity",
+        "Person"
        ],
        "props": {
-        "at": {
+        "key": "noor",
+        "name": "Noor"
+       }
+      },
+      {
+       "k": "[\"Fact\", \"f2\"]",
+       "labels": [
+        "Fact"
+       ],
+       "props": {
+        "id": "f2",
+        "recordedAt": {
          "$datetime": "2026-03-02T10:05:00+00:00"
         },
-        "id": "e2",
-        "kind": "message",
-        "session": "s1",
-        "text": "Noor triages new relate issues."
-       }
-      },
-      {
-       "k": "[\"Entity\", \"grace\"]",
-       "labels": [
-        "Entity",
-        "Person"
-       ],
-       "props": {
-        "key": "grace",
-        "name": "Grace"
-       }
-      },
-      {
-       "k": "[\"Episode\", \"b-e2\"]",
-       "labels": [
-        "Episode"
-       ],
-       "props": {
-        "at": {
-         "$datetime": "2026-03-13T16:30:00+00:00"
-        },
-        "id": "b-e2",
-        "kind": "message",
-        "session": "agent-b",
-        "text": "Kim owns the docs."
-       }
-      },
-      {
-       "k": "[\"Episode\", \"e1\"]",
-       "labels": [
-        "Episode"
-       ],
-       "props": {
-        "at": {
-         "$datetime": "2026-03-02T10:00:00+00:00"
-        },
-        "id": "e1",
-        "kind": "message",
-        "session": "s1",
-        "text": "Grace reviews each relate release."
+        "slot": "relate/triage",
+        "text": "Noor triages new relate issues.",
+        "validFrom": {
+         "$datetime": "2026-03-02T10:05:00+00:00"
+        }
        }
       },
       {
@@ -2100,14 +2053,78 @@
        }
       },
       {
-       "k": "[\"Entity\", \"docs\"]",
+       "k": "[\"Fact\", \"a-f1\"]",
        "labels": [
-        "Entity",
-        "Project"
+        "Fact"
        ],
        "props": {
-        "key": "docs",
-        "name": "Docs"
+        "closedAt": {
+         "$datetime": "2026-03-12T10:00:00+00:00"
+        },
+        "id": "a-f1",
+        "recordedAt": {
+         "$datetime": "2026-03-10T09:00:00+00:00"
+        },
+        "slot": "relate/release-reviewer",
+        "text": "Ada reviews each relate release.",
+        "validFrom": {
+         "$datetime": "2026-03-10T09:00:00+00:00"
+        },
+        "validTo": {
+         "$datetime": "2026-03-12T10:00:00+00:00"
+        }
+       }
+      },
+      {
+       "k": "[\"Entity\", \"lin\"]",
+       "labels": [
+        "Entity",
+        "Person"
+       ],
+       "props": {
+        "key": "lin",
+        "name": "Lin"
+       }
+      },
+      {
+       "k": "[\"Episode\", \"a-e2\"]",
+       "labels": [
+        "Episode"
+       ],
+       "props": {
+        "at": {
+         "$datetime": "2026-03-11T14:00:00+00:00"
+        },
+        "id": "a-e2",
+        "kind": "message",
+        "session": "agent-a",
+        "text": "Ada owns the docs."
+       }
+      },
+      {
+       "k": "[\"Episode\", \"b-e2\"]",
+       "labels": [
+        "Episode"
+       ],
+       "props": {
+        "at": {
+         "$datetime": "2026-03-13T16:30:00+00:00"
+        },
+        "id": "b-e2",
+        "kind": "message",
+        "session": "agent-b",
+        "text": "Kim owns the docs."
+       }
+      },
+      {
+       "k": "[\"Entity\", \"ada\"]",
+       "labels": [
+        "Entity",
+        "Person"
+       ],
+       "props": {
+        "key": "ada",
+        "name": "Ada"
        }
       },
       {
@@ -2119,6 +2136,21 @@
        "props": {
         "key": "relate",
         "name": "Relate"
+       }
+      },
+      {
+       "k": "[\"Episode\", \"e2\"]",
+       "labels": [
+        "Episode"
+       ],
+       "props": {
+        "at": {
+         "$datetime": "2026-03-02T10:05:00+00:00"
+        },
+        "id": "e2",
+        "kind": "message",
+        "session": "s1",
+        "text": "Noor triages new relate issues."
        }
       },
       {
@@ -2134,45 +2166,6 @@
         "kind": "message",
         "session": "agent-b",
         "text": "Lin reviews each relate release from this sprint."
-       }
-      },
-      {
-       "k": "[\"Entity\", \"noor\"]",
-       "labels": [
-        "Entity",
-        "Person"
-       ],
-       "props": {
-        "key": "noor",
-        "name": "Noor"
-       }
-      },
-      {
-       "k": "[\"Entity\", \"lin\"]",
-       "labels": [
-        "Entity",
-        "Person"
-       ],
-       "props": {
-        "key": "lin",
-        "name": "Lin"
-       }
-      },
-      {
-       "k": "[\"Fact\", \"f2\"]",
-       "labels": [
-        "Fact"
-       ],
-       "props": {
-        "id": "f2",
-        "recordedAt": {
-         "$datetime": "2026-03-02T10:05:00+00:00"
-        },
-        "slot": "relate/triage",
-        "text": "Noor triages new relate issues.",
-        "validFrom": {
-         "$datetime": "2026-03-02T10:05:00+00:00"
-        }
        }
       },
       {
@@ -2199,14 +2192,14 @@
        }
       },
       {
-       "k": "[\"Entity\", \"kim\"]",
+       "k": "[\"Entity\", \"grace\"]",
        "labels": [
         "Entity",
         "Person"
        ],
        "props": {
-        "key": "kim",
-        "name": "Kim Park"
+        "key": "grace",
+        "name": "Grace"
        }
       },
       {
@@ -2268,51 +2261,15 @@
        "props": {}
       },
       {
-       "type": "MENTIONS",
-       "s": "[\"Episode\", \"a-e2\"]",
-       "e": "[\"Entity\", \"ada\"]",
-       "props": {}
-      },
-      {
-       "type": "MENTIONS",
-       "s": "[\"Episode\", \"a-e2\"]",
-       "e": "[\"Entity\", \"docs\"]",
-       "props": {}
-      },
-      {
-       "type": "ABOUT",
-       "s": "[\"Fact\", \"a-f1\"]",
-       "e": "[\"Entity\", \"relate\"]",
-       "props": {}
-      },
-      {
-       "type": "ABOUT",
-       "s": "[\"Fact\", \"a-f1\"]",
-       "e": "[\"Entity\", \"ada\"]",
-       "props": {}
-      },
-      {
-       "type": "FROM",
-       "s": "[\"Fact\", \"a-f1\"]",
-       "e": "[\"Episode\", \"a-e1\"]",
-       "props": {}
-      },
-      {
-       "type": "SUPERSEDES",
-       "s": "[\"Fact\", \"a-f1\"]",
-       "e": "[\"Fact\", \"f1\"]",
-       "props": {}
-      },
-      {
-       "type": "ABOUT",
-       "s": "[\"Fact\", \"b-f2\"]",
-       "e": "[\"Entity\", \"docs\"]",
-       "props": {}
-      },
-      {
        "type": "ABOUT",
        "s": "[\"Fact\", \"b-f2\"]",
        "e": "[\"Entity\", \"kim\"]",
+       "props": {}
+      },
+      {
+       "type": "ABOUT",
+       "s": "[\"Fact\", \"b-f2\"]",
+       "e": "[\"Entity\", \"docs\"]",
        "props": {}
       },
       {
@@ -2329,7 +2286,13 @@
       },
       {
        "type": "MENTIONS",
-       "s": "[\"Episode\", \"a-e1\"]",
+       "s": "[\"Episode\", \"e1\"]",
+       "e": "[\"Entity\", \"grace\"]",
+       "props": {}
+      },
+      {
+       "type": "MENTIONS",
+       "s": "[\"Episode\", \"e1\"]",
        "e": "[\"Entity\", \"relate\"]",
        "props": {}
       },
@@ -2341,20 +2304,80 @@
       },
       {
        "type": "MENTIONS",
-       "s": "[\"Episode\", \"e2\"]",
+       "s": "[\"Episode\", \"a-e1\"]",
        "e": "[\"Entity\", \"relate\"]",
        "props": {}
       },
       {
-       "type": "MENTIONS",
-       "s": "[\"Episode\", \"e2\"]",
+       "type": "ABOUT",
+       "s": "[\"Fact\", \"f2\"]",
+       "e": "[\"Entity\", \"relate\"]",
+       "props": {}
+      },
+      {
+       "type": "ABOUT",
+       "s": "[\"Fact\", \"f2\"]",
        "e": "[\"Entity\", \"noor\"]",
        "props": {}
       },
       {
+       "type": "FROM",
+       "s": "[\"Fact\", \"f2\"]",
+       "e": "[\"Episode\", \"e2\"]",
+       "props": {}
+      },
+      {
+       "type": "FROM",
+       "s": "[\"Fact\", \"f1\"]",
+       "e": "[\"Episode\", \"e1\"]",
+       "props": {}
+      },
+      {
+       "type": "ABOUT",
+       "s": "[\"Fact\", \"f1\"]",
+       "e": "[\"Entity\", \"grace\"]",
+       "props": {}
+      },
+      {
+       "type": "ABOUT",
+       "s": "[\"Fact\", \"f1\"]",
+       "e": "[\"Entity\", \"relate\"]",
+       "props": {}
+      },
+      {
+       "type": "ABOUT",
+       "s": "[\"Fact\", \"a-f1\"]",
+       "e": "[\"Entity\", \"ada\"]",
+       "props": {}
+      },
+      {
+       "type": "ABOUT",
+       "s": "[\"Fact\", \"a-f1\"]",
+       "e": "[\"Entity\", \"relate\"]",
+       "props": {}
+      },
+      {
+       "type": "FROM",
+       "s": "[\"Fact\", \"a-f1\"]",
+       "e": "[\"Episode\", \"a-e1\"]",
+       "props": {}
+      },
+      {
+       "type": "SUPERSEDES",
+       "s": "[\"Fact\", \"a-f1\"]",
+       "e": "[\"Fact\", \"f1\"]",
+       "props": {}
+      },
+      {
        "type": "MENTIONS",
-       "s": "[\"Episode\", \"b-e2\"]",
+       "s": "[\"Episode\", \"a-e2\"]",
        "e": "[\"Entity\", \"docs\"]",
+       "props": {}
+      },
+      {
+       "type": "MENTIONS",
+       "s": "[\"Episode\", \"a-e2\"]",
+       "e": "[\"Entity\", \"ada\"]",
        "props": {}
       },
       {
@@ -2365,32 +2388,26 @@
       },
       {
        "type": "MENTIONS",
-       "s": "[\"Episode\", \"e1\"]",
+       "s": "[\"Episode\", \"b-e2\"]",
+       "e": "[\"Entity\", \"docs\"]",
+       "props": {}
+      },
+      {
+       "type": "MENTIONS",
+       "s": "[\"Episode\", \"e2\"]",
+       "e": "[\"Entity\", \"noor\"]",
+       "props": {}
+      },
+      {
+       "type": "MENTIONS",
+       "s": "[\"Episode\", \"e2\"]",
        "e": "[\"Entity\", \"relate\"]",
        "props": {}
       },
       {
        "type": "MENTIONS",
-       "s": "[\"Episode\", \"e1\"]",
-       "e": "[\"Entity\", \"grace\"]",
-       "props": {}
-      },
-      {
-       "type": "ABOUT",
-       "s": "[\"Fact\", \"f1\"]",
+       "s": "[\"Episode\", \"b-e1\"]",
        "e": "[\"Entity\", \"relate\"]",
-       "props": {}
-      },
-      {
-       "type": "ABOUT",
-       "s": "[\"Fact\", \"f1\"]",
-       "e": "[\"Entity\", \"grace\"]",
-       "props": {}
-      },
-      {
-       "type": "FROM",
-       "s": "[\"Fact\", \"f1\"]",
-       "e": "[\"Episode\", \"e1\"]",
        "props": {}
       },
       {
@@ -2400,39 +2417,15 @@
        "props": {}
       },
       {
-       "type": "MENTIONS",
-       "s": "[\"Episode\", \"b-e1\"]",
-       "e": "[\"Entity\", \"relate\"]",
-       "props": {}
-      },
-      {
        "type": "ABOUT",
-       "s": "[\"Fact\", \"f2\"]",
-       "e": "[\"Entity\", \"noor\"]",
-       "props": {}
-      },
-      {
-       "type": "ABOUT",
-       "s": "[\"Fact\", \"f2\"]",
-       "e": "[\"Entity\", \"relate\"]",
-       "props": {}
-      },
-      {
-       "type": "FROM",
-       "s": "[\"Fact\", \"f2\"]",
-       "e": "[\"Episode\", \"e2\"]",
+       "s": "[\"Fact\", \"a-f2\"]",
+       "e": "[\"Entity\", \"docs\"]",
        "props": {}
       },
       {
        "type": "ABOUT",
        "s": "[\"Fact\", \"a-f2\"]",
        "e": "[\"Entity\", \"ada\"]",
-       "props": {}
-      },
-      {
-       "type": "ABOUT",
-       "s": "[\"Fact\", \"a-f2\"]",
-       "e": "[\"Entity\", \"docs\"]",
        "props": {}
       },
       {
@@ -2481,44 +2474,6 @@
        }
       },
       {
-       "k": "[\"Episode\", \"a-e2\"]",
-       "labels": [
-        "Episode"
-       ],
-       "props": {
-        "at": {
-         "$datetime": "2026-03-11T14:00:00+00:00"
-        },
-        "id": "a-e2",
-        "kind": "message",
-        "session": "agent-a",
-        "text": "Ada owns the docs."
-       }
-      },
-      {
-       "k": "[\"Fact\", \"a-f1\"]",
-       "labels": [
-        "Fact"
-       ],
-       "props": {
-        "closedAt": {
-         "$datetime": "2026-03-12T10:00:00+00:00"
-        },
-        "id": "a-f1",
-        "recordedAt": {
-         "$datetime": "2026-03-10T09:00:00+00:00"
-        },
-        "slot": "relate/release-reviewer",
-        "text": "Ada reviews each relate release.",
-        "validFrom": {
-         "$datetime": "2026-03-10T09:00:00+00:00"
-        },
-        "validTo": {
-         "$datetime": "2026-03-12T10:00:00+00:00"
-        }
-       }
-      },
-      {
        "k": "[\"Fact\", \"b-f2\"]",
        "labels": [
         "Fact"
@@ -2533,6 +2488,21 @@
         "validFrom": {
          "$datetime": "2026-03-13T16:30:00+00:00"
         }
+       }
+      },
+      {
+       "k": "[\"Episode\", \"e1\"]",
+       "labels": [
+        "Episode"
+       ],
+       "props": {
+        "at": {
+         "$datetime": "2026-03-02T10:00:00+00:00"
+        },
+        "id": "e1",
+        "kind": "message",
+        "session": "s1",
+        "text": "Grace reviews each relate release."
        }
       },
       {
@@ -2551,70 +2521,53 @@
        }
       },
       {
-       "k": "[\"Entity\", \"ada\"]",
+       "k": "[\"Entity\", \"docs\"]",
+       "labels": [
+        "Entity",
+        "Project"
+       ],
+       "props": {
+        "key": "docs",
+        "name": "Docs"
+       }
+      },
+      {
+       "k": "[\"Entity\", \"kim\"]",
        "labels": [
         "Entity",
         "Person"
        ],
        "props": {
-        "key": "ada",
-        "name": "Ada"
+        "key": "kim",
+        "name": "Kim Park-Lee"
        }
       },
       {
-       "k": "[\"Episode\", \"e2\"]",
+       "k": "[\"Entity\", \"noor\"]",
        "labels": [
-        "Episode"
+        "Entity",
+        "Person"
        ],
        "props": {
-        "at": {
+        "key": "noor",
+        "name": "Noor"
+       }
+      },
+      {
+       "k": "[\"Fact\", \"f2\"]",
+       "labels": [
+        "Fact"
+       ],
+       "props": {
+        "id": "f2",
+        "recordedAt": {
          "$datetime": "2026-03-02T10:05:00+00:00"
         },
-        "id": "e2",
-        "kind": "message",
-        "session": "s1",
-        "text": "Noor triages new relate issues."
-       }
-      },
-      {
-       "k": "[\"Entity\", \"grace\"]",
-       "labels": [
-        "Entity",
-        "Person"
-       ],
-       "props": {
-        "key": "grace",
-        "name": "Grace"
-       }
-      },
-      {
-       "k": "[\"Episode\", \"b-e2\"]",
-       "labels": [
-        "Episode"
-       ],
-       "props": {
-        "at": {
-         "$datetime": "2026-03-13T16:30:00+00:00"
-        },
-        "id": "b-e2",
-        "kind": "message",
-        "session": "agent-b",
-        "text": "Kim owns the docs."
-       }
-      },
-      {
-       "k": "[\"Episode\", \"e1\"]",
-       "labels": [
-        "Episode"
-       ],
-       "props": {
-        "at": {
-         "$datetime": "2026-03-02T10:00:00+00:00"
-        },
-        "id": "e1",
-        "kind": "message",
-        "session": "s1",
-        "text": "Grace reviews each relate release."
+        "slot": "relate/triage",
+        "text": "Noor triages new relate issues.",
+        "validFrom": {
+         "$datetime": "2026-03-02T10:05:00+00:00"
+        }
        }
       },
       {
@@ -2641,14 +2594,78 @@
        }
       },
       {
-       "k": "[\"Entity\", \"docs\"]",
+       "k": "[\"Fact\", \"a-f1\"]",
        "labels": [
-        "Entity",
-        "Project"
+        "Fact"
        ],
        "props": {
-        "key": "docs",
-        "name": "Docs"
+        "closedAt": {
+         "$datetime": "2026-03-12T10:00:00+00:00"
+        },
+        "id": "a-f1",
+        "recordedAt": {
+         "$datetime": "2026-03-10T09:00:00+00:00"
+        },
+        "slot": "relate/release-reviewer",
+        "text": "Ada reviews each relate release.",
+        "validFrom": {
+         "$datetime": "2026-03-10T09:00:00+00:00"
+        },
+        "validTo": {
+         "$datetime": "2026-03-12T10:00:00+00:00"
+        }
+       }
+      },
+      {
+       "k": "[\"Entity\", \"lin\"]",
+       "labels": [
+        "Entity",
+        "Person"
+       ],
+       "props": {
+        "key": "lin",
+        "name": "Lin"
+       }
+      },
+      {
+       "k": "[\"Episode\", \"a-e2\"]",
+       "labels": [
+        "Episode"
+       ],
+       "props": {
+        "at": {
+         "$datetime": "2026-03-11T14:00:00+00:00"
+        },
+        "id": "a-e2",
+        "kind": "message",
+        "session": "agent-a",
+        "text": "Ada owns the docs."
+       }
+      },
+      {
+       "k": "[\"Episode\", \"b-e2\"]",
+       "labels": [
+        "Episode"
+       ],
+       "props": {
+        "at": {
+         "$datetime": "2026-03-13T16:30:00+00:00"
+        },
+        "id": "b-e2",
+        "kind": "message",
+        "session": "agent-b",
+        "text": "Kim owns the docs."
+       }
+      },
+      {
+       "k": "[\"Entity\", \"ada\"]",
+       "labels": [
+        "Entity",
+        "Person"
+       ],
+       "props": {
+        "key": "ada",
+        "name": "Ada"
        }
       },
       {
@@ -2660,6 +2677,21 @@
        "props": {
         "key": "relate",
         "name": "Relate"
+       }
+      },
+      {
+       "k": "[\"Episode\", \"e2\"]",
+       "labels": [
+        "Episode"
+       ],
+       "props": {
+        "at": {
+         "$datetime": "2026-03-02T10:05:00+00:00"
+        },
+        "id": "e2",
+        "kind": "message",
+        "session": "s1",
+        "text": "Noor triages new relate issues."
        }
       },
       {
@@ -2675,45 +2707,6 @@
         "kind": "message",
         "session": "agent-b",
         "text": "Lin reviews each relate release from this sprint."
-       }
-      },
-      {
-       "k": "[\"Entity\", \"noor\"]",
-       "labels": [
-        "Entity",
-        "Person"
-       ],
-       "props": {
-        "key": "noor",
-        "name": "Noor"
-       }
-      },
-      {
-       "k": "[\"Entity\", \"lin\"]",
-       "labels": [
-        "Entity",
-        "Person"
-       ],
-       "props": {
-        "key": "lin",
-        "name": "Lin"
-       }
-      },
-      {
-       "k": "[\"Fact\", \"f2\"]",
-       "labels": [
-        "Fact"
-       ],
-       "props": {
-        "id": "f2",
-        "recordedAt": {
-         "$datetime": "2026-03-02T10:05:00+00:00"
-        },
-        "slot": "relate/triage",
-        "text": "Noor triages new relate issues.",
-        "validFrom": {
-         "$datetime": "2026-03-02T10:05:00+00:00"
-        }
        }
       },
       {
@@ -2740,14 +2733,14 @@
        }
       },
       {
-       "k": "[\"Entity\", \"kim\"]",
+       "k": "[\"Entity\", \"grace\"]",
        "labels": [
         "Entity",
         "Person"
        ],
        "props": {
-        "key": "kim",
-        "name": "Kim Park-Lee"
+        "key": "grace",
+        "name": "Grace"
        }
       },
       {
@@ -2809,51 +2802,15 @@
        "props": {}
       },
       {
-       "type": "MENTIONS",
-       "s": "[\"Episode\", \"a-e2\"]",
-       "e": "[\"Entity\", \"ada\"]",
-       "props": {}
-      },
-      {
-       "type": "MENTIONS",
-       "s": "[\"Episode\", \"a-e2\"]",
-       "e": "[\"Entity\", \"docs\"]",
-       "props": {}
-      },
-      {
-       "type": "ABOUT",
-       "s": "[\"Fact\", \"a-f1\"]",
-       "e": "[\"Entity\", \"relate\"]",
-       "props": {}
-      },
-      {
-       "type": "ABOUT",
-       "s": "[\"Fact\", \"a-f1\"]",
-       "e": "[\"Entity\", \"ada\"]",
-       "props": {}
-      },
-      {
-       "type": "FROM",
-       "s": "[\"Fact\", \"a-f1\"]",
-       "e": "[\"Episode\", \"a-e1\"]",
-       "props": {}
-      },
-      {
-       "type": "SUPERSEDES",
-       "s": "[\"Fact\", \"a-f1\"]",
-       "e": "[\"Fact\", \"f1\"]",
-       "props": {}
-      },
-      {
-       "type": "ABOUT",
-       "s": "[\"Fact\", \"b-f2\"]",
-       "e": "[\"Entity\", \"docs\"]",
-       "props": {}
-      },
-      {
        "type": "ABOUT",
        "s": "[\"Fact\", \"b-f2\"]",
        "e": "[\"Entity\", \"kim\"]",
+       "props": {}
+      },
+      {
+       "type": "ABOUT",
+       "s": "[\"Fact\", \"b-f2\"]",
+       "e": "[\"Entity\", \"docs\"]",
        "props": {}
       },
       {
@@ -2870,7 +2827,13 @@
       },
       {
        "type": "MENTIONS",
-       "s": "[\"Episode\", \"a-e1\"]",
+       "s": "[\"Episode\", \"e1\"]",
+       "e": "[\"Entity\", \"grace\"]",
+       "props": {}
+      },
+      {
+       "type": "MENTIONS",
+       "s": "[\"Episode\", \"e1\"]",
        "e": "[\"Entity\", \"relate\"]",
        "props": {}
       },
@@ -2882,20 +2845,80 @@
       },
       {
        "type": "MENTIONS",
-       "s": "[\"Episode\", \"e2\"]",
+       "s": "[\"Episode\", \"a-e1\"]",
        "e": "[\"Entity\", \"relate\"]",
        "props": {}
       },
       {
-       "type": "MENTIONS",
-       "s": "[\"Episode\", \"e2\"]",
+       "type": "ABOUT",
+       "s": "[\"Fact\", \"f2\"]",
+       "e": "[\"Entity\", \"relate\"]",
+       "props": {}
+      },
+      {
+       "type": "ABOUT",
+       "s": "[\"Fact\", \"f2\"]",
        "e": "[\"Entity\", \"noor\"]",
        "props": {}
       },
       {
+       "type": "FROM",
+       "s": "[\"Fact\", \"f2\"]",
+       "e": "[\"Episode\", \"e2\"]",
+       "props": {}
+      },
+      {
+       "type": "FROM",
+       "s": "[\"Fact\", \"f1\"]",
+       "e": "[\"Episode\", \"e1\"]",
+       "props": {}
+      },
+      {
+       "type": "ABOUT",
+       "s": "[\"Fact\", \"f1\"]",
+       "e": "[\"Entity\", \"grace\"]",
+       "props": {}
+      },
+      {
+       "type": "ABOUT",
+       "s": "[\"Fact\", \"f1\"]",
+       "e": "[\"Entity\", \"relate\"]",
+       "props": {}
+      },
+      {
+       "type": "ABOUT",
+       "s": "[\"Fact\", \"a-f1\"]",
+       "e": "[\"Entity\", \"ada\"]",
+       "props": {}
+      },
+      {
+       "type": "ABOUT",
+       "s": "[\"Fact\", \"a-f1\"]",
+       "e": "[\"Entity\", \"relate\"]",
+       "props": {}
+      },
+      {
+       "type": "FROM",
+       "s": "[\"Fact\", \"a-f1\"]",
+       "e": "[\"Episode\", \"a-e1\"]",
+       "props": {}
+      },
+      {
+       "type": "SUPERSEDES",
+       "s": "[\"Fact\", \"a-f1\"]",
+       "e": "[\"Fact\", \"f1\"]",
+       "props": {}
+      },
+      {
        "type": "MENTIONS",
-       "s": "[\"Episode\", \"b-e2\"]",
+       "s": "[\"Episode\", \"a-e2\"]",
        "e": "[\"Entity\", \"docs\"]",
+       "props": {}
+      },
+      {
+       "type": "MENTIONS",
+       "s": "[\"Episode\", \"a-e2\"]",
+       "e": "[\"Entity\", \"ada\"]",
        "props": {}
       },
       {
@@ -2906,32 +2929,26 @@
       },
       {
        "type": "MENTIONS",
-       "s": "[\"Episode\", \"e1\"]",
+       "s": "[\"Episode\", \"b-e2\"]",
+       "e": "[\"Entity\", \"docs\"]",
+       "props": {}
+      },
+      {
+       "type": "MENTIONS",
+       "s": "[\"Episode\", \"e2\"]",
+       "e": "[\"Entity\", \"noor\"]",
+       "props": {}
+      },
+      {
+       "type": "MENTIONS",
+       "s": "[\"Episode\", \"e2\"]",
        "e": "[\"Entity\", \"relate\"]",
        "props": {}
       },
       {
        "type": "MENTIONS",
-       "s": "[\"Episode\", \"e1\"]",
-       "e": "[\"Entity\", \"grace\"]",
-       "props": {}
-      },
-      {
-       "type": "ABOUT",
-       "s": "[\"Fact\", \"f1\"]",
+       "s": "[\"Episode\", \"b-e1\"]",
        "e": "[\"Entity\", \"relate\"]",
-       "props": {}
-      },
-      {
-       "type": "ABOUT",
-       "s": "[\"Fact\", \"f1\"]",
-       "e": "[\"Entity\", \"grace\"]",
-       "props": {}
-      },
-      {
-       "type": "FROM",
-       "s": "[\"Fact\", \"f1\"]",
-       "e": "[\"Episode\", \"e1\"]",
        "props": {}
       },
       {
@@ -2941,39 +2958,15 @@
        "props": {}
       },
       {
-       "type": "MENTIONS",
-       "s": "[\"Episode\", \"b-e1\"]",
-       "e": "[\"Entity\", \"relate\"]",
-       "props": {}
-      },
-      {
        "type": "ABOUT",
-       "s": "[\"Fact\", \"f2\"]",
-       "e": "[\"Entity\", \"noor\"]",
-       "props": {}
-      },
-      {
-       "type": "ABOUT",
-       "s": "[\"Fact\", \"f2\"]",
-       "e": "[\"Entity\", \"relate\"]",
-       "props": {}
-      },
-      {
-       "type": "FROM",
-       "s": "[\"Fact\", \"f2\"]",
-       "e": "[\"Episode\", \"e2\"]",
+       "s": "[\"Fact\", \"a-f2\"]",
+       "e": "[\"Entity\", \"docs\"]",
        "props": {}
       },
       {
        "type": "ABOUT",
        "s": "[\"Fact\", \"a-f2\"]",
        "e": "[\"Entity\", \"ada\"]",
-       "props": {}
-      },
-      {
-       "type": "ABOUT",
-       "s": "[\"Fact\", \"a-f2\"]",
-       "e": "[\"Entity\", \"docs\"]",
        "props": {}
       },
       {
@@ -3005,6 +2998,145 @@
     "merged": {
      "nodes": [
       {
+       "k": "[\"Episode\", \"e2\"]",
+       "labels": [
+        "Episode"
+       ],
+       "props": {
+        "at": {
+         "$datetime": "2026-03-02T10:05:00+00:00"
+        },
+        "id": "e2",
+        "kind": "message",
+        "session": "s1",
+        "text": "Noor triages new relate issues."
+       }
+      },
+      {
+       "k": "[\"Fact\", \"a-f1\"]",
+       "labels": [
+        "Fact"
+       ],
+       "props": {
+        "closedAt": {
+         "$datetime": "2026-03-12T10:00:00+00:00"
+        },
+        "id": "a-f1",
+        "recordedAt": {
+         "$datetime": "2026-03-10T09:00:00+00:00"
+        },
+        "slot": "relate/release-reviewer",
+        "text": "Ada reviews each relate release.",
+        "validFrom": {
+         "$datetime": "2026-03-10T09:00:00+00:00"
+        },
+        "validTo": {
+         "$datetime": "2026-03-12T10:00:00+00:00"
+        }
+       }
+      },
+      {
+       "k": "[\"Episode\", \"b-e2\"]",
+       "labels": [
+        "Episode"
+       ],
+       "props": {
+        "at": {
+         "$datetime": "2026-03-13T16:30:00+00:00"
+        },
+        "id": "b-e2",
+        "kind": "message",
+        "session": "agent-b",
+        "text": "Kim owns the docs."
+       }
+      },
+      {
+       "k": "[\"Fact\", \"b-f2\"]",
+       "labels": [
+        "Fact"
+       ],
+       "props": {
+        "id": "b-f2",
+        "recordedAt": {
+         "$datetime": "2026-03-13T16:30:00+00:00"
+        },
+        "slot": "docs/owner",
+        "text": "Kim owns the docs.",
+        "validFrom": {
+         "$datetime": "2026-03-13T16:30:00+00:00"
+        }
+       }
+      },
+      {
+       "k": "[\"Fact\", \"d-f1\"]",
+       "labels": [
+        "Fact"
+       ],
+       "props": {
+        "id": "d-f1",
+        "recordedAt": {
+         "$datetime": "2026-03-16T11:00:00+00:00"
+        },
+        "slot": "people/kim/name",
+        "text": "Kim's full name is Kim Park-Lee.",
+        "validFrom": {
+         "$datetime": "2026-03-16T11:00:00+00:00"
+        }
+       }
+      },
+      {
+       "k": "[\"Episode\", \"d-e1\"]",
+       "labels": [
+        "Episode"
+       ],
+       "props": {
+        "at": {
+         "$datetime": "2026-03-16T11:00:00+00:00"
+        },
+        "id": "d-e1",
+        "kind": "message",
+        "session": "agent-d",
+        "text": "Kim's full name is Kim Park-Lee."
+       }
+      },
+      {
+       "k": "[\"Entity\", \"ada\"]",
+       "labels": [
+        "Entity",
+        "Person"
+       ],
+       "props": {
+        "key": "ada",
+        "name": "Ada"
+       }
+      },
+      {
+       "k": "[\"Episode\", \"a-e1\"]",
+       "labels": [
+        "Episode"
+       ],
+       "props": {
+        "at": {
+         "$datetime": "2026-03-10T09:00:00+00:00"
+        },
+        "id": "a-e1",
+        "kind": "message",
+        "session": "agent-a",
+        "text": "Ada reviews each relate release."
+       }
+      },
+      {
+       "k": "[\"Entity\", \"grace\"]",
+       "labels": [
+        "Entity",
+        "Person"
+       ],
+       "props": {
+        "key": "grace",
+        "name": "Grace"
+       }
+      },
+      {
        "k": "[\"Entity\", \"lin\"]",
        "labels": [
         "Entity",
@@ -3013,6 +3145,21 @@
        "props": {
         "key": "lin",
         "name": "Lin"
+       }
+      },
+      {
+       "k": "[\"Episode\", \"b-e1\"]",
+       "labels": [
+        "Episode"
+       ],
+       "props": {
+        "at": {
+         "$datetime": "2026-03-12T10:00:00+00:00"
+        },
+        "id": "b-e1",
+        "kind": "message",
+        "session": "agent-b",
+        "text": "Lin reviews each relate release from this sprint."
        }
       },
       {
@@ -3050,107 +3197,70 @@
        }
       },
       {
-       "k": "[\"Fact\", \"b-f2\"]",
-       "labels": [
-        "Fact"
-       ],
-       "props": {
-        "id": "b-f2",
-        "recordedAt": {
-         "$datetime": "2026-03-13T16:30:00+00:00"
-        },
-        "slot": "docs/owner",
-        "text": "Kim owns the docs.",
-        "validFrom": {
-         "$datetime": "2026-03-13T16:30:00+00:00"
-        }
-       }
-      },
-      {
-       "k": "[\"Episode\", \"b-e1\"]",
+       "k": "[\"Episode\", \"e1\"]",
        "labels": [
         "Episode"
        ],
        "props": {
         "at": {
-         "$datetime": "2026-03-12T10:00:00+00:00"
+         "$datetime": "2026-03-02T10:00:00+00:00"
         },
-        "id": "b-e1",
+        "id": "e1",
         "kind": "message",
-        "session": "agent-b",
-        "text": "Lin reviews each relate release from this sprint."
+        "session": "s1",
+        "text": "Grace reviews each relate release."
        }
       },
       {
-       "k": "[\"Episode\", \"a-e1\"]",
+       "k": "[\"Entity\", \"kim\"]",
+       "labels": [
+        "Entity",
+        "Person"
+       ],
+       "props": {
+        "key": "kim",
+        "name": "Kim Park"
+       }
+      },
+      {
+       "k": "[\"Episode\", \"a-e2\"]",
        "labels": [
         "Episode"
        ],
        "props": {
         "at": {
-         "$datetime": "2026-03-10T09:00:00+00:00"
+         "$datetime": "2026-03-11T14:00:00+00:00"
         },
-        "id": "a-e1",
+        "id": "a-e2",
         "kind": "message",
         "session": "agent-a",
-        "text": "Ada reviews each relate release."
+        "text": "Ada owns the docs."
        }
       },
       {
-       "k": "[\"Fact\", \"b-f1\"]",
+       "k": "[\"Entity\", \"noor\"]",
        "labels": [
-        "Fact"
+        "Entity",
+        "Person"
        ],
        "props": {
-        "id": "b-f1",
-        "recordedAt": {
-         "$datetime": "2026-03-12T10:00:00+00:00"
-        },
-        "slot": "relate/release-reviewer",
-        "text": "Lin reviews each relate release from this sprint.",
-        "validFrom": {
-         "$datetime": "2026-03-12T10:00:00+00:00"
-        }
+        "key": "noor",
+        "name": "Noor"
        }
       },
       {
-       "k": "[\"Fact\", \"a-f1\"]",
+       "k": "[\"Episode\", \"c-e1\"]",
        "labels": [
-        "Fact"
+        "Episode"
        ],
        "props": {
-        "closedAt": {
-         "$datetime": "2026-03-12T10:00:00+00:00"
+        "at": {
+         "$datetime": "2026-03-14T09:00:00+00:00"
         },
-        "id": "a-f1",
-        "recordedAt": {
-         "$datetime": "2026-03-10T09:00:00+00:00"
-        },
-        "slot": "relate/release-reviewer",
-        "text": "Ada reviews each relate release.",
-        "validFrom": {
-         "$datetime": "2026-03-10T09:00:00+00:00"
-        },
-        "validTo": {
-         "$datetime": "2026-03-12T10:00:00+00:00"
-        }
-       }
-      },
-      {
-       "k": "[\"Fact\", \"d-f1\"]",
-       "labels": [
-        "Fact"
-       ],
-       "props": {
-        "id": "d-f1",
-        "recordedAt": {
-         "$datetime": "2026-03-16T11:00:00+00:00"
-        },
-        "slot": "people/kim/name",
-        "text": "Kim's full name is Kim Park-Lee.",
-        "validFrom": {
-         "$datetime": "2026-03-16T11:00:00+00:00"
-        }
+        "id": "c-e1",
+        "kind": "message",
+        "session": "agent-c",
+        "text": "Kim's full name is Kim Park."
        }
       },
       {
@@ -3177,40 +3287,48 @@
        }
       },
       {
-       "k": "[\"Entity\", \"kim\"]",
+       "k": "[\"Fact\", \"b-f1\"]",
        "labels": [
-        "Entity",
-        "Person"
+        "Fact"
        ],
        "props": {
-        "name": "Kim Park",
-        "key": "kim"
-       }
-      },
-      {
-       "k": "[\"Entity\", \"grace\"]",
-       "labels": [
-        "Entity",
-        "Person"
-       ],
-       "props": {
-        "key": "grace",
-        "name": "Grace"
-       }
-      },
-      {
-       "k": "[\"Episode\", \"e1\"]",
-       "labels": [
-        "Episode"
-       ],
-       "props": {
-        "at": {
-         "$datetime": "2026-03-02T10:00:00+00:00"
+        "id": "b-f1",
+        "recordedAt": {
+         "$datetime": "2026-03-12T10:00:00+00:00"
         },
-        "id": "e1",
-        "kind": "message",
-        "session": "s1",
-        "text": "Grace reviews each relate release."
+        "slot": "relate/release-reviewer",
+        "text": "Lin reviews each relate release from this sprint.",
+        "validFrom": {
+         "$datetime": "2026-03-12T10:00:00+00:00"
+        }
+       }
+      },
+      {
+       "k": "[\"Entity\", \"docs\"]",
+       "labels": [
+        "Entity",
+        "Project"
+       ],
+       "props": {
+        "key": "docs",
+        "name": "Docs"
+       }
+      },
+      {
+       "k": "[\"Fact\", \"f2\"]",
+       "labels": [
+        "Fact"
+       ],
+       "props": {
+        "id": "f2",
+        "recordedAt": {
+         "$datetime": "2026-03-02T10:05:00+00:00"
+        },
+        "slot": "relate/triage",
+        "text": "Noor triages new relate issues.",
+        "validFrom": {
+         "$datetime": "2026-03-02T10:05:00+00:00"
+        }
        }
       },
       {
@@ -3235,180 +3353,13 @@
          "$datetime": "2026-03-16T11:00:00+00:00"
         }
        }
-      },
-      {
-       "k": "[\"Fact\", \"f2\"]",
-       "labels": [
-        "Fact"
-       ],
-       "props": {
-        "id": "f2",
-        "recordedAt": {
-         "$datetime": "2026-03-02T10:05:00+00:00"
-        },
-        "slot": "relate/triage",
-        "text": "Noor triages new relate issues.",
-        "validFrom": {
-         "$datetime": "2026-03-02T10:05:00+00:00"
-        }
-       }
-      },
-      {
-       "k": "[\"Episode\", \"d-e1\"]",
-       "labels": [
-        "Episode"
-       ],
-       "props": {
-        "at": {
-         "$datetime": "2026-03-16T11:00:00+00:00"
-        },
-        "id": "d-e1",
-        "kind": "message",
-        "session": "agent-d",
-        "text": "Kim's full name is Kim Park-Lee."
-       }
-      },
-      {
-       "k": "[\"Entity\", \"docs\"]",
-       "labels": [
-        "Entity",
-        "Project"
-       ],
-       "props": {
-        "key": "docs",
-        "name": "Docs"
-       }
-      },
-      {
-       "k": "[\"Episode\", \"c-e1\"]",
-       "labels": [
-        "Episode"
-       ],
-       "props": {
-        "at": {
-         "$datetime": "2026-03-14T09:00:00+00:00"
-        },
-        "id": "c-e1",
-        "kind": "message",
-        "session": "agent-c",
-        "text": "Kim's full name is Kim Park."
-       }
-      },
-      {
-       "k": "[\"Episode\", \"a-e2\"]",
-       "labels": [
-        "Episode"
-       ],
-       "props": {
-        "at": {
-         "$datetime": "2026-03-11T14:00:00+00:00"
-        },
-        "id": "a-e2",
-        "kind": "message",
-        "session": "agent-a",
-        "text": "Ada owns the docs."
-       }
-      },
-      {
-       "k": "[\"Episode\", \"e2\"]",
-       "labels": [
-        "Episode"
-       ],
-       "props": {
-        "at": {
-         "$datetime": "2026-03-02T10:05:00+00:00"
-        },
-        "id": "e2",
-        "kind": "message",
-        "session": "s1",
-        "text": "Noor triages new relate issues."
-       }
-      },
-      {
-       "k": "[\"Entity\", \"noor\"]",
-       "labels": [
-        "Entity",
-        "Person"
-       ],
-       "props": {
-        "key": "noor",
-        "name": "Noor"
-       }
-      },
-      {
-       "k": "[\"Episode\", \"b-e2\"]",
-       "labels": [
-        "Episode"
-       ],
-       "props": {
-        "at": {
-         "$datetime": "2026-03-13T16:30:00+00:00"
-        },
-        "id": "b-e2",
-        "kind": "message",
-        "session": "agent-b",
-        "text": "Kim owns the docs."
-       }
-      },
-      {
-       "k": "[\"Entity\", \"ada\"]",
-       "labels": [
-        "Entity",
-        "Person"
-       ],
-       "props": {
-        "key": "ada",
-        "name": "Ada"
-       }
       }
      ],
      "rels": [
       {
        "type": "ABOUT",
-       "s": "[\"Fact\", \"b-f1\"]",
-       "e": "[\"Entity\", \"lin\"]",
-       "props": {}
-      },
-      {
-       "type": "ABOUT",
-       "s": "[\"Fact\", \"b-f2\"]",
-       "e": "[\"Entity\", \"kim\"]",
-       "props": {}
-      },
-      {
-       "type": "ABOUT",
-       "s": "[\"Fact\", \"a-f2\"]",
-       "e": "[\"Entity\", \"docs\"]",
-       "props": {}
-      },
-      {
-       "type": "MENTIONS",
-       "s": "[\"Episode\", \"a-e1\"]",
-       "e": "[\"Entity\", \"relate\"]",
-       "props": {}
-      },
-      {
-       "type": "MENTIONS",
-       "s": "[\"Episode\", \"c-e1\"]",
-       "e": "[\"Entity\", \"kim\"]",
-       "props": {}
-      },
-      {
-       "type": "FROM",
        "s": "[\"Fact\", \"f1\"]",
-       "e": "[\"Episode\", \"e1\"]",
-       "props": {}
-      },
-      {
-       "type": "ABOUT",
-       "s": "[\"Fact\", \"a-f1\"]",
-       "e": "[\"Entity\", \"relate\"]",
-       "props": {}
-      },
-      {
-       "type": "SUPERSEDES",
-       "s": "[\"Fact\", \"b-f1\"]",
-       "e": "[\"Fact\", \"a-f1\"]",
+       "e": "[\"Entity\", \"grace\"]",
        "props": {}
       },
       {
@@ -3418,78 +3369,6 @@
        "props": {}
       },
       {
-       "type": "MENTIONS",
-       "s": "[\"Episode\", \"e2\"]",
-       "e": "[\"Entity\", \"noor\"]",
-       "props": {}
-      },
-      {
-       "type": "ABOUT",
-       "s": "[\"Fact\", \"d-f1\"]",
-       "e": "[\"Entity\", \"kim\"]",
-       "props": {}
-      },
-      {
-       "type": "SUPERSEDES",
-       "s": "[\"Fact\", \"a-f1\"]",
-       "e": "[\"Fact\", \"f1\"]",
-       "props": {}
-      },
-      {
-       "type": "MENTIONS",
-       "s": "[\"Episode\", \"e1\"]",
-       "e": "[\"Entity\", \"relate\"]",
-       "props": {}
-      },
-      {
-       "type": "FROM",
-       "s": "[\"Fact\", \"c-f1\"]",
-       "e": "[\"Episode\", \"c-e1\"]",
-       "props": {}
-      },
-      {
-       "type": "FROM",
-       "s": "[\"Fact\", \"b-f2\"]",
-       "e": "[\"Episode\", \"b-e2\"]",
-       "props": {}
-      },
-      {
-       "type": "FROM",
-       "s": "[\"Fact\", \"d-f1\"]",
-       "e": "[\"Episode\", \"d-e1\"]",
-       "props": {}
-      },
-      {
-       "type": "SUPERSEDES",
-       "s": "[\"Fact\", \"b-f2\"]",
-       "e": "[\"Fact\", \"a-f2\"]",
-       "props": {}
-      },
-      {
-       "type": "MENTIONS",
-       "s": "[\"Episode\", \"b-e1\"]",
-       "e": "[\"Entity\", \"relate\"]",
-       "props": {}
-      },
-      {
-       "type": "FROM",
-       "s": "[\"Fact\", \"f2\"]",
-       "e": "[\"Episode\", \"e2\"]",
-       "props": {}
-      },
-      {
-       "type": "MENTIONS",
-       "s": "[\"Episode\", \"b-e2\"]",
-       "e": "[\"Entity\", \"docs\"]",
-       "props": {}
-      },
-      {
-       "type": "MENTIONS",
-       "s": "[\"Episode\", \"a-e2\"]",
-       "e": "[\"Entity\", \"ada\"]",
-       "props": {}
-      },
-      {
        "type": "ABOUT",
        "s": "[\"Fact\", \"b-f1\"]",
        "e": "[\"Entity\", \"relate\"]",
@@ -3497,32 +3376,26 @@
       },
       {
        "type": "MENTIONS",
-       "s": "[\"Episode\", \"e1\"]",
-       "e": "[\"Entity\", \"grace\"]",
-       "props": {}
-      },
-      {
-       "type": "ABOUT",
-       "s": "[\"Fact\", \"f2\"]",
-       "e": "[\"Entity\", \"noor\"]",
-       "props": {}
-      },
-      {
-       "type": "MENTIONS",
-       "s": "[\"Episode\", \"e2\"]",
-       "e": "[\"Entity\", \"relate\"]",
-       "props": {}
-      },
-      {
-       "type": "MENTIONS",
        "s": "[\"Episode\", \"b-e2\"]",
        "e": "[\"Entity\", \"kim\"]",
        "props": {}
       },
       {
-       "type": "MENTIONS",
-       "s": "[\"Episode\", \"a-e2\"]",
+       "type": "ABOUT",
+       "s": "[\"Fact\", \"b-f2\"]",
        "e": "[\"Entity\", \"docs\"]",
+       "props": {}
+      },
+      {
+       "type": "MENTIONS",
+       "s": "[\"Episode\", \"d-e1\"]",
+       "e": "[\"Entity\", \"kim\"]",
+       "props": {}
+      },
+      {
+       "type": "ABOUT",
+       "s": "[\"Fact\", \"c-f1\"]",
+       "e": "[\"Entity\", \"kim\"]",
        "props": {}
       },
       {
@@ -3539,19 +3412,19 @@
       },
       {
        "type": "MENTIONS",
-       "s": "[\"Episode\", \"d-e1\"]",
-       "e": "[\"Entity\", \"kim\"]",
+       "s": "[\"Episode\", \"a-e1\"]",
+       "e": "[\"Entity\", \"relate\"]",
        "props": {}
       },
       {
        "type": "ABOUT",
-       "s": "[\"Fact\", \"c-f1\"]",
-       "e": "[\"Entity\", \"kim\"]",
+       "s": "[\"Fact\", \"a-f1\"]",
+       "e": "[\"Entity\", \"relate\"]",
        "props": {}
       },
       {
-       "type": "ABOUT",
-       "s": "[\"Fact\", \"f1\"]",
+       "type": "MENTIONS",
+       "s": "[\"Episode\", \"b-e1\"]",
        "e": "[\"Entity\", \"relate\"]",
        "props": {}
       },
@@ -3564,19 +3437,49 @@
       {
        "type": "ABOUT",
        "s": "[\"Fact\", \"a-f2\"]",
-       "e": "[\"Entity\", \"ada\"]",
+       "e": "[\"Entity\", \"docs\"]",
+       "props": {}
+      },
+      {
+       "type": "FROM",
+       "s": "[\"Fact\", \"b-f2\"]",
+       "e": "[\"Episode\", \"b-e2\"]",
+       "props": {}
+      },
+      {
+       "type": "ABOUT",
+       "s": "[\"Fact\", \"b-f1\"]",
+       "e": "[\"Entity\", \"lin\"]",
+       "props": {}
+      },
+      {
+       "type": "MENTIONS",
+       "s": "[\"Episode\", \"b-e2\"]",
+       "e": "[\"Entity\", \"docs\"]",
+       "props": {}
+      },
+      {
+       "type": "MENTIONS",
+       "s": "[\"Episode\", \"e2\"]",
+       "e": "[\"Entity\", \"noor\"]",
+       "props": {}
+      },
+      {
+       "type": "MENTIONS",
+       "s": "[\"Episode\", \"a-e2\"]",
+       "e": "[\"Entity\", \"docs\"]",
+       "props": {}
+      },
+      {
+       "type": "MENTIONS",
+       "s": "[\"Episode\", \"c-e1\"]",
+       "e": "[\"Entity\", \"kim\"]",
        "props": {}
       },
       {
        "type": "ABOUT",
        "s": "[\"Fact\", \"f2\"]",
-       "e": "[\"Entity\", \"relate\"]",
-       "props": {}
-      },
-      {
-       "type": "ABOUT",
-       "s": "[\"Fact\", \"b-f2\"]",
-       "e": "[\"Entity\", \"docs\"]",
+       "e": "[\"Entity\", \"noor\"]",
        "props": {}
       },
       {
@@ -3587,14 +3490,104 @@
       },
       {
        "type": "FROM",
+       "s": "[\"Fact\", \"f1\"]",
+       "e": "[\"Episode\", \"e1\"]",
+       "props": {}
+      },
+      {
+       "type": "ABOUT",
+       "s": "[\"Fact\", \"d-f1\"]",
+       "e": "[\"Entity\", \"kim\"]",
+       "props": {}
+      },
+      {
+       "type": "FROM",
+       "s": "[\"Fact\", \"d-f1\"]",
+       "e": "[\"Episode\", \"d-e1\"]",
+       "props": {}
+      },
+      {
+       "type": "FROM",
        "s": "[\"Fact\", \"a-f2\"]",
        "e": "[\"Episode\", \"a-e2\"]",
        "props": {}
       },
       {
        "type": "ABOUT",
+       "s": "[\"Fact\", \"a-f2\"]",
+       "e": "[\"Entity\", \"ada\"]",
+       "props": {}
+      },
+      {
+       "type": "MENTIONS",
+       "s": "[\"Episode\", \"e1\"]",
+       "e": "[\"Entity\", \"relate\"]",
+       "props": {}
+      },
+      {
+       "type": "FROM",
+       "s": "[\"Fact\", \"c-f1\"]",
+       "e": "[\"Episode\", \"c-e1\"]",
+       "props": {}
+      },
+      {
+       "type": "ABOUT",
        "s": "[\"Fact\", \"f1\"]",
+       "e": "[\"Entity\", \"relate\"]",
+       "props": {}
+      },
+      {
+       "type": "SUPERSEDES",
+       "s": "[\"Fact\", \"b-f2\"]",
+       "e": "[\"Fact\", \"a-f2\"]",
+       "props": {}
+      },
+      {
+       "type": "MENTIONS",
+       "s": "[\"Episode\", \"a-e2\"]",
+       "e": "[\"Entity\", \"ada\"]",
+       "props": {}
+      },
+      {
+       "type": "ABOUT",
+       "s": "[\"Fact\", \"b-f2\"]",
+       "e": "[\"Entity\", \"kim\"]",
+       "props": {}
+      },
+      {
+       "type": "SUPERSEDES",
+       "s": "[\"Fact\", \"b-f1\"]",
+       "e": "[\"Fact\", \"a-f1\"]",
+       "props": {}
+      },
+      {
+       "type": "FROM",
+       "s": "[\"Fact\", \"f2\"]",
+       "e": "[\"Episode\", \"e2\"]",
+       "props": {}
+      },
+      {
+       "type": "SUPERSEDES",
+       "s": "[\"Fact\", \"a-f1\"]",
+       "e": "[\"Fact\", \"f1\"]",
+       "props": {}
+      },
+      {
+       "type": "MENTIONS",
+       "s": "[\"Episode\", \"e2\"]",
+       "e": "[\"Entity\", \"relate\"]",
+       "props": {}
+      },
+      {
+       "type": "MENTIONS",
+       "s": "[\"Episode\", \"e1\"]",
        "e": "[\"Entity\", \"grace\"]",
+       "props": {}
+      },
+      {
+       "type": "ABOUT",
+       "s": "[\"Fact\", \"f2\"]",
+       "e": "[\"Entity\", \"relate\"]",
        "props": {}
       },
       {
@@ -3621,6 +3614,145 @@
        "graph": {
         "nodes": [
          {
+          "k": "[\"Episode\", \"e2\"]",
+          "labels": [
+           "Episode"
+          ],
+          "props": {
+           "at": {
+            "$datetime": "2026-03-02T10:05:00+00:00"
+           },
+           "id": "e2",
+           "kind": "message",
+           "session": "s1",
+           "text": "Noor triages new relate issues."
+          }
+         },
+         {
+          "k": "[\"Fact\", \"a-f1\"]",
+          "labels": [
+           "Fact"
+          ],
+          "props": {
+           "closedAt": {
+            "$datetime": "2026-03-12T10:00:00+00:00"
+           },
+           "id": "a-f1",
+           "recordedAt": {
+            "$datetime": "2026-03-10T09:00:00+00:00"
+           },
+           "slot": "relate/release-reviewer",
+           "text": "Ada reviews each relate release.",
+           "validFrom": {
+            "$datetime": "2026-03-10T09:00:00+00:00"
+           },
+           "validTo": {
+            "$datetime": "2026-03-12T10:00:00+00:00"
+           }
+          }
+         },
+         {
+          "k": "[\"Episode\", \"b-e2\"]",
+          "labels": [
+           "Episode"
+          ],
+          "props": {
+           "at": {
+            "$datetime": "2026-03-13T16:30:00+00:00"
+           },
+           "id": "b-e2",
+           "kind": "message",
+           "session": "agent-b",
+           "text": "Kim owns the docs."
+          }
+         },
+         {
+          "k": "[\"Fact\", \"b-f2\"]",
+          "labels": [
+           "Fact"
+          ],
+          "props": {
+           "id": "b-f2",
+           "recordedAt": {
+            "$datetime": "2026-03-13T16:30:00+00:00"
+           },
+           "slot": "docs/owner",
+           "text": "Kim owns the docs.",
+           "validFrom": {
+            "$datetime": "2026-03-13T16:30:00+00:00"
+           }
+          }
+         },
+         {
+          "k": "[\"Fact\", \"d-f1\"]",
+          "labels": [
+           "Fact"
+          ],
+          "props": {
+           "id": "d-f1",
+           "recordedAt": {
+            "$datetime": "2026-03-16T11:00:00+00:00"
+           },
+           "slot": "people/kim/name",
+           "text": "Kim's full name is Kim Park-Lee.",
+           "validFrom": {
+            "$datetime": "2026-03-16T11:00:00+00:00"
+           }
+          }
+         },
+         {
+          "k": "[\"Episode\", \"d-e1\"]",
+          "labels": [
+           "Episode"
+          ],
+          "props": {
+           "at": {
+            "$datetime": "2026-03-16T11:00:00+00:00"
+           },
+           "id": "d-e1",
+           "kind": "message",
+           "session": "agent-d",
+           "text": "Kim's full name is Kim Park-Lee."
+          }
+         },
+         {
+          "k": "[\"Entity\", \"ada\"]",
+          "labels": [
+           "Entity",
+           "Person"
+          ],
+          "props": {
+           "key": "ada",
+           "name": "Ada"
+          }
+         },
+         {
+          "k": "[\"Episode\", \"a-e1\"]",
+          "labels": [
+           "Episode"
+          ],
+          "props": {
+           "at": {
+            "$datetime": "2026-03-10T09:00:00+00:00"
+           },
+           "id": "a-e1",
+           "kind": "message",
+           "session": "agent-a",
+           "text": "Ada reviews each relate release."
+          }
+         },
+         {
+          "k": "[\"Entity\", \"grace\"]",
+          "labels": [
+           "Entity",
+           "Person"
+          ],
+          "props": {
+           "key": "grace",
+           "name": "Grace"
+          }
+         },
+         {
           "k": "[\"Entity\", \"lin\"]",
           "labels": [
            "Entity",
@@ -3629,6 +3761,21 @@
           "props": {
            "key": "lin",
            "name": "Lin"
+          }
+         },
+         {
+          "k": "[\"Episode\", \"b-e1\"]",
+          "labels": [
+           "Episode"
+          ],
+          "props": {
+           "at": {
+            "$datetime": "2026-03-12T10:00:00+00:00"
+           },
+           "id": "b-e1",
+           "kind": "message",
+           "session": "agent-b",
+           "text": "Lin reviews each relate release from this sprint."
           }
          },
          {
@@ -3666,107 +3813,70 @@
           }
          },
          {
-          "k": "[\"Fact\", \"b-f2\"]",
-          "labels": [
-           "Fact"
-          ],
-          "props": {
-           "id": "b-f2",
-           "recordedAt": {
-            "$datetime": "2026-03-13T16:30:00+00:00"
-           },
-           "slot": "docs/owner",
-           "text": "Kim owns the docs.",
-           "validFrom": {
-            "$datetime": "2026-03-13T16:30:00+00:00"
-           }
-          }
-         },
-         {
-          "k": "[\"Episode\", \"b-e1\"]",
+          "k": "[\"Episode\", \"e1\"]",
           "labels": [
            "Episode"
           ],
           "props": {
            "at": {
-            "$datetime": "2026-03-12T10:00:00+00:00"
+            "$datetime": "2026-03-02T10:00:00+00:00"
            },
-           "id": "b-e1",
+           "id": "e1",
            "kind": "message",
-           "session": "agent-b",
-           "text": "Lin reviews each relate release from this sprint."
+           "session": "s1",
+           "text": "Grace reviews each relate release."
           }
          },
          {
-          "k": "[\"Episode\", \"a-e1\"]",
+          "k": "[\"Entity\", \"kim\"]",
+          "labels": [
+           "Entity",
+           "Person"
+          ],
+          "props": {
+           "key": "kim",
+           "name": "Kim Park"
+          }
+         },
+         {
+          "k": "[\"Episode\", \"a-e2\"]",
           "labels": [
            "Episode"
           ],
           "props": {
            "at": {
-            "$datetime": "2026-03-10T09:00:00+00:00"
+            "$datetime": "2026-03-11T14:00:00+00:00"
            },
-           "id": "a-e1",
+           "id": "a-e2",
            "kind": "message",
            "session": "agent-a",
-           "text": "Ada reviews each relate release."
+           "text": "Ada owns the docs."
           }
          },
          {
-          "k": "[\"Fact\", \"b-f1\"]",
+          "k": "[\"Entity\", \"noor\"]",
           "labels": [
-           "Fact"
+           "Entity",
+           "Person"
           ],
           "props": {
-           "id": "b-f1",
-           "recordedAt": {
-            "$datetime": "2026-03-12T10:00:00+00:00"
-           },
-           "slot": "relate/release-reviewer",
-           "text": "Lin reviews each relate release from this sprint.",
-           "validFrom": {
-            "$datetime": "2026-03-12T10:00:00+00:00"
-           }
+           "key": "noor",
+           "name": "Noor"
           }
          },
          {
-          "k": "[\"Fact\", \"a-f1\"]",
+          "k": "[\"Episode\", \"c-e1\"]",
           "labels": [
-           "Fact"
+           "Episode"
           ],
           "props": {
-           "closedAt": {
-            "$datetime": "2026-03-12T10:00:00+00:00"
+           "at": {
+            "$datetime": "2026-03-14T09:00:00+00:00"
            },
-           "id": "a-f1",
-           "recordedAt": {
-            "$datetime": "2026-03-10T09:00:00+00:00"
-           },
-           "slot": "relate/release-reviewer",
-           "text": "Ada reviews each relate release.",
-           "validFrom": {
-            "$datetime": "2026-03-10T09:00:00+00:00"
-           },
-           "validTo": {
-            "$datetime": "2026-03-12T10:00:00+00:00"
-           }
-          }
-         },
-         {
-          "k": "[\"Fact\", \"d-f1\"]",
-          "labels": [
-           "Fact"
-          ],
-          "props": {
-           "id": "d-f1",
-           "recordedAt": {
-            "$datetime": "2026-03-16T11:00:00+00:00"
-           },
-           "slot": "people/kim/name",
-           "text": "Kim's full name is Kim Park-Lee.",
-           "validFrom": {
-            "$datetime": "2026-03-16T11:00:00+00:00"
-           }
+           "id": "c-e1",
+           "kind": "message",
+           "session": "agent-c",
+           "text": "Kim's full name is Kim Park."
           }
          },
          {
@@ -3793,40 +3903,48 @@
           }
          },
          {
-          "k": "[\"Entity\", \"kim\"]",
+          "k": "[\"Fact\", \"b-f1\"]",
           "labels": [
-           "Entity",
-           "Person"
+           "Fact"
           ],
           "props": {
-           "name": "Kim Park",
-           "key": "kim"
-          }
-         },
-         {
-          "k": "[\"Entity\", \"grace\"]",
-          "labels": [
-           "Entity",
-           "Person"
-          ],
-          "props": {
-           "key": "grace",
-           "name": "Grace"
-          }
-         },
-         {
-          "k": "[\"Episode\", \"e1\"]",
-          "labels": [
-           "Episode"
-          ],
-          "props": {
-           "at": {
-            "$datetime": "2026-03-02T10:00:00+00:00"
+           "id": "b-f1",
+           "recordedAt": {
+            "$datetime": "2026-03-12T10:00:00+00:00"
            },
-           "id": "e1",
-           "kind": "message",
-           "session": "s1",
-           "text": "Grace reviews each relate release."
+           "slot": "relate/release-reviewer",
+           "text": "Lin reviews each relate release from this sprint.",
+           "validFrom": {
+            "$datetime": "2026-03-12T10:00:00+00:00"
+           }
+          }
+         },
+         {
+          "k": "[\"Entity\", \"docs\"]",
+          "labels": [
+           "Entity",
+           "Project"
+          ],
+          "props": {
+           "key": "docs",
+           "name": "Docs"
+          }
+         },
+         {
+          "k": "[\"Fact\", \"f2\"]",
+          "labels": [
+           "Fact"
+          ],
+          "props": {
+           "id": "f2",
+           "recordedAt": {
+            "$datetime": "2026-03-02T10:05:00+00:00"
+           },
+           "slot": "relate/triage",
+           "text": "Noor triages new relate issues.",
+           "validFrom": {
+            "$datetime": "2026-03-02T10:05:00+00:00"
+           }
           }
          },
          {
@@ -3851,180 +3969,13 @@
             "$datetime": "2026-03-16T11:00:00+00:00"
            }
           }
-         },
-         {
-          "k": "[\"Fact\", \"f2\"]",
-          "labels": [
-           "Fact"
-          ],
-          "props": {
-           "id": "f2",
-           "recordedAt": {
-            "$datetime": "2026-03-02T10:05:00+00:00"
-           },
-           "slot": "relate/triage",
-           "text": "Noor triages new relate issues.",
-           "validFrom": {
-            "$datetime": "2026-03-02T10:05:00+00:00"
-           }
-          }
-         },
-         {
-          "k": "[\"Episode\", \"d-e1\"]",
-          "labels": [
-           "Episode"
-          ],
-          "props": {
-           "at": {
-            "$datetime": "2026-03-16T11:00:00+00:00"
-           },
-           "id": "d-e1",
-           "kind": "message",
-           "session": "agent-d",
-           "text": "Kim's full name is Kim Park-Lee."
-          }
-         },
-         {
-          "k": "[\"Entity\", \"docs\"]",
-          "labels": [
-           "Entity",
-           "Project"
-          ],
-          "props": {
-           "key": "docs",
-           "name": "Docs"
-          }
-         },
-         {
-          "k": "[\"Episode\", \"c-e1\"]",
-          "labels": [
-           "Episode"
-          ],
-          "props": {
-           "at": {
-            "$datetime": "2026-03-14T09:00:00+00:00"
-           },
-           "id": "c-e1",
-           "kind": "message",
-           "session": "agent-c",
-           "text": "Kim's full name is Kim Park."
-          }
-         },
-         {
-          "k": "[\"Episode\", \"a-e2\"]",
-          "labels": [
-           "Episode"
-          ],
-          "props": {
-           "at": {
-            "$datetime": "2026-03-11T14:00:00+00:00"
-           },
-           "id": "a-e2",
-           "kind": "message",
-           "session": "agent-a",
-           "text": "Ada owns the docs."
-          }
-         },
-         {
-          "k": "[\"Episode\", \"e2\"]",
-          "labels": [
-           "Episode"
-          ],
-          "props": {
-           "at": {
-            "$datetime": "2026-03-02T10:05:00+00:00"
-           },
-           "id": "e2",
-           "kind": "message",
-           "session": "s1",
-           "text": "Noor triages new relate issues."
-          }
-         },
-         {
-          "k": "[\"Entity\", \"noor\"]",
-          "labels": [
-           "Entity",
-           "Person"
-          ],
-          "props": {
-           "key": "noor",
-           "name": "Noor"
-          }
-         },
-         {
-          "k": "[\"Episode\", \"b-e2\"]",
-          "labels": [
-           "Episode"
-          ],
-          "props": {
-           "at": {
-            "$datetime": "2026-03-13T16:30:00+00:00"
-           },
-           "id": "b-e2",
-           "kind": "message",
-           "session": "agent-b",
-           "text": "Kim owns the docs."
-          }
-         },
-         {
-          "k": "[\"Entity\", \"ada\"]",
-          "labels": [
-           "Entity",
-           "Person"
-          ],
-          "props": {
-           "key": "ada",
-           "name": "Ada"
-          }
          }
         ],
         "rels": [
          {
           "type": "ABOUT",
-          "s": "[\"Fact\", \"b-f1\"]",
-          "e": "[\"Entity\", \"lin\"]",
-          "props": {}
-         },
-         {
-          "type": "ABOUT",
-          "s": "[\"Fact\", \"b-f2\"]",
-          "e": "[\"Entity\", \"kim\"]",
-          "props": {}
-         },
-         {
-          "type": "ABOUT",
-          "s": "[\"Fact\", \"a-f2\"]",
-          "e": "[\"Entity\", \"docs\"]",
-          "props": {}
-         },
-         {
-          "type": "MENTIONS",
-          "s": "[\"Episode\", \"a-e1\"]",
-          "e": "[\"Entity\", \"relate\"]",
-          "props": {}
-         },
-         {
-          "type": "MENTIONS",
-          "s": "[\"Episode\", \"c-e1\"]",
-          "e": "[\"Entity\", \"kim\"]",
-          "props": {}
-         },
-         {
-          "type": "FROM",
           "s": "[\"Fact\", \"f1\"]",
-          "e": "[\"Episode\", \"e1\"]",
-          "props": {}
-         },
-         {
-          "type": "ABOUT",
-          "s": "[\"Fact\", \"a-f1\"]",
-          "e": "[\"Entity\", \"relate\"]",
-          "props": {}
-         },
-         {
-          "type": "SUPERSEDES",
-          "s": "[\"Fact\", \"b-f1\"]",
-          "e": "[\"Fact\", \"a-f1\"]",
+          "e": "[\"Entity\", \"grace\"]",
           "props": {}
          },
          {
@@ -4034,78 +3985,6 @@
           "props": {}
          },
          {
-          "type": "MENTIONS",
-          "s": "[\"Episode\", \"e2\"]",
-          "e": "[\"Entity\", \"noor\"]",
-          "props": {}
-         },
-         {
-          "type": "ABOUT",
-          "s": "[\"Fact\", \"d-f1\"]",
-          "e": "[\"Entity\", \"kim\"]",
-          "props": {}
-         },
-         {
-          "type": "SUPERSEDES",
-          "s": "[\"Fact\", \"a-f1\"]",
-          "e": "[\"Fact\", \"f1\"]",
-          "props": {}
-         },
-         {
-          "type": "MENTIONS",
-          "s": "[\"Episode\", \"e1\"]",
-          "e": "[\"Entity\", \"relate\"]",
-          "props": {}
-         },
-         {
-          "type": "FROM",
-          "s": "[\"Fact\", \"c-f1\"]",
-          "e": "[\"Episode\", \"c-e1\"]",
-          "props": {}
-         },
-         {
-          "type": "FROM",
-          "s": "[\"Fact\", \"b-f2\"]",
-          "e": "[\"Episode\", \"b-e2\"]",
-          "props": {}
-         },
-         {
-          "type": "FROM",
-          "s": "[\"Fact\", \"d-f1\"]",
-          "e": "[\"Episode\", \"d-e1\"]",
-          "props": {}
-         },
-         {
-          "type": "SUPERSEDES",
-          "s": "[\"Fact\", \"b-f2\"]",
-          "e": "[\"Fact\", \"a-f2\"]",
-          "props": {}
-         },
-         {
-          "type": "MENTIONS",
-          "s": "[\"Episode\", \"b-e1\"]",
-          "e": "[\"Entity\", \"relate\"]",
-          "props": {}
-         },
-         {
-          "type": "FROM",
-          "s": "[\"Fact\", \"f2\"]",
-          "e": "[\"Episode\", \"e2\"]",
-          "props": {}
-         },
-         {
-          "type": "MENTIONS",
-          "s": "[\"Episode\", \"b-e2\"]",
-          "e": "[\"Entity\", \"docs\"]",
-          "props": {}
-         },
-         {
-          "type": "MENTIONS",
-          "s": "[\"Episode\", \"a-e2\"]",
-          "e": "[\"Entity\", \"ada\"]",
-          "props": {}
-         },
-         {
           "type": "ABOUT",
           "s": "[\"Fact\", \"b-f1\"]",
           "e": "[\"Entity\", \"relate\"]",
@@ -4113,32 +3992,26 @@
          },
          {
           "type": "MENTIONS",
-          "s": "[\"Episode\", \"e1\"]",
-          "e": "[\"Entity\", \"grace\"]",
-          "props": {}
-         },
-         {
-          "type": "ABOUT",
-          "s": "[\"Fact\", \"f2\"]",
-          "e": "[\"Entity\", \"noor\"]",
-          "props": {}
-         },
-         {
-          "type": "MENTIONS",
-          "s": "[\"Episode\", \"e2\"]",
-          "e": "[\"Entity\", \"relate\"]",
-          "props": {}
-         },
-         {
-          "type": "MENTIONS",
           "s": "[\"Episode\", \"b-e2\"]",
           "e": "[\"Entity\", \"kim\"]",
           "props": {}
          },
          {
-          "type": "MENTIONS",
-          "s": "[\"Episode\", \"a-e2\"]",
+          "type": "ABOUT",
+          "s": "[\"Fact\", \"b-f2\"]",
           "e": "[\"Entity\", \"docs\"]",
+          "props": {}
+         },
+         {
+          "type": "MENTIONS",
+          "s": "[\"Episode\", \"d-e1\"]",
+          "e": "[\"Entity\", \"kim\"]",
+          "props": {}
+         },
+         {
+          "type": "ABOUT",
+          "s": "[\"Fact\", \"c-f1\"]",
+          "e": "[\"Entity\", \"kim\"]",
           "props": {}
          },
          {
@@ -4155,19 +4028,19 @@
          },
          {
           "type": "MENTIONS",
-          "s": "[\"Episode\", \"d-e1\"]",
-          "e": "[\"Entity\", \"kim\"]",
+          "s": "[\"Episode\", \"a-e1\"]",
+          "e": "[\"Entity\", \"relate\"]",
           "props": {}
          },
          {
           "type": "ABOUT",
-          "s": "[\"Fact\", \"c-f1\"]",
-          "e": "[\"Entity\", \"kim\"]",
+          "s": "[\"Fact\", \"a-f1\"]",
+          "e": "[\"Entity\", \"relate\"]",
           "props": {}
          },
          {
-          "type": "ABOUT",
-          "s": "[\"Fact\", \"f1\"]",
+          "type": "MENTIONS",
+          "s": "[\"Episode\", \"b-e1\"]",
           "e": "[\"Entity\", \"relate\"]",
           "props": {}
          },
@@ -4180,19 +4053,49 @@
          {
           "type": "ABOUT",
           "s": "[\"Fact\", \"a-f2\"]",
-          "e": "[\"Entity\", \"ada\"]",
+          "e": "[\"Entity\", \"docs\"]",
+          "props": {}
+         },
+         {
+          "type": "FROM",
+          "s": "[\"Fact\", \"b-f2\"]",
+          "e": "[\"Episode\", \"b-e2\"]",
+          "props": {}
+         },
+         {
+          "type": "ABOUT",
+          "s": "[\"Fact\", \"b-f1\"]",
+          "e": "[\"Entity\", \"lin\"]",
+          "props": {}
+         },
+         {
+          "type": "MENTIONS",
+          "s": "[\"Episode\", \"b-e2\"]",
+          "e": "[\"Entity\", \"docs\"]",
+          "props": {}
+         },
+         {
+          "type": "MENTIONS",
+          "s": "[\"Episode\", \"e2\"]",
+          "e": "[\"Entity\", \"noor\"]",
+          "props": {}
+         },
+         {
+          "type": "MENTIONS",
+          "s": "[\"Episode\", \"a-e2\"]",
+          "e": "[\"Entity\", \"docs\"]",
+          "props": {}
+         },
+         {
+          "type": "MENTIONS",
+          "s": "[\"Episode\", \"c-e1\"]",
+          "e": "[\"Entity\", \"kim\"]",
           "props": {}
          },
          {
           "type": "ABOUT",
           "s": "[\"Fact\", \"f2\"]",
-          "e": "[\"Entity\", \"relate\"]",
-          "props": {}
-         },
-         {
-          "type": "ABOUT",
-          "s": "[\"Fact\", \"b-f2\"]",
-          "e": "[\"Entity\", \"docs\"]",
+          "e": "[\"Entity\", \"noor\"]",
           "props": {}
          },
          {
@@ -4203,14 +4106,104 @@
          },
          {
           "type": "FROM",
+          "s": "[\"Fact\", \"f1\"]",
+          "e": "[\"Episode\", \"e1\"]",
+          "props": {}
+         },
+         {
+          "type": "ABOUT",
+          "s": "[\"Fact\", \"d-f1\"]",
+          "e": "[\"Entity\", \"kim\"]",
+          "props": {}
+         },
+         {
+          "type": "FROM",
+          "s": "[\"Fact\", \"d-f1\"]",
+          "e": "[\"Episode\", \"d-e1\"]",
+          "props": {}
+         },
+         {
+          "type": "FROM",
           "s": "[\"Fact\", \"a-f2\"]",
           "e": "[\"Episode\", \"a-e2\"]",
           "props": {}
          },
          {
           "type": "ABOUT",
+          "s": "[\"Fact\", \"a-f2\"]",
+          "e": "[\"Entity\", \"ada\"]",
+          "props": {}
+         },
+         {
+          "type": "MENTIONS",
+          "s": "[\"Episode\", \"e1\"]",
+          "e": "[\"Entity\", \"relate\"]",
+          "props": {}
+         },
+         {
+          "type": "FROM",
+          "s": "[\"Fact\", \"c-f1\"]",
+          "e": "[\"Episode\", \"c-e1\"]",
+          "props": {}
+         },
+         {
+          "type": "ABOUT",
           "s": "[\"Fact\", \"f1\"]",
+          "e": "[\"Entity\", \"relate\"]",
+          "props": {}
+         },
+         {
+          "type": "SUPERSEDES",
+          "s": "[\"Fact\", \"b-f2\"]",
+          "e": "[\"Fact\", \"a-f2\"]",
+          "props": {}
+         },
+         {
+          "type": "MENTIONS",
+          "s": "[\"Episode\", \"a-e2\"]",
+          "e": "[\"Entity\", \"ada\"]",
+          "props": {}
+         },
+         {
+          "type": "ABOUT",
+          "s": "[\"Fact\", \"b-f2\"]",
+          "e": "[\"Entity\", \"kim\"]",
+          "props": {}
+         },
+         {
+          "type": "SUPERSEDES",
+          "s": "[\"Fact\", \"b-f1\"]",
+          "e": "[\"Fact\", \"a-f1\"]",
+          "props": {}
+         },
+         {
+          "type": "FROM",
+          "s": "[\"Fact\", \"f2\"]",
+          "e": "[\"Episode\", \"e2\"]",
+          "props": {}
+         },
+         {
+          "type": "SUPERSEDES",
+          "s": "[\"Fact\", \"a-f1\"]",
+          "e": "[\"Fact\", \"f1\"]",
+          "props": {}
+         },
+         {
+          "type": "MENTIONS",
+          "s": "[\"Episode\", \"e2\"]",
+          "e": "[\"Entity\", \"relate\"]",
+          "props": {}
+         },
+         {
+          "type": "MENTIONS",
+          "s": "[\"Episode\", \"e1\"]",
           "e": "[\"Entity\", \"grace\"]",
+          "props": {}
+         },
+         {
+          "type": "ABOUT",
+          "s": "[\"Fact\", \"f2\"]",
+          "e": "[\"Entity\", \"relate\"]",
           "props": {}
          },
          {
@@ -4227,6 +4220,145 @@
        "graph": {
         "nodes": [
          {
+          "k": "[\"Episode\", \"e2\"]",
+          "labels": [
+           "Episode"
+          ],
+          "props": {
+           "at": {
+            "$datetime": "2026-03-02T10:05:00+00:00"
+           },
+           "id": "e2",
+           "kind": "message",
+           "session": "s1",
+           "text": "Noor triages new relate issues."
+          }
+         },
+         {
+          "k": "[\"Fact\", \"a-f1\"]",
+          "labels": [
+           "Fact"
+          ],
+          "props": {
+           "closedAt": {
+            "$datetime": "2026-03-12T10:00:00+00:00"
+           },
+           "id": "a-f1",
+           "recordedAt": {
+            "$datetime": "2026-03-10T09:00:00+00:00"
+           },
+           "slot": "relate/release-reviewer",
+           "text": "Ada reviews each relate release.",
+           "validFrom": {
+            "$datetime": "2026-03-10T09:00:00+00:00"
+           },
+           "validTo": {
+            "$datetime": "2026-03-12T10:00:00+00:00"
+           }
+          }
+         },
+         {
+          "k": "[\"Episode\", \"b-e2\"]",
+          "labels": [
+           "Episode"
+          ],
+          "props": {
+           "at": {
+            "$datetime": "2026-03-13T16:30:00+00:00"
+           },
+           "id": "b-e2",
+           "kind": "message",
+           "session": "agent-b",
+           "text": "Kim owns the docs."
+          }
+         },
+         {
+          "k": "[\"Fact\", \"b-f2\"]",
+          "labels": [
+           "Fact"
+          ],
+          "props": {
+           "id": "b-f2",
+           "recordedAt": {
+            "$datetime": "2026-03-13T16:30:00+00:00"
+           },
+           "slot": "docs/owner",
+           "text": "Kim owns the docs.",
+           "validFrom": {
+            "$datetime": "2026-03-13T16:30:00+00:00"
+           }
+          }
+         },
+         {
+          "k": "[\"Fact\", \"d-f1\"]",
+          "labels": [
+           "Fact"
+          ],
+          "props": {
+           "id": "d-f1",
+           "recordedAt": {
+            "$datetime": "2026-03-16T11:00:00+00:00"
+           },
+           "slot": "people/kim/name",
+           "text": "Kim's full name is Kim Park-Lee.",
+           "validFrom": {
+            "$datetime": "2026-03-16T11:00:00+00:00"
+           }
+          }
+         },
+         {
+          "k": "[\"Episode\", \"d-e1\"]",
+          "labels": [
+           "Episode"
+          ],
+          "props": {
+           "at": {
+            "$datetime": "2026-03-16T11:00:00+00:00"
+           },
+           "id": "d-e1",
+           "kind": "message",
+           "session": "agent-d",
+           "text": "Kim's full name is Kim Park-Lee."
+          }
+         },
+         {
+          "k": "[\"Entity\", \"ada\"]",
+          "labels": [
+           "Entity",
+           "Person"
+          ],
+          "props": {
+           "key": "ada",
+           "name": "Ada"
+          }
+         },
+         {
+          "k": "[\"Episode\", \"a-e1\"]",
+          "labels": [
+           "Episode"
+          ],
+          "props": {
+           "at": {
+            "$datetime": "2026-03-10T09:00:00+00:00"
+           },
+           "id": "a-e1",
+           "kind": "message",
+           "session": "agent-a",
+           "text": "Ada reviews each relate release."
+          }
+         },
+         {
+          "k": "[\"Entity\", \"grace\"]",
+          "labels": [
+           "Entity",
+           "Person"
+          ],
+          "props": {
+           "key": "grace",
+           "name": "Grace"
+          }
+         },
+         {
           "k": "[\"Entity\", \"lin\"]",
           "labels": [
            "Entity",
@@ -4235,6 +4367,21 @@
           "props": {
            "key": "lin",
            "name": "Lin"
+          }
+         },
+         {
+          "k": "[\"Episode\", \"b-e1\"]",
+          "labels": [
+           "Episode"
+          ],
+          "props": {
+           "at": {
+            "$datetime": "2026-03-12T10:00:00+00:00"
+           },
+           "id": "b-e1",
+           "kind": "message",
+           "session": "agent-b",
+           "text": "Lin reviews each relate release from this sprint."
           }
          },
          {
@@ -4272,107 +4419,70 @@
           }
          },
          {
-          "k": "[\"Fact\", \"b-f2\"]",
-          "labels": [
-           "Fact"
-          ],
-          "props": {
-           "id": "b-f2",
-           "recordedAt": {
-            "$datetime": "2026-03-13T16:30:00+00:00"
-           },
-           "slot": "docs/owner",
-           "text": "Kim owns the docs.",
-           "validFrom": {
-            "$datetime": "2026-03-13T16:30:00+00:00"
-           }
-          }
-         },
-         {
-          "k": "[\"Episode\", \"b-e1\"]",
+          "k": "[\"Episode\", \"e1\"]",
           "labels": [
            "Episode"
           ],
           "props": {
            "at": {
-            "$datetime": "2026-03-12T10:00:00+00:00"
+            "$datetime": "2026-03-02T10:00:00+00:00"
            },
-           "id": "b-e1",
+           "id": "e1",
            "kind": "message",
-           "session": "agent-b",
-           "text": "Lin reviews each relate release from this sprint."
+           "session": "s1",
+           "text": "Grace reviews each relate release."
           }
          },
          {
-          "k": "[\"Episode\", \"a-e1\"]",
+          "k": "[\"Entity\", \"kim\"]",
+          "labels": [
+           "Entity",
+           "Person"
+          ],
+          "props": {
+           "key": "kim",
+           "name": "Kim Park-Lee"
+          }
+         },
+         {
+          "k": "[\"Episode\", \"a-e2\"]",
           "labels": [
            "Episode"
           ],
           "props": {
            "at": {
-            "$datetime": "2026-03-10T09:00:00+00:00"
+            "$datetime": "2026-03-11T14:00:00+00:00"
            },
-           "id": "a-e1",
+           "id": "a-e2",
            "kind": "message",
            "session": "agent-a",
-           "text": "Ada reviews each relate release."
+           "text": "Ada owns the docs."
           }
          },
          {
-          "k": "[\"Fact\", \"b-f1\"]",
+          "k": "[\"Entity\", \"noor\"]",
           "labels": [
-           "Fact"
+           "Entity",
+           "Person"
           ],
           "props": {
-           "id": "b-f1",
-           "recordedAt": {
-            "$datetime": "2026-03-12T10:00:00+00:00"
-           },
-           "slot": "relate/release-reviewer",
-           "text": "Lin reviews each relate release from this sprint.",
-           "validFrom": {
-            "$datetime": "2026-03-12T10:00:00+00:00"
-           }
+           "key": "noor",
+           "name": "Noor"
           }
          },
          {
-          "k": "[\"Fact\", \"a-f1\"]",
+          "k": "[\"Episode\", \"c-e1\"]",
           "labels": [
-           "Fact"
+           "Episode"
           ],
           "props": {
-           "closedAt": {
-            "$datetime": "2026-03-12T10:00:00+00:00"
+           "at": {
+            "$datetime": "2026-03-14T09:00:00+00:00"
            },
-           "id": "a-f1",
-           "recordedAt": {
-            "$datetime": "2026-03-10T09:00:00+00:00"
-           },
-           "slot": "relate/release-reviewer",
-           "text": "Ada reviews each relate release.",
-           "validFrom": {
-            "$datetime": "2026-03-10T09:00:00+00:00"
-           },
-           "validTo": {
-            "$datetime": "2026-03-12T10:00:00+00:00"
-           }
-          }
-         },
-         {
-          "k": "[\"Fact\", \"d-f1\"]",
-          "labels": [
-           "Fact"
-          ],
-          "props": {
-           "id": "d-f1",
-           "recordedAt": {
-            "$datetime": "2026-03-16T11:00:00+00:00"
-           },
-           "slot": "people/kim/name",
-           "text": "Kim's full name is Kim Park-Lee.",
-           "validFrom": {
-            "$datetime": "2026-03-16T11:00:00+00:00"
-           }
+           "id": "c-e1",
+           "kind": "message",
+           "session": "agent-c",
+           "text": "Kim's full name is Kim Park."
           }
          },
          {
@@ -4399,40 +4509,48 @@
           }
          },
          {
-          "k": "[\"Entity\", \"kim\"]",
+          "k": "[\"Fact\", \"b-f1\"]",
           "labels": [
-           "Entity",
-           "Person"
+           "Fact"
           ],
           "props": {
-           "name": "Kim Park-Lee",
-           "key": "kim"
-          }
-         },
-         {
-          "k": "[\"Entity\", \"grace\"]",
-          "labels": [
-           "Entity",
-           "Person"
-          ],
-          "props": {
-           "key": "grace",
-           "name": "Grace"
-          }
-         },
-         {
-          "k": "[\"Episode\", \"e1\"]",
-          "labels": [
-           "Episode"
-          ],
-          "props": {
-           "at": {
-            "$datetime": "2026-03-02T10:00:00+00:00"
+           "id": "b-f1",
+           "recordedAt": {
+            "$datetime": "2026-03-12T10:00:00+00:00"
            },
-           "id": "e1",
-           "kind": "message",
-           "session": "s1",
-           "text": "Grace reviews each relate release."
+           "slot": "relate/release-reviewer",
+           "text": "Lin reviews each relate release from this sprint.",
+           "validFrom": {
+            "$datetime": "2026-03-12T10:00:00+00:00"
+           }
+          }
+         },
+         {
+          "k": "[\"Entity\", \"docs\"]",
+          "labels": [
+           "Entity",
+           "Project"
+          ],
+          "props": {
+           "key": "docs",
+           "name": "Docs"
+          }
+         },
+         {
+          "k": "[\"Fact\", \"f2\"]",
+          "labels": [
+           "Fact"
+          ],
+          "props": {
+           "id": "f2",
+           "recordedAt": {
+            "$datetime": "2026-03-02T10:05:00+00:00"
+           },
+           "slot": "relate/triage",
+           "text": "Noor triages new relate issues.",
+           "validFrom": {
+            "$datetime": "2026-03-02T10:05:00+00:00"
+           }
           }
          },
          {
@@ -4457,180 +4575,13 @@
             "$datetime": "2026-03-16T11:00:00+00:00"
            }
           }
-         },
-         {
-          "k": "[\"Fact\", \"f2\"]",
-          "labels": [
-           "Fact"
-          ],
-          "props": {
-           "id": "f2",
-           "recordedAt": {
-            "$datetime": "2026-03-02T10:05:00+00:00"
-           },
-           "slot": "relate/triage",
-           "text": "Noor triages new relate issues.",
-           "validFrom": {
-            "$datetime": "2026-03-02T10:05:00+00:00"
-           }
-          }
-         },
-         {
-          "k": "[\"Episode\", \"d-e1\"]",
-          "labels": [
-           "Episode"
-          ],
-          "props": {
-           "at": {
-            "$datetime": "2026-03-16T11:00:00+00:00"
-           },
-           "id": "d-e1",
-           "kind": "message",
-           "session": "agent-d",
-           "text": "Kim's full name is Kim Park-Lee."
-          }
-         },
-         {
-          "k": "[\"Entity\", \"docs\"]",
-          "labels": [
-           "Entity",
-           "Project"
-          ],
-          "props": {
-           "key": "docs",
-           "name": "Docs"
-          }
-         },
-         {
-          "k": "[\"Episode\", \"c-e1\"]",
-          "labels": [
-           "Episode"
-          ],
-          "props": {
-           "at": {
-            "$datetime": "2026-03-14T09:00:00+00:00"
-           },
-           "id": "c-e1",
-           "kind": "message",
-           "session": "agent-c",
-           "text": "Kim's full name is Kim Park."
-          }
-         },
-         {
-          "k": "[\"Episode\", \"a-e2\"]",
-          "labels": [
-           "Episode"
-          ],
-          "props": {
-           "at": {
-            "$datetime": "2026-03-11T14:00:00+00:00"
-           },
-           "id": "a-e2",
-           "kind": "message",
-           "session": "agent-a",
-           "text": "Ada owns the docs."
-          }
-         },
-         {
-          "k": "[\"Episode\", \"e2\"]",
-          "labels": [
-           "Episode"
-          ],
-          "props": {
-           "at": {
-            "$datetime": "2026-03-02T10:05:00+00:00"
-           },
-           "id": "e2",
-           "kind": "message",
-           "session": "s1",
-           "text": "Noor triages new relate issues."
-          }
-         },
-         {
-          "k": "[\"Entity\", \"noor\"]",
-          "labels": [
-           "Entity",
-           "Person"
-          ],
-          "props": {
-           "key": "noor",
-           "name": "Noor"
-          }
-         },
-         {
-          "k": "[\"Episode\", \"b-e2\"]",
-          "labels": [
-           "Episode"
-          ],
-          "props": {
-           "at": {
-            "$datetime": "2026-03-13T16:30:00+00:00"
-           },
-           "id": "b-e2",
-           "kind": "message",
-           "session": "agent-b",
-           "text": "Kim owns the docs."
-          }
-         },
-         {
-          "k": "[\"Entity\", \"ada\"]",
-          "labels": [
-           "Entity",
-           "Person"
-          ],
-          "props": {
-           "key": "ada",
-           "name": "Ada"
-          }
          }
         ],
         "rels": [
          {
           "type": "ABOUT",
-          "s": "[\"Fact\", \"b-f1\"]",
-          "e": "[\"Entity\", \"lin\"]",
-          "props": {}
-         },
-         {
-          "type": "ABOUT",
-          "s": "[\"Fact\", \"b-f2\"]",
-          "e": "[\"Entity\", \"kim\"]",
-          "props": {}
-         },
-         {
-          "type": "ABOUT",
-          "s": "[\"Fact\", \"a-f2\"]",
-          "e": "[\"Entity\", \"docs\"]",
-          "props": {}
-         },
-         {
-          "type": "MENTIONS",
-          "s": "[\"Episode\", \"a-e1\"]",
-          "e": "[\"Entity\", \"relate\"]",
-          "props": {}
-         },
-         {
-          "type": "MENTIONS",
-          "s": "[\"Episode\", \"c-e1\"]",
-          "e": "[\"Entity\", \"kim\"]",
-          "props": {}
-         },
-         {
-          "type": "FROM",
           "s": "[\"Fact\", \"f1\"]",
-          "e": "[\"Episode\", \"e1\"]",
-          "props": {}
-         },
-         {
-          "type": "ABOUT",
-          "s": "[\"Fact\", \"a-f1\"]",
-          "e": "[\"Entity\", \"relate\"]",
-          "props": {}
-         },
-         {
-          "type": "SUPERSEDES",
-          "s": "[\"Fact\", \"b-f1\"]",
-          "e": "[\"Fact\", \"a-f1\"]",
+          "e": "[\"Entity\", \"grace\"]",
           "props": {}
          },
          {
@@ -4640,78 +4591,6 @@
           "props": {}
          },
          {
-          "type": "MENTIONS",
-          "s": "[\"Episode\", \"e2\"]",
-          "e": "[\"Entity\", \"noor\"]",
-          "props": {}
-         },
-         {
-          "type": "ABOUT",
-          "s": "[\"Fact\", \"d-f1\"]",
-          "e": "[\"Entity\", \"kim\"]",
-          "props": {}
-         },
-         {
-          "type": "SUPERSEDES",
-          "s": "[\"Fact\", \"a-f1\"]",
-          "e": "[\"Fact\", \"f1\"]",
-          "props": {}
-         },
-         {
-          "type": "MENTIONS",
-          "s": "[\"Episode\", \"e1\"]",
-          "e": "[\"Entity\", \"relate\"]",
-          "props": {}
-         },
-         {
-          "type": "FROM",
-          "s": "[\"Fact\", \"c-f1\"]",
-          "e": "[\"Episode\", \"c-e1\"]",
-          "props": {}
-         },
-         {
-          "type": "FROM",
-          "s": "[\"Fact\", \"b-f2\"]",
-          "e": "[\"Episode\", \"b-e2\"]",
-          "props": {}
-         },
-         {
-          "type": "FROM",
-          "s": "[\"Fact\", \"d-f1\"]",
-          "e": "[\"Episode\", \"d-e1\"]",
-          "props": {}
-         },
-         {
-          "type": "SUPERSEDES",
-          "s": "[\"Fact\", \"b-f2\"]",
-          "e": "[\"Fact\", \"a-f2\"]",
-          "props": {}
-         },
-         {
-          "type": "MENTIONS",
-          "s": "[\"Episode\", \"b-e1\"]",
-          "e": "[\"Entity\", \"relate\"]",
-          "props": {}
-         },
-         {
-          "type": "FROM",
-          "s": "[\"Fact\", \"f2\"]",
-          "e": "[\"Episode\", \"e2\"]",
-          "props": {}
-         },
-         {
-          "type": "MENTIONS",
-          "s": "[\"Episode\", \"b-e2\"]",
-          "e": "[\"Entity\", \"docs\"]",
-          "props": {}
-         },
-         {
-          "type": "MENTIONS",
-          "s": "[\"Episode\", \"a-e2\"]",
-          "e": "[\"Entity\", \"ada\"]",
-          "props": {}
-         },
-         {
           "type": "ABOUT",
           "s": "[\"Fact\", \"b-f1\"]",
           "e": "[\"Entity\", \"relate\"]",
@@ -4719,32 +4598,26 @@
          },
          {
           "type": "MENTIONS",
-          "s": "[\"Episode\", \"e1\"]",
-          "e": "[\"Entity\", \"grace\"]",
-          "props": {}
-         },
-         {
-          "type": "ABOUT",
-          "s": "[\"Fact\", \"f2\"]",
-          "e": "[\"Entity\", \"noor\"]",
-          "props": {}
-         },
-         {
-          "type": "MENTIONS",
-          "s": "[\"Episode\", \"e2\"]",
-          "e": "[\"Entity\", \"relate\"]",
-          "props": {}
-         },
-         {
-          "type": "MENTIONS",
           "s": "[\"Episode\", \"b-e2\"]",
           "e": "[\"Entity\", \"kim\"]",
           "props": {}
          },
          {
-          "type": "MENTIONS",
-          "s": "[\"Episode\", \"a-e2\"]",
+          "type": "ABOUT",
+          "s": "[\"Fact\", \"b-f2\"]",
           "e": "[\"Entity\", \"docs\"]",
+          "props": {}
+         },
+         {
+          "type": "MENTIONS",
+          "s": "[\"Episode\", \"d-e1\"]",
+          "e": "[\"Entity\", \"kim\"]",
+          "props": {}
+         },
+         {
+          "type": "ABOUT",
+          "s": "[\"Fact\", \"c-f1\"]",
+          "e": "[\"Entity\", \"kim\"]",
           "props": {}
          },
          {
@@ -4761,19 +4634,19 @@
          },
          {
           "type": "MENTIONS",
-          "s": "[\"Episode\", \"d-e1\"]",
-          "e": "[\"Entity\", \"kim\"]",
+          "s": "[\"Episode\", \"a-e1\"]",
+          "e": "[\"Entity\", \"relate\"]",
           "props": {}
          },
          {
           "type": "ABOUT",
-          "s": "[\"Fact\", \"c-f1\"]",
-          "e": "[\"Entity\", \"kim\"]",
+          "s": "[\"Fact\", \"a-f1\"]",
+          "e": "[\"Entity\", \"relate\"]",
           "props": {}
          },
          {
-          "type": "ABOUT",
-          "s": "[\"Fact\", \"f1\"]",
+          "type": "MENTIONS",
+          "s": "[\"Episode\", \"b-e1\"]",
           "e": "[\"Entity\", \"relate\"]",
           "props": {}
          },
@@ -4786,19 +4659,49 @@
          {
           "type": "ABOUT",
           "s": "[\"Fact\", \"a-f2\"]",
-          "e": "[\"Entity\", \"ada\"]",
+          "e": "[\"Entity\", \"docs\"]",
+          "props": {}
+         },
+         {
+          "type": "FROM",
+          "s": "[\"Fact\", \"b-f2\"]",
+          "e": "[\"Episode\", \"b-e2\"]",
+          "props": {}
+         },
+         {
+          "type": "ABOUT",
+          "s": "[\"Fact\", \"b-f1\"]",
+          "e": "[\"Entity\", \"lin\"]",
+          "props": {}
+         },
+         {
+          "type": "MENTIONS",
+          "s": "[\"Episode\", \"b-e2\"]",
+          "e": "[\"Entity\", \"docs\"]",
+          "props": {}
+         },
+         {
+          "type": "MENTIONS",
+          "s": "[\"Episode\", \"e2\"]",
+          "e": "[\"Entity\", \"noor\"]",
+          "props": {}
+         },
+         {
+          "type": "MENTIONS",
+          "s": "[\"Episode\", \"a-e2\"]",
+          "e": "[\"Entity\", \"docs\"]",
+          "props": {}
+         },
+         {
+          "type": "MENTIONS",
+          "s": "[\"Episode\", \"c-e1\"]",
+          "e": "[\"Entity\", \"kim\"]",
           "props": {}
          },
          {
           "type": "ABOUT",
           "s": "[\"Fact\", \"f2\"]",
-          "e": "[\"Entity\", \"relate\"]",
-          "props": {}
-         },
-         {
-          "type": "ABOUT",
-          "s": "[\"Fact\", \"b-f2\"]",
-          "e": "[\"Entity\", \"docs\"]",
+          "e": "[\"Entity\", \"noor\"]",
           "props": {}
          },
          {
@@ -4809,14 +4712,104 @@
          },
          {
           "type": "FROM",
+          "s": "[\"Fact\", \"f1\"]",
+          "e": "[\"Episode\", \"e1\"]",
+          "props": {}
+         },
+         {
+          "type": "ABOUT",
+          "s": "[\"Fact\", \"d-f1\"]",
+          "e": "[\"Entity\", \"kim\"]",
+          "props": {}
+         },
+         {
+          "type": "FROM",
+          "s": "[\"Fact\", \"d-f1\"]",
+          "e": "[\"Episode\", \"d-e1\"]",
+          "props": {}
+         },
+         {
+          "type": "FROM",
           "s": "[\"Fact\", \"a-f2\"]",
           "e": "[\"Episode\", \"a-e2\"]",
           "props": {}
          },
          {
           "type": "ABOUT",
+          "s": "[\"Fact\", \"a-f2\"]",
+          "e": "[\"Entity\", \"ada\"]",
+          "props": {}
+         },
+         {
+          "type": "MENTIONS",
+          "s": "[\"Episode\", \"e1\"]",
+          "e": "[\"Entity\", \"relate\"]",
+          "props": {}
+         },
+         {
+          "type": "FROM",
+          "s": "[\"Fact\", \"c-f1\"]",
+          "e": "[\"Episode\", \"c-e1\"]",
+          "props": {}
+         },
+         {
+          "type": "ABOUT",
           "s": "[\"Fact\", \"f1\"]",
+          "e": "[\"Entity\", \"relate\"]",
+          "props": {}
+         },
+         {
+          "type": "SUPERSEDES",
+          "s": "[\"Fact\", \"b-f2\"]",
+          "e": "[\"Fact\", \"a-f2\"]",
+          "props": {}
+         },
+         {
+          "type": "MENTIONS",
+          "s": "[\"Episode\", \"a-e2\"]",
+          "e": "[\"Entity\", \"ada\"]",
+          "props": {}
+         },
+         {
+          "type": "ABOUT",
+          "s": "[\"Fact\", \"b-f2\"]",
+          "e": "[\"Entity\", \"kim\"]",
+          "props": {}
+         },
+         {
+          "type": "SUPERSEDES",
+          "s": "[\"Fact\", \"b-f1\"]",
+          "e": "[\"Fact\", \"a-f1\"]",
+          "props": {}
+         },
+         {
+          "type": "FROM",
+          "s": "[\"Fact\", \"f2\"]",
+          "e": "[\"Episode\", \"e2\"]",
+          "props": {}
+         },
+         {
+          "type": "SUPERSEDES",
+          "s": "[\"Fact\", \"a-f1\"]",
+          "e": "[\"Fact\", \"f1\"]",
+          "props": {}
+         },
+         {
+          "type": "MENTIONS",
+          "s": "[\"Episode\", \"e2\"]",
+          "e": "[\"Entity\", \"relate\"]",
+          "props": {}
+         },
+         {
+          "type": "MENTIONS",
+          "s": "[\"Episode\", \"e1\"]",
           "e": "[\"Entity\", \"grace\"]",
+          "props": {}
+         },
+         {
+          "type": "ABOUT",
+          "s": "[\"Fact\", \"f2\"]",
+          "e": "[\"Entity\", \"relate\"]",
           "props": {}
          },
          {
@@ -4833,12 +4826,9 @@
     }
    ],
    "notes": [
-    [
-     "chronological slot chain",
-     "people/kim/name",
-     "2"
-    ]
-   ]
+    "Rebuilt the correction chain of people/kim/name (2 facts) in time order"
+   ],
+   "chains": 1
   }
  ]
 }

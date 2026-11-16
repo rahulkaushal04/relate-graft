@@ -13,11 +13,11 @@ an MCP server for agents, and a merge viewer that runs Relate in the browser.
 [![Relate 1.0.1](https://img.shields.io/badge/Relate-1.0.1-13865b)](https://relatedb.ai)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776ab?logo=python&logoColor=white)](pyproject.toml)
 [![MCP server](https://img.shields.io/badge/MCP-server-6b4fbb)](#agents-claude-code-and-mcp)
-[![Tests: 26](https://img.shields.io/badge/tests-35_passing-brightgreen)](tests/)
+[![Tests: 37](https://img.shields.io/badge/tests-37_passing-brightgreen)](tests/)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 
 [Why](#why) · [Quick start](#quick-start) · [How it works](#how-it-works) · [Agents](#agents-claude-code-and-mcp) ·
-[Viewer](#the-merge-viewer) · [Results](#results) · [For judges](#for-judges)
+[Viewer](#the-merge-viewer) · [Results](#results) · [Scenarios](#real-world-scenarios) · [For judges](#for-judges)
 
 </div>
 
@@ -28,8 +28,8 @@ Automatic merge failed; fix conflicts and then commit the result.
 
 $ graft resolve memory
 graft merged the Relate store memory (memory model, 19 nodes, 33 relationships) and staged it. Commit to finish the merge.
-  note: chronological slot chain docs/owner 2
-  note: chronological slot chain relate/release-reviewer 3
+  Rebuilt the correction chain of relate/release-reviewer (3 facts) in time order.
+  Rebuilt the correction chain of docs/owner (2 facts) in time order.
 ```
 
 <picture>
@@ -51,7 +51,11 @@ plainly: *"Real merging is deliberately deferred"* ([relate-ideas](https://githu
 parallel agents, a branch per task, and CI jobs that all write memory, this is the normal case.
 
 **Graft is that merge.** It reads the three versions of a store from git (base, ours, theirs) and merges them as
-graphs:
+graphs. Two terms from Relate's agent-memory model come up below. A **slot** is one question the memory answers,
+such as "who reviews releases". A correction never deletes the old fact: it closes it and links the new fact to it
+with a **`SUPERSEDES`** relationship, so each slot keeps a chain of facts with exactly one current.
+
+The picture shows the case git cannot handle: two agents each correct the same slot on their own branch.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/diagram-why-dark.png">
@@ -75,7 +79,7 @@ Requirements: Python 3.10+, git, and [uv](https://docs.astral.sh/uv/) (or pip).
 ```bash
 git clone https://github.com/rahulkaushal04/relate-graft && cd relate-graft
 make install   # .venv with graft, the MCP SDK and pytest
-make test      # 35 tests, about 15 seconds
+make test      # 37 tests, about 20 seconds
 make demo      # two agents, two branches: git merge fails, graft resolves it; then a real conflict, settled over MCP
 make view      # the merge viewer on http://localhost:8000
 ```
@@ -121,13 +125,13 @@ git commit
 
 | Step | What Graft does | Relate feature it relies on |
 |---|---|---|
-| **Identity** | Matches nodes across versions by their uniqueness keys, because each branch mints its own internal IDs. Nodes without a key are matched by content hash, so a change to one is flagged, not guessed. | `SHOW CONSTRAINTS` |
-| **Lineage** | Same key with a new element ID means the node was deleted and re-created, which is different from edited. | `elementId()` |
+| **Identity** | Matches nodes across versions by their uniqueness keys, because each branch mints its own internal IDs. Nodes without a key value are matched by content, and identical copies are counted, so none is lost; a change to one is flagged, not guessed. | `SHOW CONSTRAINTS` |
+| **Lineage** | Same key with a new element ID means the node was deleted and re-created, which is different from edited. A store an earlier merge rewrote has new IDs for every node, so Graft merges its changes as edits. | `elementId()` |
 | **Three-way merge** | Element by element and property by property: a one-sided change is taken, the same property changed two ways is a conflict, and delete beats a concurrent modify. | Cypher reads of each version |
 | **Referential integrity** | An edge to a deleted node is dropped and reported. An edge to the old element of a replaced node is a conflict. | relationship endpoints |
 | **Resolver** (agent memory) | For every slot the merge touched, rebuilds the `Fact` chain in `recordedAt` order. | Relate's [agent-memory model](https://relatedb.ai/docs/guides/agents/model-agent-memory/) |
 | **Invariants** | Runs Cypher checks on the merged store: one current fact per slot, a fact superseded at most once, every fact has provenance, no `SUPERSEDES` cycles. | Cypher, including quantified path patterns |
-| **Write** | Writes a fresh store with the base's codec and schema, with datetimes and vectors intact. | schema-as-files, `RELATE_SNAPSHOT_FORMAT` |
+| **Write** | Writes a fresh store in the base's codec. Its schema is the union of all three versions, so an index one branch added is kept. Datetimes and vectors stay typed. | schema-as-files, `RELATE_SNAPSHOT_FORMAT` |
 
 The invariants matter. Two agents that each write the *first* fact into an empty slot merge "cleanly" as structure,
 yet leave two current facts. In the [benchmark](#results), 27 of 150 scenarios are like this, and Graft flags all 27.
@@ -232,13 +236,14 @@ each with its expected result written before it ran:
 | 7 | A GDPR delete of a person racing a new fact about them | The person stays erased; the fact kept, its dropped edges reported |
 | 8 | Three agents, 300 facts, overlapping corrections across 60 slots, an index added on one branch, two successive real `git merge`s | Equal to one agent replaying every episode in time order; the index survives both merges |
 | 9 | A branch deletes and re-creates 2 of 8 nodes while the other edits one of them | A `replace/modify` conflict, never a silent merge |
+| 10 | Nodes with no key value of their own: an entity created without its key, two identical tags | Every one of them kept |
 
 ## For judges
 
 | Criterion | Where to look |
 |---|---|
 | **Uses Relate, connected context** | [How it works](#how-it-works): identity from `SHOW CONSTRAINTS`, lineage from `elementId`, invariants in Cypher, schema-as-files, all three codecs plus `.rl` stores, and Relate's WebAssembly build in the [viewer](#the-merge-viewer). The merge depends on relationships: `SUPERSEDES` chains, `FROM` provenance, edge endpoints. |
-| **Functionality, completeness** | `make test`: 35 tests covering every merge rule, [nine real-world merge scenarios](#real-world-scenarios), the memory model, real `git merge` → `graft resolve` → fresh clone (JSON, markdown, Parquet, `.rl`), the hook, the MCP tools, and the viewer export. Also `make demo` and `make bench`. |
+| **Functionality, completeness** | `make test`: 37 tests covering every merge rule, [ten real-world merge scenarios](#real-world-scenarios), the memory model, real `git merge` → `graft resolve` → fresh clone (JSON, markdown, Parquet, `.rl`), the hook, the MCP tools, and the viewer export. Also `make demo` and `make bench`. |
 | **Usefulness** | [Why](#why): a failure that Relate's own docs list for the workflow they recommend. |
 | **Agent-native** | [Agents](#agents-claude-code-and-mcp): the hook and MCP tools, tested in a live Claude Code session. |
 | **Documentation, reproducibility** | `make install && make test && make demo` from a fresh clone. `make bench` regenerates the results. |
@@ -256,7 +261,7 @@ src/graft/
   hook.py          Claude Code hook          mcp_server.py   MCP tools
   claude.py        graft setup-claude        view.py         viewer export
   viewer/          the static viewer: Relate WebAssembly in a worker, d3 drawing
-tests/             35 tests (pytest); test_scenarios.py holds the real-world merges
+tests/             37 tests (pytest); test_scenarios.py holds the real-world merges
 bench/run.py       benchmark against git, a structural JSON merge and Relate's replay remedy
 examples/demo.py   the two-part demo; examples/team-memory/ is its merged store
 docs/              the viewer for the demo's merges

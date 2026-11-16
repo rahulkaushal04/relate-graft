@@ -14,7 +14,7 @@ import shutil
 import subprocess
 
 from . import invariants as inv
-from .merge import merge
+from .merge import describe, merge
 from .models import MODELS, detect
 from .store import copy, open_store, remove, schema_keys, stable, write
 
@@ -132,7 +132,7 @@ class Session:
         remove(target)
         copy(merged, target)
         git("add", "-A", "--", self.store, cwd=self.repo)
-        notes = [list(map(str, n)) for n in result.notes]
+        notes = [describe(n) for n in result.notes]
         shutil.rmtree(self.dir, ignore_errors=True)
         return {"merged": True, "store": self.store, "model": model.name, "nodes": len(result.nodes),
                 "relationships": len(result.rels), "notes": notes}
