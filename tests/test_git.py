@@ -76,6 +76,25 @@ def test_merge_resolve_commit_clone(tmp_path, codec):
     c.close()
 
 
+@pytest.mark.parametrize("op, start, finish", [
+    ("rebase", "git checkout -q agent-b && git rebase agent-a", "git rebase --continue"),
+    ("cherry-pick", "git cherry-pick agent-b", "git cherry-pick --continue"),
+])
+def test_rebase_and_cherry_pick(tmp_path, op, start, finish):
+    """Rebasing agent-b onto agent-a, or cherry-picking agent-b's commit, gives the same memory as a merge."""
+    repo = two_branch_repo(tmp_path, "json", [ADA], [LIN, NOOR])
+    assert sh(start, repo, check=False).returncode != 0                     # git alone cannot replay it
+    r = graft("resolve", "memory", cwd=repo)
+    assert r.returncode == 0 and finish in r.stdout, r.stdout + r.stderr  # it says how to continue
+    sh(f"GIT_EDITOR=true {finish}", repo)
+    oracle = str(tmp_path / "oracle")
+    sh(f"git -C {repo} worktree add -q {tmp_path}/wt main", repo)
+    copy_store(str(tmp_path / "wt" / "memory"), oracle)
+    run(oracle, [ADA, LIN, NOOR])
+    assert canonical(str(repo / "memory")) == canonical(oracle)
+    assert check(str(repo / "memory"), INVARIANTS) == {}
+
+
 def test_real_conflict_leaves_store_intact_and_reports(tmp_path):
     rename = lambda name: [("MATCH (e:Entity {key: 'ada'}) SET e.name = $n", {"n": name})]
     repo = two_branch_repo(tmp_path, "json", rename("Ada L."), rename("Ada Lovelace"))

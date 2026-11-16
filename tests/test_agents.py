@@ -1,5 +1,6 @@
 """The agent-facing pieces: decisions, explain, the Claude Code hook, setup-claude and the MCP server."""
 import json
+import os
 import subprocess
 import sys
 
@@ -88,13 +89,16 @@ def test_setup_claude_keeps_existing_config(tmp_path):
     (repo / ".claude").mkdir()
     (repo / ".claude" / "settings.json").write_text(json.dumps({"permissions": {"allow": ["Bash(ls)"]}}))
     (repo / ".mcp.json").write_text(json.dumps({"mcpServers": {"other": {"command": "x"}}}))
+    env = {**os.environ, "PATH": f"{os.path.dirname(sys.executable)}{os.pathsep}{os.environ['PATH']}"}
     for _ in range(2):                                 # idempotent
-        assert graft("setup-claude", cwd=repo).returncode == 0
+        assert subprocess.run([sys.executable, "-m", "graft.cli", "setup-claude"], cwd=repo, env=env).returncode == 0
     settings = json.loads((repo / ".claude" / "settings.json").read_text())
     assert settings["permissions"] == {"allow": ["Bash(ls)"]}
     for event in ("PostToolUse", "PostToolUseFailure"):
         assert len(settings["hooks"][event]) == 1 and settings["hooks"][event][0]["matcher"] == "Bash"
-    assert set(json.loads((repo / ".mcp.json").read_text())["mcpServers"]) == {"other", "graft"}
+        assert settings["hooks"][event][0]["hooks"][0]["command"] == "graft hook"      # portable: no machine path
+    servers = json.loads((repo / ".mcp.json").read_text())["mcpServers"]
+    assert set(servers) == {"other", "graft"} and servers["graft"] == {"command": "graft", "args": ["mcp"]}
     assert (repo / ".claude" / "skills" / "graft" / "SKILL.md").exists()
 
 

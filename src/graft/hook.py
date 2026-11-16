@@ -1,7 +1,8 @@
 """Claude Code hook: after any Bash call, merge conflicted Relate stores and tell the agent what happened.
 
 Registered on both PostToolUse and PostToolUseFailure (a conflicted `git merge` exits non-zero, which Claude Code
-reports as a failed tool call). It reads the hook JSON from stdin, does nothing unless a git merge is in progress
+reports as a failed tool call). It reads the hook JSON from stdin, does nothing unless a git merge, rebase or
+cherry-pick is in progress
 with a conflicted Relate store, and answers through hookSpecificOutput.additionalContext.
 """
 from __future__ import annotations
@@ -18,7 +19,7 @@ def summarize(outcomes: list[dict]) -> str:
     for o in outcomes:
         if o.get("merged"):
             lines.append(f"graft merged the Relate store {o['store']} ({o['model']} model, {o['nodes']} nodes, "
-                         f"{o['relationships']} relationships) and staged it. Commit to finish the merge.")
+                         f"{o['relationships']} relationships) and staged it. Run `{o['next']}` to finish.")
             lines += [f"  {n}." for n in o["notes"]]
         else:
             lines.append(f"graft: Relate store {o['store']} NOT merged automatically: "

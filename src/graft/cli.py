@@ -1,7 +1,7 @@
 """graft: semantic three-way merge for Relate stores.
 
   graft install <store>                          prepare a git repo (store files marked binary)
-  graft resolve <store> [--choose ID=CHOICE]...  during a conflicted `git merge`: merge the store and stage it
+  graft resolve <store> [--choose ID=CHOICE]...  during a conflicted merge, rebase or cherry-pick: merge and stage it
   graft status                                   open merges and their conflicts (JSON)
   graft explain <conflict id>                    one conflict: each side's value and the evidence each branch added
   graft merge <base> <ours> <theirs> -o OUT      merge three store directories outside git
@@ -76,7 +76,11 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if a.cmd == "setup-claude":
         from .claude import setup
-        print("wrote " + ", ".join(setup()) + "; restart Claude Code to load the hook and MCP server")
+        files, portable = setup()
+        print("wrote " + ", ".join(files) + "; restart Claude Code to load the hook and MCP server")
+        if not portable:
+            print("note: `graft` is not on PATH, so the config names this machine's Python; install graft on PATH "
+                  "(pipx or uv tool) and run setup-claude again to make it portable")
         return 0
     if a.cmd == "hook":
         from .hook import main as hook

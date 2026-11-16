@@ -1,4 +1,4 @@
-"""A merge session: the state Graft keeps while a git merge of a Relate store is in progress.
+"""A merge session: the state Graft keeps while a git merge, rebase or cherry-pick of a Relate store is in progress.
 
 State lives in <git dir>/graft/<store slug>/, so it is never committed:
   base/ ours/ theirs/   the three versions of the store, exported from git
@@ -23,8 +23,19 @@ def git(*args: str, cwd: str | None = None) -> str:
     return subprocess.run(["git", *args], capture_output=True, text=True, check=True, cwd=cwd).stdout.strip()
 
 
+# The git operations that stop on conflicts: the ref naming the other side, and the command that finishes it.
+OPERATIONS = (("MERGE_HEAD", "git commit"), ("REBASE_HEAD", "git rebase --continue"),
+              ("CHERRY_PICK_HEAD", "git cherry-pick --continue"))
+
+
+def operation(repo: str):
+    """(ref, finish command) of the git operation waiting on conflicts, or None."""
+    git_dir = git("rev-parse", "--absolute-git-dir", cwd=repo)
+    return next(((ref, finish) for ref, finish in OPERATIONS if os.path.exists(os.path.join(git_dir, ref))), None)
+
+
 def merge_in_progress(repo: str) -> bool:
-    return os.path.exists(os.path.join(git("rev-parse", "--absolute-git-dir", cwd=repo), "MERGE_HEAD"))
+    return operation(repo) is not None
 
 
 def is_store(path: str) -> bool:
@@ -45,7 +56,7 @@ def conflicted_stores(repo: str) -> list[str]:
         parts = path.split("/")
         for i in range(len(parts) - 1, 0, -1):
             candidate = "/".join(parts[:i])
-            if is_store(os.path.join(repo, candidate)) or _store_in(repo, "MERGE_HEAD", candidate):
+            if is_store(os.path.join(repo, candidate)) or _store_in(repo, operation(repo)[0], candidate):
                 roots.add(candidate)
                 break
     return sorted(roots)
@@ -76,9 +87,12 @@ class Session:
         return self._path(version + self.ext)
 
     def prepare(self) -> None:
-        """Export base / ours / theirs once per merge (re-exported if HEAD or MERGE_HEAD moved)."""
-        revs = {"ours": git("rev-parse", "HEAD", cwd=self.repo), "theirs": git("rev-parse", "MERGE_HEAD", cwd=self.repo)}
-        revs["base"] = git("merge-base", revs["ours"], revs["theirs"], cwd=self.repo)
+        """Export base / ours / theirs once per operation (re-exported if HEAD or the other side moved). A merge's
+        base is the merge base; a rebase or cherry-pick replays one commit, so its base is that commit's parent."""
+        ref, self.finish = operation(self.repo)
+        revs = {"ours": git("rev-parse", "HEAD", cwd=self.repo), "theirs": git("rev-parse", ref, cwd=self.repo)}
+        revs["base"] = (git("merge-base", revs["ours"], revs["theirs"], cwd=self.repo) if ref == "MERGE_HEAD"
+                        else git("rev-parse", f"{revs['theirs']}^", cwd=self.repo))
         meta = self._path("meta.json")
         if os.path.exists(meta) and json.load(open(meta)) == revs:
             return
@@ -135,7 +149,7 @@ class Session:
         notes = [describe(n) for n in result.notes]
         shutil.rmtree(self.dir, ignore_errors=True)
         return {"merged": True, "store": self.store, "model": model.name, "nodes": len(result.nodes),
-                "relationships": len(result.rels), "notes": notes}
+                "relationships": len(result.rels), "notes": notes, "next": self.finish}
 
     # ------------------------------------------------------------- explain
     def _describe(self, c) -> dict:

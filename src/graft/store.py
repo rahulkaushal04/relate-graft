@@ -120,30 +120,16 @@ def remove(path: str) -> None:
 
 
 def schema_statements(path: str) -> list[str]:
-    """The store's schema as Cypher. A directory store keeps it as files (schema-as-files); a .rl store does not, so
-    it is rebuilt from SHOW CONSTRAINTS and SHOW INDEXES."""
-    schema_file = os.path.join(path, ".cypherlite", "schema", "schema.cypher")
-    if os.path.exists(schema_file):
-        return [s.strip() for s in open(schema_file).read().split(";") if s.strip() and not s.strip().startswith("//")]
-    if not is_single_file(path):
-        return []
-    # shortcut: rebuilds node uniqueness constraints and node range indexes only, the kinds Relate's memory model
-    # uses; other constraint kinds need their own CREATE form here.
+    """The store's schema as Cypher: Relate's own CREATE statement for every constraint and index (lookup indexes
+    and the indexes a constraint owns come back with the store and its constraints)."""
     c = open_store(path)
     try:
-        out = []
-        for r in c.execute("SHOW CONSTRAINTS").fetchall():
-            if r["type"] == "NODE_PROPERTY_UNIQUENESS":
-                props = ", ".join(f"n.`{p}`" for p in r["properties"])
-                out.append(f"CREATE CONSTRAINT `{r['name']}` IF NOT EXISTS FOR (n:`{r['labelsOrTypes'][0]}`) "
-                           f"REQUIRE ({props}) IS UNIQUE")
-        for r in c.execute("SHOW INDEXES").fetchall():
-            if r["type"] == "RANGE" and r["entityType"] == "NODE" and not r["owningConstraint"]:
-                props = ", ".join(f"n.`{p}`" for p in r["properties"])
-                out.append(f"CREATE INDEX `{r['name']}` IF NOT EXISTS FOR (n:`{r['labelsOrTypes'][0]}`) ON ({props})")
-        return out
+        constraints = c.execute("SHOW CONSTRAINTS YIELD createStatement AS s RETURN s").fetchall()
+        indexes = c.execute("SHOW INDEXES YIELD type, owningConstraint, createStatement AS s "
+                            "WHERE type <> 'LOOKUP' AND owningConstraint IS NULL RETURN s").fetchall()
     finally:
         c.close()
+    return [r["s"] for r in constraints + indexes]
 
 
 def write(out: str, schema_from, nodes: dict, rels: dict) -> None:

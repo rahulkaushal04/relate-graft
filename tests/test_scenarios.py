@@ -25,9 +25,10 @@ from graft.testing import MEMORY_SCHEMA, copy_store, entity, fact, memory_base, 
 from test_git import graft, sh
 
 
-def versions(tmp_path, base, ours, theirs):
-    """Three versions of one store: a base, and two branches that each ran their own statements on a copy of it."""
-    paths = [str(tmp_path / v) for v in ("base", "ours", "theirs")]
+def versions(tmp_path, base, ours, theirs, ext=""):
+    """Three versions of one store: a base, and two branches that each ran their own statements on a copy of it.
+    `ext=".rl"` makes them single-file stores."""
+    paths = [str(tmp_path / (v + ext)) for v in ("base", "ours", "theirs")]
     run(paths[0], base)
     for path, stmts in zip(paths[1:], (ours, theirs)):
         copy_store(paths[0], path)
@@ -38,7 +39,7 @@ def versions(tmp_path, base, ours, theirs):
 def merged(tmp_path, base, ours, theirs, model=None):
     model = MODELS[model] if model else detect(base)
     result = merge(base, ours, theirs, resolver=model.resolver)
-    out = str(tmp_path / "merged")
+    out = str(tmp_path / ("merged" + (".rl" if base.endswith(".rl") else "")))
     if not result.conflicts:
         write(out, [base, ours, theirs], result.nodes, result.rels)
     return result, out, (check(out, model.invariants) if not result.conflicts else None)
@@ -130,11 +131,12 @@ def step(sid, seq, ts, tool, text):
     return (STEP, {"sid": sid, "seq": seq, "ts": ts, "tool": tool, "text": text})
 
 
-def test_scenario_4_two_agents_continue_one_trajectory(tmp_path):
+@pytest.mark.parametrize("ext", ["", ".rl"])                           # a directory store, then a single .rl file
+def test_scenario_4_two_agents_continue_one_trajectory(tmp_path, ext):
     base, ours, theirs = versions(
         tmp_path, TRAJECTORY + [step("s1", i, 1000 + i, "bash", f"step {i}") for i in range(3)],
         [step("s1", 3, 2003, "bash", "A: run the tests"), step("s1", 4, 2004, "edit", "A: fix the parser")],
-        [step("s1", 3, 3003, "grep", "B: search for callers"), step("s2", 0, 3100, "bash", "B: new session")])
+        [step("s1", 3, 3003, "grep", "B: search for callers"), step("s2", 0, 3100, "bash", "B: new session")], ext)
     result, out, _ = merged(tmp_path, base, ours, theirs, "generic")
     assert result.conflicts == []
     steps = q(out, "MATCH (:Session {id: 's1'})-[r:STEP]->(st) RETURN r.ts AS ts, st.text AS text ORDER BY ts")
