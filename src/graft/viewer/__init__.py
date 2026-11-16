@@ -85,3 +85,31 @@ def write_view(out: str, scenarios: list[dict]) -> str:
     with open(os.path.join(out, "merge.json"), "w") as f:
         json.dump({"scenarios": scenarios}, f, indent=1)
     return os.path.join(out, "index.html")
+
+
+def serve(directory: str, port: int = 8000) -> None:
+    """Serve a written viewer on this machine, print its URL, open it in the browser; Ctrl+C stops."""
+    import functools
+    import http.server
+    import sys
+    import webbrowser
+
+    class Quiet(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *args):  # one line per request would bury the URL
+            pass
+
+    handler = functools.partial(Quiet, directory=directory)
+    try:
+        httpd = http.server.ThreadingHTTPServer(("127.0.0.1", port), handler)
+    except OSError:  # the port is taken: any free one
+        httpd = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    url = f"http://localhost:{httpd.server_port}/"
+    print(f"\n  Graft merge viewer running at {url}\n  Press Ctrl+C to stop.\n", flush=True)
+    if sys.stdout.isatty() and not os.environ.get("SSH_CONNECTION"):  # over SSH the browser is on another machine
+        webbrowser.open(url)
+    try:
+        httpd.serve_forever()
+    except KeyboardInterrupt:
+        print("  stopped")
+    finally:
+        httpd.server_close()

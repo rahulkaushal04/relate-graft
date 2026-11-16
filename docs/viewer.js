@@ -63,7 +63,7 @@ const viewTitle = (v) => (SIDES.includes(v) ? SIDE_NAME[v] : `Merged, ${v.split(
 
 async function load() {
   const res = await fetch("merge.json");
-  if (!res.ok) throw new Error("merge.json is missing next to this page. Regenerate the viewer with make view, or graft view -o DIR.");
+  if (!res.ok) throw new Error("merge.json is missing next to this page. Regenerate it with make docs, or graft view -o DIR.");
   data = await res.json();
   const total = data.scenarios.reduce((n, sc) => n + views(sc).length, 0);
   for (const [i, sc] of data.scenarios.entries()) {

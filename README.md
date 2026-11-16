@@ -92,7 +92,7 @@ make demo      # about 10 seconds; the three-part demo below
 ```
 
 ```bash
-make view      # the merge viewer on http://localhost:8000
+make view      # opens the merge viewer in your browser (http://localhost:8000); Ctrl+C stops it
 ```
 
 ```bash
@@ -301,7 +301,7 @@ the screen comes from those stores.
 - **Invariants:** the memory's rules, run as Cypher in the browser.
 - **A Cypher console** that runs against any version.
 
-[docs/](docs/) holds the viewer for the demo's three merges; `make view` rebuilds and serves it. Add `#1` or `#2`
+[docs/](docs/) holds the viewer for the demo's three merges. `make view` serves it and opens it in your browser; `make docs` rebuilds it. Add `#1` or `#2`
 to the URL for the second or third. The page loads Relate, d3 and its fonts from public CDNs, so it needs a network
 connection.
 
