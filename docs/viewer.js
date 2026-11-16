@@ -243,9 +243,9 @@ const revName = (sc, side) => sc.revs?.[side]?.branch || SIDE_NAME[side].toLower
 function renderTop() {
   const sc = data.scenarios[state.s], r = sc.revs || {};
   const rev = (side) => el("span", { class: "rev" }, el("i", { style: `background:${SIDE_COLOR[side]}` }),
-    el("b", {}, revName(sc, side)), r[side] ? el("span", { class: "mono" }, r[side].sha) : null);
-  $("top").replaceChildren(el("span", {}, "Merging"), rev("theirs"), el("span", {}, "into"), rev("ours"),
-    el("span", {}, "from base"), rev("base"));
+    el("b", {}, revName(sc, side)), " ", r[side] ? el("span", { class: "mono" }, r[side].sha) : null);
+  const parts = [el("span", {}, "Merging"), rev("theirs"), el("span", {}, "into"), rev("ours"), el("span", {}, "from base"), rev("base")];
+  $("top").replaceChildren(...parts.flatMap((p, i) => (i ? [" ", p] : [p])));   // spaces: read as words, not one string
   $("scope").textContent = `${sc.store}/, a Relate store`;
 }
 
@@ -458,7 +458,9 @@ renderLegend();
 
 load().then(() => {
   $("merges").replaceChildren(...data.scenarios.map((sc, i) => el("button", { type: "button", onclick: () => { location.hash = String(i); selectScenario(i); } },
-    el("span", { class: "label" }, sc.title), sc.conflicts.length ? el("span", { class: "count num", title: plural(sc.conflicts.length, "open conflict") }, String(sc.conflicts.length)) : null)));
+    el("span", { class: "label" }, sc.title), sc.conflicts.length ? " " : null,
+    sc.conflicts.length ? el("span", { class: "count num", title: plural(sc.conflicts.length, "open conflict"),
+      "aria-label": plural(sc.conflicts.length, "open conflict") }, String(sc.conflicts.length)) : null)));
   state.ready = true;
   selectScenario(Math.min(Number(location.hash.slice(1)) || 0, data.scenarios.length - 1));   // #1 opens the second merge
 }).catch((err) => {

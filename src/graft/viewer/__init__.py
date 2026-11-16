@@ -9,11 +9,11 @@ import json
 import os
 import shutil
 
-from .merge import describe, merge
-from .models import MODELS, detect
-from .store import schema_keys, snapshot
+from ..merge import describe, merge
+from ..models import MODELS, detect
+from ..store import schema_keys, snapshot
 
-STATIC = os.path.join(os.path.dirname(__file__), "viewer")
+STATIC = os.path.join(os.path.dirname(__file__), "static")
 
 
 def _value(v):

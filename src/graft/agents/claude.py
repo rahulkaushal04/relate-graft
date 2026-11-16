@@ -12,7 +12,7 @@ import os
 import shutil
 import sys
 
-from .session import git
+from ..git.session import git
 
 SKILL = """---
 name: graft
@@ -49,7 +49,7 @@ def setup(repo: str = ".") -> tuple[list[str], bool]:
     root = git("rev-parse", "--show-toplevel", cwd=repo)
     portable = shutil.which("graft") is not None      # then any machine that installs graft can use the config
     command = "graft hook" if portable else f"{sys.executable} -m graft.cli hook"
-    server = {"command": "graft", "args": ["mcp"]} if portable else {"command": sys.executable, "args": ["-m", "graft.mcp_server"]}
+    server = {"command": "graft", "args": ["mcp"]} if portable else {"command": sys.executable, "args": ["-m", "graft.agents.mcp_server"]}
 
     def hooks(settings):
         h = settings.setdefault("hooks", {})

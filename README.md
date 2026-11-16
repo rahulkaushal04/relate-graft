@@ -13,11 +13,11 @@ an MCP server for agents, and a merge viewer that runs Relate in the browser.
 [![Relate 1.0.1](https://img.shields.io/badge/Relate-1.0.1-13865b)](https://relatedb.ai)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776ab?logo=python&logoColor=white)](pyproject.toml)
 [![MCP server](https://img.shields.io/badge/MCP-server-6b4fbb)](#agents-claude-code-and-mcp)
-[![Tests: 42](https://img.shields.io/badge/tests-42_passing-brightgreen)](tests/)
+[![Tests: 51](https://img.shields.io/badge/tests-51_passing-brightgreen)](tests/)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 
 [Why](#why) · [Quick start](#quick-start) · [How it works](#how-it-works) · [Agents](#agents-claude-code-and-mcp) ·
-[Viewer](#the-merge-viewer) · [Results](#results) · [Scenarios](#real-world-scenarios) · [For judges](#for-judges)
+[Viewer](#the-merge-viewer) · [Results](#results) · [Scenarios](#real-world-scenarios) · [Library](#use-as-a-library) · [For judges](#for-judges)
 
 </div>
 
@@ -82,7 +82,7 @@ Requirements: Python 3.10+, git, and [uv](https://docs.astral.sh/uv/) (or pip).
 ```bash
 git clone https://github.com/rahulkaushal04/relate-graft && cd relate-graft
 make install   # .venv with graft, the MCP SDK and pytest
-make test      # 42 tests, about 25 seconds
+make test      # 51 tests, about 25 seconds
 make demo      # git merge fails, graft resolves it; a real conflict, settled over MCP; the same question in two slots
 make view      # the merge viewer on http://localhost:8000
 ```
@@ -246,12 +246,34 @@ each with its expected result written before it ran:
 | 10 | Nodes with no key value of their own: an entity created without its key, two identical tags | Every one of them kept |
 | 11 | Two agents answer who reviews releases, one under `relate/release-reviewer`, one under a slot name of its own | A "same question" conflict, found by vector search; after "same", recall returns one current answer, after "different", two |
 
+## Use as a library
+
+The CLI, the hook, the MCP server and the viewer are all built on a small Python API. Use it to merge stores
+outside git, for example copies of one memory written by parallel agents:
+
+```python
+from graft import check, detect, merge, write
+
+model = detect(base)                                  # Relate's agent-memory model, or generic
+result = merge(base, ours, theirs, resolver=model.resolver)
+if result.conflicts:
+    for c in result.conflicts:
+        print(c.id, c.kind, c.key, c.choices)         # settle them: merge(..., decisions={c.id: "theirs"})
+else:
+    write(out, [base, ours, theirs], result.nodes, result.rels)
+    assert check(out, model.invariants) == {}         # the model's rules, as Cypher
+```
+
+`base`, `ours` and `theirs` are paths to Relate stores (directories or `.rl` files); `out` is where the merged
+store is written. `describe(note)` turns `result.notes` into sentences. A model of your own is a
+`Model(name, resolver, invariants)`. [tests/test_api.py](tests/test_api.py) runs this example as written.
+
 ## For judges
 
 | Criterion | Where to look |
 |---|---|
 | **Uses Relate, connected context** | [How it works](#how-it-works): identity from `SHOW CONSTRAINTS`, lineage from `elementId`, invariants in Cypher, vector search (`SEARCH`) over the memory's recall index, the schema rebuilt from Relate's own `createStatement`s, all three codecs plus `.rl` stores, and Relate's WebAssembly build in the [viewer](#the-merge-viewer). The merge depends on relationships: `SUPERSEDES` chains, `FROM` provenance, edge endpoints. |
-| **Functionality, completeness** | `make test`: 42 tests covering every merge rule, [eleven real-world merge scenarios](#real-world-scenarios), the memory model, real `git merge`, `rebase` and `cherry-pick` → `graft resolve` → fresh clone (JSON, markdown, Parquet, `.rl`), the hook, the MCP tools, and the viewer export. Also `make demo` and `make bench`. |
+| **Functionality, completeness** | `make test`: 51 tests covering every merge rule, [eleven real-world merge scenarios](#real-world-scenarios), the memory model, real `git merge`, `rebase` and `cherry-pick` → `graft resolve` → fresh clone (JSON, markdown, Parquet, `.rl`), the hook, the MCP tools, the viewer export, and the library API as the README shows it. Also `make demo` and `make bench`. |
 | **Usefulness** | [Why](#why): a failure that Relate's own docs list for the workflow they recommend. |
 | **Agent-native** | [Agents](#agents-claude-code-and-mcp): the hook and MCP tools, tested in a live Claude Code session. |
 | **Documentation, reproducibility** | `make install && make test && make demo` from a fresh clone. `make bench` regenerates the results. |
@@ -261,15 +283,18 @@ each with its expected result written before it ran:
 
 ```text
 src/graft/
+  __init__.py      the public API: merge, write, check, detect, describe, MODELS, Model, Conflict, MergeResult
   merge.py         three-way graph merge: identity, lineage, properties, edges, conflict IDs, decisions
-  models/memory.py Relate agent-memory model: Cypher invariants and the time-ordered SUPERSEDES resolver
   store.py         reading and writing stores through Relate (codecs, schema, .rl)
-  session.py       merge state in .git/graft/, explain, the conflict graph
-  gitops.py        resolve, status, install
-  hook.py          Claude Code hook          mcp_server.py   MCP tools
-  claude.py        graft setup-claude        view.py         viewer export
-  viewer/          the static viewer: Relate WebAssembly in a worker, d3 drawing
-tests/             42 tests (pytest); test_scenarios.py holds the real-world merges
+  invariants.py    a model's rules, run as Cypher
+  models/          the generic model, and Relate's agent-memory model (memory.py): invariants, the time-ordered
+                   resolver, the same-question check
+  testing.py       helpers that build example stores (the tests, the benchmark and the demo use them)
+  cli.py           the graft command
+  git/             merges inside git: session.py keeps state in .git/graft/; ops.py resolve, status, install
+  agents/          hook.py (Claude Code hook), mcp_server.py (MCP tools), claude.py (graft setup-claude)
+  viewer/          the merge viewer: __init__.py exports a merge, static/ is the page (Relate WebAssembly, d3)
+tests/             51 tests (pytest); test_scenarios.py holds the real-world merges, test_api.py the library use
 bench/run.py       benchmark against git, a structural JSON merge and Relate's replay remedy
 examples/demo.py   the three-part demo; examples/team-memory/ is its first merged store
 docs/              the viewer for the demo's merges

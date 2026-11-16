@@ -15,9 +15,10 @@ from __future__ import annotations
 
 import argparse
 import json
+import subprocess
 import sys
 
-from . import gitops, invariants
+from . import git, invariants
 from .merge import merge
 from .models import MODELS, detect
 from .store import write
@@ -38,32 +39,42 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("-o", "--out", required=True); p.add_argument("--model", choices=sorted(MODELS))
     sub.add_parser("setup-claude"); sub.add_parser("hook"); sub.add_parser("mcp")
     a = ap.parse_args(argv)
+    try:
+        return _run(a, ap)
+    except subprocess.CalledProcessError as e:            # git's own reason, e.g. "not a git repository"
+        lines = (e.stderr or "").strip().splitlines()
+        print(f"graft: {lines[-1] if lines else 'git failed'}", file=sys.stderr)
+    except RuntimeError as e:
+        print(f"graft: {e}", file=sys.stderr)
+    return 1
 
+
+def _run(a, ap) -> int:
     if a.cmd == "install":
-        print(f"{gitops.install(a.store)} marked binary in .gitattributes; commit it with the store")
+        print(f"{git.install(a.store)} marked binary in .gitattributes; commit it with the store")
         return 0
     if a.cmd == "resolve":
-        from .hook import summarize
-        outcome = gitops.resolve(a.store, a.model, a.choose)
+        from .agents.hook import summarize
+        outcome = git.resolve(a.store, a.model, a.choose)
         print(summarize([outcome]))
         return 0 if outcome["merged"] else 1
     if a.cmd == "status":
-        print(json.dumps(gitops.status(), indent=2, default=str))
+        print(json.dumps(git.status(), indent=2, default=str))
         return 0
     if a.cmd == "explain":
         try:
-            print(json.dumps(gitops.session_for(a.conflict_id).explain(a.conflict_id), indent=2, default=str))
+            print(json.dumps(git.session_for(a.conflict_id).explain(a.conflict_id), indent=2, default=str))
         except ValueError as e:
             print(e, file=sys.stderr)
             return 1
         return 0
     if a.cmd == "view":
-        from .view import revisions, scenario, write_view
+        from .viewer import revisions, scenario, write_view
         if len(a.stores) == 3:
             scenarios = [scenario("merge", *a.stores, model_name=a.model)]
         elif not a.stores:
             scenarios = []
-            for s in gitops.open_sessions():
+            for s in git.open_sessions():
                 s.prepare()
                 scenarios.append(scenario(s.store, s._v("base"), s._v("ours"), s._v("theirs"), a.model or s.model_name,
                                           s.decisions(), revs=revisions(s), store=s.store))
@@ -75,7 +86,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"wrote {write_view(a.out, scenarios)}; serve the directory over HTTP (python -m http.server -d {a.out})")
         return 0
     if a.cmd == "setup-claude":
-        from .claude import setup
+        from .agents.claude import setup
         files, portable = setup()
         print("wrote " + ", ".join(files) + "; restart Claude Code to load the hook and MCP server")
         if not portable:
@@ -83,10 +94,10 @@ def main(argv: list[str] | None = None) -> int:
                   "(pipx or uv tool) and run setup-claude again to make it portable")
         return 0
     if a.cmd == "hook":
-        from .hook import main as hook
+        from .agents.hook import main as hook
         return hook()
     if a.cmd == "mcp":
-        from .mcp_server import main as serve
+        from .agents.mcp_server import main as serve
         serve()
         return 0
     if a.cmd == "check":

@@ -12,7 +12,7 @@ import os
 
 from mcp.server.mcpserver import MCPServer
 
-from .gitops import session_for, status
+from ..git import session_for, status
 
 INSTRUCTIONS = """Graft merges Relate graph stores (for example an agent's memory kept in git) during a git merge, rebase or
 cherry-pick.

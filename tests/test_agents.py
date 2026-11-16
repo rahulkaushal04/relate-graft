@@ -103,7 +103,7 @@ def test_setup_claude_keeps_existing_config(tmp_path):
 
 
 def test_mcp_tools_resolve_a_conflict(tmp_path, monkeypatch):
-    from graft import mcp_server
+    from graft.agents import mcp_server
     repo = conflicted(tmp_path)
     monkeypatch.setenv("GRAFT_REPO", str(repo))
     status = mcp_server.graft_status()

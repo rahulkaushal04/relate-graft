@@ -11,7 +11,7 @@ import json
 import subprocess
 import sys
 
-from .gitops import status
+from ..git import status
 
 
 def summarize(outcomes: list[dict]) -> str:

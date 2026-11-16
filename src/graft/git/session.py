@@ -13,10 +13,10 @@ import os
 import shutil
 import subprocess
 
-from . import invariants as inv
-from .merge import Conflict, describe, merge
-from .models import MODELS, detect
-from .store import copy, open_store, remove, schema_keys, stable, write
+from .. import invariants as inv
+from ..merge import Conflict, describe, merge
+from ..models import MODELS, detect
+from ..store import copy, open_store, remove, schema_keys, stable, write
 
 
 def git(*args: str, cwd: str | None = None) -> str:
@@ -89,7 +89,10 @@ class Session:
     def prepare(self) -> None:
         """Export base / ours / theirs once per operation (re-exported if HEAD or the other side moved). A merge's
         base is the merge base; a rebase or cherry-pick replays one commit, so its base is that commit's parent."""
-        ref, self.finish = operation(self.repo)
+        op = operation(self.repo)
+        if op is None:
+            raise RuntimeError("no git merge, rebase or cherry-pick is in progress")
+        ref, self.finish = op
         revs = {"ours": git("rev-parse", "HEAD", cwd=self.repo), "theirs": git("rev-parse", ref, cwd=self.repo)}
         revs["base"] = (git("merge-base", revs["ours"], revs["theirs"], cwd=self.repo) if ref == "MERGE_HEAD"
                         else git("rev-parse", f"{revs['theirs']}^", cwd=self.repo))

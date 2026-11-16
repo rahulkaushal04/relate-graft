@@ -106,3 +106,18 @@ def test_real_conflict_leaves_store_intact_and_reports(tmp_path):
     graph = open(repo / "memory" / "graph.json").read()
     assert "<<<<<<<" not in graph                                               # binary attribute: no conflict markers
     open_store(str(repo / "memory")).close()                                   # and the store still opens
+
+
+@pytest.mark.parametrize("args", [["status"], ["resolve", "memory"], ["explain", "abc"], ["view", "-o", "v"],
+                                  ["install", "memory"], ["setup-claude"]])
+def test_git_commands_outside_a_repository_say_so(tmp_path, args):
+    r = graft(*args, cwd=tmp_path)
+    assert r.returncode == 1 and "Traceback" not in r.stderr, r.stderr[-300:]
+    assert "not a git repository" in r.stderr
+
+
+def test_resolve_with_no_merge_in_progress_says_so(tmp_path):
+    repo = two_branch_repo(tmp_path, "json", [ADA], [LIN])
+    r = graft("resolve", "memory", cwd=repo)
+    assert r.returncode == 1 and "Traceback" not in r.stderr, r.stderr[-300:]
+    assert "no git merge, rebase or cherry-pick is in progress" in r.stderr
