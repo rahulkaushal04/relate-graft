@@ -145,3 +145,72 @@ def test_status_forgets_an_aborted_merge(tmp_path):
     sh("git merge --no-edit agent-e", repo, check=False)
     stores = json.loads(graft("status", cwd=repo).stdout)["stores"]
     assert all(not s.get("conflicts") for s in stores), stores
+
+
+def mcp_call(tool, **args):
+    """Call a tool through the MCP layer, as an agent's client would; returns (result, error text)."""
+    from graft.agents import mcp_server
+
+    async def call():
+        return await mcp_server.server.call_tool(tool, args)
+    try:
+        return anyio.run(call), None
+    except Exception as e:                             # the MCP layer reports a tool's error to the client
+        return None, str(e)
+
+
+def test_mcp_tools_during_a_rebase(tmp_path, monkeypatch):
+    from graft.agents import mcp_server
+    repo = two_branch_repo(tmp_path, "json", renamed("Ada L.", "a-f9", "2026-03-10T09:00:00Z", "A"),
+                           renamed("Ada Lovelace", "b-f9", "2026-03-14T09:00:00Z", "B"))
+    assert sh("git checkout -q agent-b && git rebase agent-a", repo, check=False).returncode != 0
+    monkeypatch.setenv("GRAFT_REPO", str(repo))
+    status = mcp_server.graft_status()
+    assert status["merge_in_progress"]
+    (c,) = status["stores"][0]["conflicts"]
+    assert c["values"]["theirs"] == "Ada Lovelace"                    # in a rebase, theirs is the replayed commit
+    out = mcp_server.graft_resolve(c["id"], "theirs")
+    assert out["merged"] and out["next"] == "git rebase --continue"
+    sh("GIT_EDITOR=true git rebase --continue", repo)
+    assert name_in(str(repo / "memory")) == "Ada Lovelace" and mcp_server.graft_status()["stores"] == []
+
+
+def test_mcp_settles_a_same_question_conflict(tmp_path, monkeypatch):
+    from graft.agents import mcp_server
+    repo = two_branch_repo(
+        tmp_path, "json",
+        [fact("a-f9", "a-e9", "A", "2026-03-10T09:00:00Z", "relate/release-reviewer", ["ada", "relate"],
+              "Ada reviews each relate release.")],
+        [fact("b-f9", "b-e9", "B", "2026-03-12T09:00:00Z", "release/approver", ["lin", "relate"],
+              "Lin approves relate releases.", meaning="relate/release-reviewer")])
+    sh("git merge --no-edit agent-b", repo, check=False)
+    monkeypatch.setenv("GRAFT_REPO", str(repo))
+    (c,) = mcp_server.graft_status()["stores"][0]["conflicts"]
+    assert c["kind"] == "same question" and c["choices"] == ["same", "different"]
+    ex = mcp_server.graft_explain(c["id"])
+    assert ex["values"]["ours"] == "Ada reviews each relate release." and ex["values"]["theirs"] == "Lin approves relate releases."
+    episodes = {side: {n["properties"]["id"] for n in ev if "Episode" in n["labels"]}
+                for side, ev in ex["evidence_added_since_base"].items()}
+    assert episodes == {"ours": {"a-e9"}, "theirs": {"b-e9"}}            # each fact's own episode, as evidence
+    result, err = mcp_call("graft_resolve", conflict_id=c["id"], choice="same")
+    assert err is None
+    sh("git commit -qm merge --no-edit", repo)
+    current = open_store(str(repo / "memory"))
+    try:
+        rows = current.execute("MATCH (f:Fact) WHERE f.closedAt IS NULL AND f.text CONTAINS 'releases' RETURN f.text AS t").fetchall()
+    finally:
+        current.close()
+    assert [r["t"] for r in rows] == ["Lin approves relate releases."]
+
+
+def test_mcp_errors_are_clear(tmp_path, monkeypatch):
+    repo = conflicted(tmp_path)
+    monkeypatch.setenv("GRAFT_REPO", str(repo))
+    from graft.agents import mcp_server
+    (c,) = mcp_server.graft_status()["stores"][0]["conflicts"]
+    _, err = mcp_call("graft_resolve", conflict_id=c["id"], choice="both")
+    assert err and "choice must be one of" in err and "ours" in err, err
+    _, err = mcp_call("graft_explain", conflict_id="0000000000")
+    assert err and "no open conflict 0000000000" in err, err
+    _, err = mcp_call("graft_resolve", conflict_id="0000000000", choice="ours")
+    assert err and "no open conflict" in err, err

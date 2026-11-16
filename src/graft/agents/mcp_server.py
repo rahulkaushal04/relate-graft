@@ -9,8 +9,11 @@ Run with: graft mcp   (stdio). Requires the `mcp` extra: pip install 'relate-gra
 from __future__ import annotations
 
 import os
+import subprocess
+from contextlib import contextmanager
 
 from mcp.server.mcpserver import MCPServer
+from mcp.server.mcpserver.exceptions import ToolError
 
 from ..git import session_for, status
 
@@ -27,29 +30,44 @@ def _repo() -> str:
     return os.environ.get("GRAFT_REPO", os.getcwd())
 
 
+@contextmanager
+def _errors_for_the_agent():
+    """Expected failures reach the agent as their message (a ToolError); anything else stays an unexpected error."""
+    try:
+        yield
+    except (ValueError, RuntimeError) as e:
+        raise ToolError(str(e)) from None
+    except subprocess.CalledProcessError as e:
+        raise ToolError(((e.stderr or "").strip().splitlines() or ["git failed"])[-1]) from None
+
+
 @server.tool()
 def graft_status() -> dict:
     """Whether a git merge, rebase or cherry-pick is in progress, and for each Relate store: merged, or its open
     conflicts."""
-    return status(_repo())
+    with _errors_for_the_agent():
+        return status(_repo())
 
 
 @server.tool()
 def graft_explain(conflict_id: str) -> dict:
     """One conflict in detail: base, ours and theirs values, plus the neighbours each branch added since the base."""
-    return session_for(conflict_id, _repo()).explain(conflict_id)
+    with _errors_for_the_agent():
+        return session_for(conflict_id, _repo()).explain(conflict_id)
 
 
 @server.tool()
 def graft_resolve(conflict_id: str, choice: str) -> dict:
-    """Record a decision ('ours' or 'theirs', or 'keep'/'drop' for an edge to a replaced node) and re-run the merge.
-    If no conflicts remain, the merged store is written and staged; then run the command in `next`."""
-    s = session_for(conflict_id, _repo())
-    allowed = next(c["choices"] for c in s.report()["conflicts"] if c["id"] == conflict_id)
-    if choice not in allowed:
-        raise ValueError(f"choice must be one of {allowed}")
-    s.decide(conflict_id, choice)
-    return s.run()
+    """Record a decision and re-run the merge. The choice is one of the conflict's `choices`: 'ours' or 'theirs';
+    'same' or 'different' for two facts that may answer the same question; 'keep' or 'drop' for an edge to a
+    replaced node. If no conflicts remain, the merged store is written and staged; then run the command in `next`."""
+    with _errors_for_the_agent():
+        s = session_for(conflict_id, _repo())
+        allowed = next(c["choices"] for c in s.report()["conflicts"] if c["id"] == conflict_id)
+        if choice not in allowed:
+            raise ValueError(f"choice must be one of {allowed}")
+        s.decide(conflict_id, choice)
+        return s.run()
 
 
 def main() -> None:
