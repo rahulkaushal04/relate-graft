@@ -16,12 +16,14 @@ from __future__ import annotations
 import argparse
 import json
 import subprocess
+
+import relate.exceptions
 import sys
 
 from . import git, invariants
 from .merge import merge
 from .models import MODELS, detect
-from .store import write
+from .store import is_store, write
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -42,11 +44,18 @@ def main(argv: list[str] | None = None) -> int:
     try:
         return _run(a, ap)
     except subprocess.CalledProcessError as e:            # git's own reason, e.g. "not a git repository"
-        lines = (e.stderr or "").strip().splitlines()
+        err = e.stderr.decode(errors="replace") if isinstance(e.stderr, bytes) else (e.stderr or "")
+        lines = err.strip().splitlines()
         print(f"graft: {lines[-1] if lines else 'git failed'}", file=sys.stderr)
-    except RuntimeError as e:
+    except (RuntimeError, ValueError, OSError, relate.exceptions.Error) as e:
         print(f"graft: {e}", file=sys.stderr)
     return 1
+
+
+def _stores(*paths: str) -> None:
+    for p in paths:
+        if not is_store(p):
+            raise ValueError(f"not a Relate store: {p}")
 
 
 def _run(a, ap) -> int:
@@ -71,6 +80,7 @@ def _run(a, ap) -> int:
     if a.cmd == "view":
         from .viewer import revisions, scenario, write_view
         if len(a.stores) == 3:
+            _stores(*a.stores)
             scenarios = [scenario("merge", *a.stores, model_name=a.model)]
         elif not a.stores:
             scenarios = []
@@ -101,10 +111,12 @@ def _run(a, ap) -> int:
         serve()
         return 0
     if a.cmd == "check":
+        _stores(a.store)
         model = MODELS[a.model] if a.model else detect(a.store)
         bad = invariants.check(a.store, model.invariants)
         print(f"{model.name} model: " + ("all invariants hold" if not bad else f"violations {bad}"))
         return 1 if bad else 0
+    _stores(a.base, a.ours, a.theirs)
     model = MODELS[a.model] if a.model else detect(a.base)
     result = merge(a.base, a.ours, a.theirs, resolver=model.resolver)
     if result.conflicts:

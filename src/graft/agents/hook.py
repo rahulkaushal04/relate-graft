@@ -42,8 +42,8 @@ def main() -> int:
     cwd = payload.get("cwd") or "."
     try:
         outcomes = status(cwd)["stores"]              # reuses a merge's saved report, so `ls` does not re-merge
-    except subprocess.CalledProcessError:
-        return 0                                    # not a git repository, or nothing to merge
+    except (subprocess.CalledProcessError, OSError):
+        return 0                                    # not a git repository, a directory that is gone, nothing to merge
     if not outcomes:
         return 0
     event = payload.get("hook_event_name", "PostToolUse")

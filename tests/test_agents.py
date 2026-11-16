@@ -214,3 +214,17 @@ def test_mcp_errors_are_clear(tmp_path, monkeypatch):
     assert err and "no open conflict 0000000000" in err, err
     _, err = mcp_call("graft_resolve", conflict_id="0000000000", choice="ours")
     assert err and "no open conflict" in err, err
+
+
+def test_leftover_state_never_touches_a_store_git_did_not_flag(tmp_path):
+    """State left by an aborted merge must not make a later, unrelated merge rewrite and stage the store."""
+    repo = conflicted(tmp_path)
+    graft("resolve", "memory", cwd=repo)                                 # leaves .git/graft/memory/ with a report
+    sh("git merge --abort", repo)
+    (repo / "notes.txt").write_text("a\n")
+    sh("git add -A && git commit -qm a && git checkout -q -b other HEAD~1", repo)
+    (repo / "notes.txt").write_text("b\n")
+    sh("git add -A && git commit -qm b", repo)
+    sh("git merge --no-edit agent-a", repo, check=False)                 # conflicts in notes.txt only
+    assert json.loads(graft("status", cwd=repo).stdout)["stores"] == []
+    assert "memory" not in sh("git diff --cached --name-only", repo).stdout

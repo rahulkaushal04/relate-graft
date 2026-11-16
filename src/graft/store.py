@@ -103,6 +103,14 @@ def parallel(key: tuple, group: list) -> dict:
     return out
 
 
+def is_store(path: str) -> bool:
+    """A Relate store: a .rl file, or a directory with a manifest (at its root, or under .cypherlite/ for markdown)."""
+    if path.endswith(".rl"):
+        return os.path.isfile(path)
+    return (os.path.exists(os.path.join(path, "manifest.json")) and os.path.isdir(os.path.join(path, "wal"))) or \
+        os.path.exists(os.path.join(path, ".cypherlite", "manifest.json"))
+
+
 def is_single_file(path: str) -> bool:
     return path.endswith(".rl")
 
@@ -134,7 +142,10 @@ def schema_statements(path: str) -> list[str]:
 
 def write(out: str, schema_from, nodes: dict, rels: dict) -> None:
     """Write a fresh store through Relate. Layout and codec come from the first store in `schema_from` (the base);
-    the schema is the union of every store's, so an index or constraint one branch added is kept."""
+    the schema is the union of every store's, so an index or constraint one branch added is kept. `out` must not
+    exist: writing into a store would mix the merge with what is already there."""
+    if os.path.exists(out):
+        raise FileExistsError(f"{out} already exists; write the merge to a new path")
     sources = [schema_from] if isinstance(schema_from, str) else list(schema_from)
     if not is_single_file(sources[0]):
         os.environ["RELATE_SNAPSHOT_FORMAT"] = codec(sources[0])

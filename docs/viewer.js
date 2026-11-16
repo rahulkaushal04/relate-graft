@@ -62,7 +62,9 @@ const views = (sc) => [...SIDES, ...sc.conflicts.flatMap((c) => c.choices.map((c
 const viewTitle = (v) => (SIDES.includes(v) ? SIDE_NAME[v] : `Merged, ${v.split(":")[0]} → ${v.split(":")[1]}`);
 
 async function load() {
-  data = await (await fetch("merge.json")).json();
+  const res = await fetch("merge.json");
+  if (!res.ok) throw new Error("merge.json is missing next to this page. Regenerate the viewer with make view, or graft view -o DIR.");
+  data = await res.json();
   const total = data.scenarios.reduce((n, sc) => n + views(sc).length, 0);
   for (const [i, sc] of data.scenarios.entries()) {
     sc.graphs = {};
@@ -464,7 +466,10 @@ load().then(() => {
   state.ready = true;
   selectScenario(Math.min(Number(location.hash.slice(1)) || 0, data.scenarios.length - 1));   // #1 opens the second merge
 }).catch((err) => {
+  const engine = /relate\.js|relate_bg|dynamically imported module/.test(err.message);
   $("title").textContent = "Could not load the merge";
-  $("finding").textContent = `${err.message}. The viewer needs to be served over HTTP with merge.json beside it.`;
+  $("finding").textContent = engine
+    ? "Could not download Relate's WebAssembly build from cdn.jsdelivr.net. The viewer needs a network connection."
+    : err.message;
   console.error(err);
 });

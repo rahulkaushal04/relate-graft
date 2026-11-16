@@ -16,7 +16,7 @@ import subprocess
 from .. import invariants as inv
 from ..merge import Conflict, describe, merge
 from ..models import MODELS, detect
-from ..store import copy, open_store, remove, schema_keys, stable, write
+from ..store import copy, is_store, open_store, remove, schema_keys, stable, write
 
 
 def git(*args: str, cwd: str | None = None) -> str:
@@ -36,13 +36,6 @@ def operation(repo: str):
 
 def merge_in_progress(repo: str) -> bool:
     return operation(repo) is not None
-
-
-def is_store(path: str) -> bool:
-    if path.endswith(".rl"):
-        return os.path.isfile(path)
-    return (os.path.exists(os.path.join(path, "manifest.json")) and os.path.isdir(os.path.join(path, "wal"))) or \
-        os.path.exists(os.path.join(path, ".cypherlite", "manifest.json"))
 
 
 def conflicted_stores(repo: str) -> list[str]:

@@ -13,7 +13,7 @@ an MCP server for agents, and a merge viewer that runs Relate in the browser.
 [![Relate 1.0.1](https://img.shields.io/badge/Relate-1.0.1-13865b)](https://relatedb.ai)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776ab?logo=python&logoColor=white)](pyproject.toml)
 [![MCP server](https://img.shields.io/badge/MCP-server-6b4fbb)](#agents-claude-code-and-mcp)
-[![Tests: 54](https://img.shields.io/badge/tests-54_passing-brightgreen)](tests/)
+[![Tests: 67](https://img.shields.io/badge/tests-67_passing-brightgreen)](tests/)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 
 [Why](#why) · [Quick start](#quick-start) · [How it works](#how-it-works) · [Agents](#agents-claude-code-and-mcp) ·
@@ -82,7 +82,7 @@ Requirements: Python 3.10+, git, and [uv](https://docs.astral.sh/uv/) (or pip).
 ```bash
 git clone https://github.com/rahulkaushal04/relate-graft && cd relate-graft
 make install   # .venv with graft, the MCP SDK and pytest
-make test      # 54 tests, about 25 seconds
+make test      # 67 tests, about 40 seconds
 make demo      # git merge fails, graft resolves it; a real conflict, settled over MCP; the same question in two slots
 make view      # the merge viewer on http://localhost:8000
 ```
@@ -264,8 +264,8 @@ else:
     assert check(out, model.invariants) == {}         # the model's rules, as Cypher
 ```
 
-`base`, `ours` and `theirs` are paths to Relate stores (directories or `.rl` files); `out` is where the merged
-store is written. `describe(note)` turns `result.notes` into sentences. A model of your own is a
+`base`, `ours` and `theirs` are paths to Relate stores (directories or `.rl` files); `out` is a new path for the merged
+store; `write` refuses one that exists. `describe(note)` turns `result.notes` into sentences. A model of your own is a
 `Model(name, resolver, invariants)`. [tests/test_api.py](tests/test_api.py) runs this example as written.
 
 ## For judges
@@ -273,7 +273,7 @@ store is written. `describe(note)` turns `result.notes` into sentences. A model 
 | Criterion | Where to look |
 |---|---|
 | **Uses Relate, connected context** | [How it works](#how-it-works): identity from `SHOW CONSTRAINTS`, lineage from `elementId`, invariants in Cypher, vector search (`SEARCH`) over the memory's recall index, the schema rebuilt from Relate's own `createStatement`s, all three codecs plus `.rl` stores, and Relate's WebAssembly build in the [viewer](#the-merge-viewer). The merge depends on relationships: `SUPERSEDES` chains, `FROM` provenance, edge endpoints. |
-| **Functionality, completeness** | `make test`: 54 tests covering every merge rule, [eleven real-world merge scenarios](#real-world-scenarios), the memory model, real `git merge`, `rebase` and `cherry-pick` → `graft resolve` → fresh clone (JSON, markdown, Parquet, `.rl`), the hook, the MCP tools, the viewer export, and the library API as the README shows it. Also `make demo` and `make bench`. |
+| **Functionality, completeness** | `make test`: 67 tests covering every merge rule, [eleven real-world merge scenarios](#real-world-scenarios), the memory model, real `git merge`, `rebase` and `cherry-pick` → `graft resolve` → fresh clone (JSON, markdown, Parquet, `.rl`), the hook, the MCP tools, the viewer export, and the library API as the README shows it. Also `make demo` and `make bench`. |
 | **Usefulness** | [Why](#why): a failure that Relate's own docs list for the workflow they recommend. |
 | **Agent-native** | [Agents](#agents-claude-code-and-mcp): the hook and MCP tools, tested in a live Claude Code session. |
 | **Documentation, reproducibility** | `make install && make test && make demo` from a fresh clone. `make bench` regenerates the results. |
@@ -294,7 +294,7 @@ src/graft/
   git/             merges inside git: session.py keeps state in .git/graft/; ops.py resolve, status, install
   agents/          hook.py (Claude Code hook), mcp_server.py (MCP tools), claude.py (graft setup-claude)
   viewer/          the merge viewer: __init__.py exports a merge, static/ is the page (Relate WebAssembly, d3)
-tests/             54 tests (pytest); test_scenarios.py holds the real-world merges, test_api.py the library use
+tests/             67 tests (pytest); test_scenarios.py holds the real-world merges, test_api.py the library use
 bench/run.py       benchmark against git, a structural JSON merge and Relate's replay remedy
 examples/demo.py   the three-part demo; examples/team-memory/ is its first merged store
 docs/              the viewer for the demo's merges

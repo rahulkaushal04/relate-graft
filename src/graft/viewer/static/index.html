@@ -275,6 +275,19 @@ textarea { width: 100%; min-height: 132px; resize: vertical; padding: 10px 12px;
   </main>
 </div>
 <div id="tip" role="tooltip"></div>
+<script>
+  // Plain script, so it runs where the module below cannot: opened from disk, or with a CDN unreachable.
+  const fail = (text) => {
+    document.getElementById("title").textContent = "Could not load the merge";
+    document.getElementById("finding").textContent = text;
+  };
+  if (location.protocol === "file:") {
+    fail("Browsers do not run this page from a file. Serve the folder: make view, or python -m http.server -d DIR.");
+  }
+  addEventListener("error", (e) => {
+    if (e.target && e.target.src && e.target.src.includes("d3")) fail("Could not download d3 from cdnjs.cloudflare.com. The viewer needs a network connection.");
+  }, true);
+</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script type="module" src="viewer.js"></script>
 </body>
