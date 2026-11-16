@@ -301,8 +301,15 @@ docs/              the viewer for the demo's merges
 ```
 
 **Where the data lives:** [examples/team-memory/](examples/team-memory/) is a persistent Relate store (directory,
-`json` codec): two agents' sessions, merged by Graft. Open it with `relate --database examples/team-memory
---read-only`, or check it with `graft check examples/team-memory`. Commit Relate stores **whole**: the
+`json` codec): two agents' sessions, merged by Graft. Query it with the
+[Relate CLI](https://relatedb.ai/docs/get-started/install/), or check it with `graft check examples/team-memory`:
+
+```bash
+relate --database examples/team-memory --read-only \
+  "MATCH (f:Fact) WHERE f.closedAt IS NULL RETURN f.slot AS slot, f.text AS current ORDER BY slot"
+```
+
+Commit Relate stores **whole**: the
 `.cypherlite.lock` and `.cypherlite.writer` files mark a directory's storage role, and a clone without them won't
 open.
 
