@@ -1,7 +1,7 @@
 {
   "codec": "json",
-  "checkpoint_lsn": 56,
-  "commit_ts": 56,
+  "checkpoint_lsn": 57,
+  "commit_ts": 57,
   "query_engine": "in-memory",
   "write_engine": "local"
 }

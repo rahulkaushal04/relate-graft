@@ -125,7 +125,7 @@ function classify(sc, view) {
   base.rels.forEach((r, id) => { if (!cur.rels.has(id)) out.rels.set(id, { ...r, cls: "ghost" }); });
   if (view === "merged") {
     for (const c of sc.conflicts) {
-      if (c.node && out.nodes.has(c.node)) out.nodes.get(c.node).cls += " conflict";
+      for (const k of [c.node, c.other]) if (k && out.nodes.has(k)) out.nodes.get(k).cls += " conflict";
       if (c.rel) {
         const id = `${c.rel.type}|${c.rel.s}|${c.rel.e}`;
         if (out.rels.has(id)) out.rels.get(id).cls = "conflict";
@@ -227,10 +227,17 @@ const nodeName = (sc, k) => {
   return n ? `${kind(n.labels) === "other" ? n.labels[0] : kind(n.labels)} ${label(n)}` : k;
 };
 const valueOf = (sc, side, c) => {
+  if (c.kind === "same question") {                 // two facts: ours's is c.other, theirs's is c.node
+    const n = side === "base" ? null : sc.graphs[side].nodes.get(side === "ours" ? c.other : c.node);
+    return n ? `“${String(n.props.text).replace(/\.$/, "")}”` : "—";
+  }
   const n = sc.graphs[side].nodes.get(c.node);
   const v = n ? (c.detail ? n.props[c.detail] : n.props) : undefined;
   return v === undefined ? "—" : typeof v === "string" ? `“${v}”` : JSON.stringify(v);
 };
+const slotOf = (sc, side, k) => sc.graphs[side].nodes.get(k)?.props.slot ?? "—";
+const CHOICE = { ours: "Keep ours", theirs: "Keep theirs", keep: "Keep", drop: "Drop",
+  same: "Same question", different: "Different questions" };
 const revName = (sc, side) => sc.revs?.[side]?.branch || SIDE_NAME[side].toLowerCase();
 
 function renderTop() {
@@ -250,6 +257,13 @@ function renderTitle() {
   const chains = sc.chains;
   if (n) {
     const c = sc.conflicts[0];
+    if (c.kind === "same question") {
+      $("finding").replaceChildren(`Not merged. ${revName(sc, "ours")} and ${revName(sc, "theirs")} each answered `,
+        el("b", {}, "the same question under a different slot"), `: ${valueOf(sc, "ours", c)} and ${valueOf(sc, "theirs", c)}.`
+        + " Relate's vector search found them. Say whether they are one question.");
+      $("story").textContent = sc.story;
+      return;
+    }
     const what = c.detail ? `the ${c.detail} of ${nodeName(sc, c.node || c.rel?.s)}` : nodeName(sc, c.node || c.rel?.s);
     $("finding").replaceChildren(`Not merged. ${revName(sc, "ours")} and ${revName(sc, "theirs")} disagree on `, el("b", {}, what),
       `: ${valueOf(sc, "ours", c)} against ${valueOf(sc, "theirs", c)}. Keep one to see the merge it makes.`);
@@ -289,9 +303,11 @@ function renderConflicts() {
     const cmd = el("p", { class: "cmd", id: `cmd-${c.id}`, hidden: "" });
     const choices = el("div", { class: "choices" }, ...c.choices.map((ch) => el("button", {
       class: "btn choice", type: "button", "data-v": `${c.id}:${ch}`, "aria-pressed": "false",
-      onclick: () => { stop(); setView(`${c.id}:${ch}`); } }, `Keep ${ch}`)));
+      onclick: () => { stop(); setView(`${c.id}:${ch}`); } }, CHOICE[ch] || ch)));
     return el("div", { class: "conflict" },
-      el("div", { class: "c-what" }, `${c.kind[0].toUpperCase()}${c.kind.slice(1)} on ${nodeName(sc, c.node || c.rel?.s)}${c.detail ? `, ${c.detail}` : ""}`),
+      el("div", { class: "c-what" }, c.kind === "same question"
+        ? `Same question in two slots: ${slotOf(sc, "ours", c.other)} and ${slotOf(sc, "theirs", c.node)}`
+        : `${c.kind[0].toUpperCase()}${c.kind.slice(1)} on ${nodeName(sc, c.node || c.rel?.s)}${c.detail ? `, ${c.detail}` : ""}`),
       el("div", { class: "c-id mono" }, c.id), kv, choices, cmd);
   }));
 }

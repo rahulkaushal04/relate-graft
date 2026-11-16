@@ -12,6 +12,7 @@ expected merge before it runs.
               successive real `git merge`s; the result must equal one agent replaying every episode in time order
   Scenario 9  a branch that deletes and re-creates a few nodes of a small graph
   Scenario 10 nodes with no key value of their own: an entity missing its key, two identical tags
+  Scenario 11 two agents answer the same question under different slot names, found by Relate's vector search
 """
 import time
 
@@ -21,7 +22,7 @@ from graft.invariants import check
 from graft.merge import merge
 from graft.models import MODELS, detect
 from graft.store import canonical, open_store, write
-from graft.testing import MEMORY_SCHEMA, copy_store, entity, fact, memory_base, run
+from graft.testing import MEMORY_SCHEMA, copy_store, embed, entity, fact, memory_base, run
 from test_git import graft, sh
 
 
@@ -269,3 +270,33 @@ def test_scenario_10_nodes_without_their_own_key_are_all_kept(tmp_path):
     assert result.conflicts == []
     assert q(out, "MATCH (e:Entity) RETURN count(e) AS n")[0]["n"] == 3
     assert q(out, "MATCH (t:Tag) RETURN count(t) AS n")[0]["n"] == 2
+
+
+def recall(store, question):
+    """Relate's agent-memory recall: the current facts nearest to a question, by vector search."""
+    return q(store, "MATCH (f:Fact) SEARCH f IN (VECTOR INDEX fact_embedding FOR $v WHERE f.closedAt IS NULL LIMIT 3) "
+                    "SCORE AS score WITH f, score WHERE score >= 0.95 RETURN f.text AS text ORDER BY score DESC",
+             v=embed(question, ""))
+
+
+@pytest.mark.parametrize("choice, answers", [("same", ["Lin approves relate releases."]),
+                                             ("different", ["Ada reviews each relate release.", "Lin approves relate releases."])])
+def test_scenario_11_same_question_under_two_slot_names(tmp_path, choice, answers):
+    """Agent A corrects relate/release-reviewer; agent B, on its own branch, records the same answer's question under
+    a slot name of its own. Each branch alone is valid; merged, recall would return two current answers. Graft asks."""
+    base, ours, theirs = versions(
+        tmp_path, memory_base(),
+        [fact("a-f9", "a-e9", "A", "2026-03-10T09:00:00Z", "relate/release-reviewer", ["ada", "relate"],
+              "Ada reviews each relate release.")],
+        [fact("b-f9", "b-e9", "B", "2026-03-12T09:00:00Z", "release/approver", ["lin", "relate"],
+              "Lin approves relate releases.", meaning="relate/release-reviewer")])
+    model = MODELS["memory"]
+    first = merge(base, ours, theirs, resolver=model.resolver)
+    (c,) = first.conflicts
+    assert (c.kind, c.choices) == ("same question", ("same", "different"))
+    result = merge(base, ours, theirs, resolver=model.resolver, decisions={c.id: choice})
+    assert result.conflicts == []
+    out = str(tmp_path / "merged")
+    write(out, [base, ours, theirs], result.nodes, result.rels)
+    assert check(out, model.invariants) == {}
+    assert sorted(r["text"] for r in recall(out, "relate/release-reviewer")) == answers

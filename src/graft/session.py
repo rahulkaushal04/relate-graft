@@ -14,7 +14,7 @@ import shutil
 import subprocess
 
 from . import invariants as inv
-from .merge import describe, merge
+from .merge import Conflict, describe, merge
 from .models import MODELS, detect
 from .store import copy, open_store, remove, schema_keys, stable, write
 
@@ -153,8 +153,13 @@ class Session:
 
     # ------------------------------------------------------------- explain
     def _describe(self, c) -> dict:
+        if c.kind == "same question":                 # two facts: ours's is named by detail, theirs's by the key
+            text = lambda side, key: self._value(side, Conflict("property", key, "text"))
+            values = {"base": None, "ours": text("ours", ("Fact", c.detail)), "theirs": text("theirs", c.key)}
+        else:
+            values = {side: self._value(side, c) for side in ("base", "ours", "theirs")}
         return {"id": c.id, "kind": c.kind, "element": list(c.key), "detail": c.detail, "choices": list(c.choices),
-                "values": {side: self._value(side, c) for side in ("base", "ours", "theirs")}}
+                "values": values}
 
     def _match(self, side: str, key: list, var: str):
         """A MATCH clause binding `var` to the node with this key in one version, or None for unkeyed nodes."""
@@ -195,6 +200,8 @@ class Session:
             raise KeyError(f"no open conflict {conflict_id}")
         element = conflict["element"]
         node_keys = [element[1], element[2]] if len(element) >= 3 and isinstance(element[1], list) else [element]
+        if conflict["kind"] == "same question":
+            node_keys.append(["Fact", conflict["detail"]])
         evidence = {}
         for side in ("ours", "theirs"):
             base_n = {json.dumps(n) for k in node_keys for n in self._neighbours("base", k)}

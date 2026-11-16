@@ -11,6 +11,7 @@ and an agent settles it through the Graft MCP server (here the script plays the 
 from __future__ import annotations
 
 import argparse
+import re
 import json
 import os
 import shutil
@@ -166,6 +167,29 @@ def main():
     recall(mem)
     sh(f"{graft} check memory", repo)
 
+    step("Part 3. The same question under two slot names")
+    for branch, slot, who, text, at in (
+            ("agent-e", "relate/release-reviewer", "noor", "Noor reviews each relate release now.", "2026-03-18T09:00:00Z"),
+            ("agent-f", "release/approver", "kim", "Kim approves relate releases.", "2026-03-19T15:00:00Z")):
+        sh(f"git checkout -q agent-c && git checkout -q -b {branch}", repo)
+        run(mem, [fact(f"{branch[-1]}-f1", f"{branch[-1]}-e1", branch, at, slot, [who, "relate"], text,
+                       meaning="relate/release-reviewer")])
+        sh(f"git add -A && git commit -qm '{branch} session'", repo, show=False)
+        print(f"   {branch}: slot {slot}: {text}")
+    sh("git checkout -q agent-e", repo)
+    sh("git merge --no-edit agent-f", repo, check=False, show=False)
+    print("   Each branch is valid alone. Merged, a recall for 'who reviews releases' would get two current answers.")
+    scenarios.append(capture(repo, "Same question, two slots", PART3))
+
+    step("graft resolve memory: Relate's vector search finds the two facts")
+    out = sh(f"{graft} resolve memory", repo, check=False)
+    cid = re.search(r"conflict (\w+):", out.stdout).group(1)
+    step(f"They are one question: graft resolve memory --choose {cid}=same")
+    sh(f"{graft} resolve memory --choose {cid}=same", repo)
+    sh("git commit -qm 'merge agent-f (graft)'", repo, show=False)
+    recall(mem)
+    sh(f"{graft} check memory", repo)
+
     if a.view:
         from graft.view import write_view
         print(f"\n   merge viewer written to {write_view(a.view, scenarios)}")
@@ -174,6 +198,8 @@ def main():
 
 PART1 = ("Agent A and agent B each corrected who reviews releases and who owns the docs, on separate branches. git "
          "cannot merge the store; Graft merges the graphs and rebuilds each slot's SUPERSEDES chain in time order.")
+PART3 = ("Two agents answered who reviews releases, one under its usual slot, one under a slot name of its own. "
+         "Relate's vector search finds the two facts close in meaning. Say whether they are the same question.")
 PART2 = ("Two agents gave Kim different full names. Graft will not guess: it reports the conflict, with the episode "
          "each branch learned the name from. Pick a side to see the merge an agent's graft_resolve would write.")
 

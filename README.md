@@ -13,7 +13,7 @@ an MCP server for agents, and a merge viewer that runs Relate in the browser.
 [![Relate 1.0.1](https://img.shields.io/badge/Relate-1.0.1-13865b)](https://relatedb.ai)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776ab?logo=python&logoColor=white)](pyproject.toml)
 [![MCP server](https://img.shields.io/badge/MCP-server-6b4fbb)](#agents-claude-code-and-mcp)
-[![Tests: 40](https://img.shields.io/badge/tests-40_passing-brightgreen)](tests/)
+[![Tests: 42](https://img.shields.io/badge/tests-42_passing-brightgreen)](tests/)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 
 [Why](#why) · [Quick start](#quick-start) · [How it works](#how-it-works) · [Agents](#agents-claude-code-and-mcp) ·
@@ -68,6 +68,9 @@ The picture shows the case git cannot handle: two agents each correct the same s
   `SUPERSEDES` chain is the one a single agent would have written after seeing both sessions in order.
 - **It checks the memory's own rules.** For example, a slot holds exactly one current fact. A merge that breaks a
   rule is a conflict, never a silent write.
+- **It applies that rule by meaning too.** Agents on separate branches cannot see each other's facts, so two of them
+  may answer the same question under different slot names. Graft finds such pairs with Relate's vector search, the
+  same search agents recall with, and asks whether they are one question.
 - **It refuses to guess.** A real disagreement (two different names for the same person) becomes a conflict with an
   ID. An agent or a human settles it, with the evidence each branch added.
 - **It always writes a valid store.** The result is written through Relate, never as hand-edited files.
@@ -79,8 +82,8 @@ Requirements: Python 3.10+, git, and [uv](https://docs.astral.sh/uv/) (or pip).
 ```bash
 git clone https://github.com/rahulkaushal04/relate-graft && cd relate-graft
 make install   # .venv with graft, the MCP SDK and pytest
-make test      # 40 tests, about 25 seconds
-make demo      # two agents, two branches: git merge fails, graft resolves it; then a real conflict, settled over MCP
+make test      # 42 tests, about 25 seconds
+make demo      # git merge fails, graft resolves it; a real conflict, settled over MCP; the same question in two slots
 make view      # the merge viewer on http://localhost:8000
 ```
 
@@ -130,6 +133,7 @@ git commit                      # or git rebase --continue / git cherry-pick --c
 | **Three-way merge** | Element by element and property by property: a one-sided change is taken, the same property changed two ways is a conflict, and delete beats a concurrent modify. | Cypher reads of each version |
 | **Referential integrity** | An edge to a deleted node is dropped and reported. An edge to the old element of a replaced node is a conflict. | relationship endpoints |
 | **Resolver** (agent memory) | For every slot the merge touched, rebuilds the `Fact` chain in `recordedAt` order. | Relate's [agent-memory model](https://relatedb.ai/docs/guides/agents/model-agent-memory/) |
+| **Same question** (agent memory) | For each fact new on one branch, searches the other branch's facts by meaning. A new fact in a different slot that answers the same question is a conflict: "same" closes the older one under the newer, "different" keeps both. | `SEARCH … VECTOR INDEX`, the memory model's recall index |
 | **Invariants** | Runs Cypher checks on the merged store: one current fact per slot, a fact superseded at most once, every fact has provenance, no `SUPERSEDES` cycles. | Cypher, including quantified path patterns |
 | **Write** | Writes a fresh store in the base's codec. Its schema is the union of all three versions, every kind of constraint and index, so one a branch added is kept. Datetimes and vectors stay typed. | `SHOW CONSTRAINTS` and `SHOW INDEXES` (`createStatement`), `RELATE_SNAPSHOT_FORMAT` |
 
@@ -189,8 +193,8 @@ Relate stores, then draws and queries them with Cypher. Every figure on the scre
 - **What the merge changes** counts nodes and relationships by origin and lists what Graft did, in words.
 - **The Cypher console** runs against any version.
 
-[docs/](docs/) holds the viewer for both of the demo's merges, and `make view` regenerates and serves it. Add `#1`
-to the URL to open the conflict. The page loads `@relate/relate-wasm@1.0.1`, d3 and IBM Plex from public CDNs, so it
+[docs/](docs/) holds the viewer for the demo's three merges, and `make view` regenerates and serves it. Add `#1` or
+`#2` to the URL to open the second or third. The page loads `@relate/relate-wasm@1.0.1`, d3 and IBM Plex from public CDNs, so it
 needs a network connection. It has been checked in Chrome, in light and dark, at 1440, 768 and 390px wide.
 
 ## Results
@@ -240,13 +244,14 @@ each with its expected result written before it ran:
 | 8 | Three agents, 300 facts, overlapping corrections across 60 slots, an index added on one branch, two successive real `git merge`s | Equal to one agent replaying every episode in time order; the index survives both merges |
 | 9 | A branch deletes and re-creates 2 of 8 nodes while the other edits one of them | A `replace/modify` conflict, never a silent merge |
 | 10 | Nodes with no key value of their own: an entity created without its key, two identical tags | Every one of them kept |
+| 11 | Two agents answer who reviews releases, one under `relate/release-reviewer`, one under a slot name of its own | A "same question" conflict, found by vector search; after "same", recall returns one current answer, after "different", two |
 
 ## For judges
 
 | Criterion | Where to look |
 |---|---|
-| **Uses Relate, connected context** | [How it works](#how-it-works): identity from `SHOW CONSTRAINTS`, lineage from `elementId`, invariants in Cypher, the schema rebuilt from Relate's own `createStatement`s, all three codecs plus `.rl` stores, and Relate's WebAssembly build in the [viewer](#the-merge-viewer). The merge depends on relationships: `SUPERSEDES` chains, `FROM` provenance, edge endpoints. |
-| **Functionality, completeness** | `make test`: 40 tests covering every merge rule, [ten real-world merge scenarios](#real-world-scenarios), the memory model, real `git merge`, `rebase` and `cherry-pick` → `graft resolve` → fresh clone (JSON, markdown, Parquet, `.rl`), the hook, the MCP tools, and the viewer export. Also `make demo` and `make bench`. |
+| **Uses Relate, connected context** | [How it works](#how-it-works): identity from `SHOW CONSTRAINTS`, lineage from `elementId`, invariants in Cypher, vector search (`SEARCH`) over the memory's recall index, the schema rebuilt from Relate's own `createStatement`s, all three codecs plus `.rl` stores, and Relate's WebAssembly build in the [viewer](#the-merge-viewer). The merge depends on relationships: `SUPERSEDES` chains, `FROM` provenance, edge endpoints. |
+| **Functionality, completeness** | `make test`: 42 tests covering every merge rule, [eleven real-world merge scenarios](#real-world-scenarios), the memory model, real `git merge`, `rebase` and `cherry-pick` → `graft resolve` → fresh clone (JSON, markdown, Parquet, `.rl`), the hook, the MCP tools, and the viewer export. Also `make demo` and `make bench`. |
 | **Usefulness** | [Why](#why): a failure that Relate's own docs list for the workflow they recommend. |
 | **Agent-native** | [Agents](#agents-claude-code-and-mcp): the hook and MCP tools, tested in a live Claude Code session. |
 | **Documentation, reproducibility** | `make install && make test && make demo` from a fresh clone. `make bench` regenerates the results. |
@@ -264,9 +269,9 @@ src/graft/
   hook.py          Claude Code hook          mcp_server.py   MCP tools
   claude.py        graft setup-claude        view.py         viewer export
   viewer/          the static viewer: Relate WebAssembly in a worker, d3 drawing
-tests/             40 tests (pytest); test_scenarios.py holds the real-world merges
+tests/             42 tests (pytest); test_scenarios.py holds the real-world merges
 bench/run.py       benchmark against git, a structural JSON merge and Relate's replay remedy
-examples/demo.py   the two-part demo; examples/team-memory/ is its merged store
+examples/demo.py   the three-part demo; examples/team-memory/ is its first merged store
 docs/              the viewer for the demo's merges
 ```
 
@@ -286,6 +291,10 @@ Two behaviours are choices, not gaps:
 - **Time ordering is per model.** Ordering corrections in time needs to know what a fact and a slot are, which
   Relate's agent-memory model defines. Other schemas get the full generic merge and any invariants you add; a model
   of your own plugs in as a resolver plus Cypher invariants (`graft.models.Model`).
+- **"Same question" is a similarity score, so Graft only asks.** Two facts count as candidates when Relate's cosine
+  score is 0.95 or more (`SAME_QUESTION` in `models/memory.py`). The right value depends on the embedding model;
+  a stricter or looser model needs its own. Graft never merges two facts on the score alone, and skips the check,
+  with a note, when the store has no vector index on `Fact.embedding`.
 
 One limit is shared by every snapshot merge, git's included:
 
@@ -296,7 +305,8 @@ Octopus merges (three or more branches at once) are not handled; git itself stop
 
 ## Built with
 
-[Relate](https://relatedb.ai) 1.0.1: its Python client (`relate-db`), Cypher, `SHOW CONSTRAINTS` and `SHOW INDEXES`, element IDs,
+[Relate](https://relatedb.ai) 1.0.1: its Python client (`relate-db`), Cypher, vector indexes and `SEARCH`, `SHOW CONSTRAINTS` and
+`SHOW INDEXES`, element IDs,
 the JSON, markdown and Parquet codecs, `.rl` stores, and `@relate/relate-wasm`. Plus git, the
 [MCP Python SDK](https://github.com/modelcontextprotocol/python-sdk) and [d3](https://d3js.org).
 

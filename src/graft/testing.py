@@ -2,15 +2,23 @@
 agent-memory guide does (https://relatedb.ai/docs/guides/agents/model-agent-memory/)."""
 from __future__ import annotations
 
+import hashlib
+import math
 import os
+import random
 
 from .store import copy, open_store
+
+DIMS = 16
 
 MEMORY_SCHEMA = [
     "CREATE CONSTRAINT entity_key IF NOT EXISTS FOR (e:Entity) REQUIRE e.key IS UNIQUE",
     "CREATE CONSTRAINT episode_id IF NOT EXISTS FOR (ep:Episode) REQUIRE ep.id IS UNIQUE",
     "CREATE CONSTRAINT fact_id IF NOT EXISTS FOR (f:Fact) REQUIRE f.id IS UNIQUE",
     "CREATE INDEX fact_slot IF NOT EXISTS FOR (f:Fact) ON (f.slot)",
+    # The guide's recall index: facts by meaning, with closedAt filterable inside the search.
+    f"CREATE VECTOR INDEX fact_embedding IF NOT EXISTS FOR (f:Fact) ON (f.embedding) WITH [f.closedAt] "
+    f"OPTIONS {{indexConfig: {{`vector.dimensions`: {DIMS}, `vector.similarity_function`: 'cosine'}}}}",
 ]
 
 # The guide's "remember" and "record a correction" statements, combined: write the episode and the fact, then close
@@ -19,7 +27,7 @@ ASSERT_FACT = """
 WITH $e AS e, $f AS f
 CREATE (ep:Episode {id: e.id, session: e.session, kind: e.kind, at: datetime(e.at), text: e.text})
 CREATE (new:Fact {id: f.id, text: f.text, slot: f.slot, validFrom: datetime(f.validFrom), recordedAt: ep.at,
-                  embedding: vector(f.embedding, 4, FLOAT32)})-[:FROM]->(ep)
+                  embedding: vector(f.embedding, f.dims, FLOAT32)})-[:FROM]->(ep)
 WITH ep, new, e, f
 CALL (ep, e) { UNWIND e.mentions AS key MATCH (n:Entity {key: key}) CREATE (ep)-[:MENTIONS]->(n) }
 CALL (new, f) { UNWIND f.about AS key MATCH (n:Entity {key: key}) CREATE (new)-[:ABOUT]->(n) }
@@ -52,12 +60,25 @@ def entity(key: str, label: str = "Person"):
     return (f"MERGE (e:Entity:`{label}` {{key: $key}}) ON CREATE SET e.name = $name", {"key": key, "name": key.title()})
 
 
+def embed(meaning: str, text: str) -> list[float]:
+    """A stand-in for an embedding model: a fact's vector comes from the question it answers (`meaning`) plus a
+    little from its own wording, so facts that answer the same question land close together and others do not."""
+    question = random.Random(hashlib.sha1(meaning.encode()).digest())
+    wording = random.Random(hashlib.sha1(text.encode()).digest())
+    v = [question.gauss(0, 1) + 0.1 * wording.gauss(0, 1) for _ in range(DIMS)]
+    norm = math.sqrt(sum(x * x for x in v))
+    return [x / norm for x in v]
+
+
 def fact(fact_id: str, episode_id: str, session: str, at: str, slot: str, about: list[str], text: str,
-         embedding=(0.1, 0.2, 0.3, 0.4)):
-    """One assertion: an episode at `at` that yields a fact for `slot` (closing the slot's current fact)."""
+         meaning: str | None = None):
+    """One assertion: an episode at `at` that yields a fact for `slot` (closing the slot's current fact). Its
+    embedding answers `meaning`, by default the slot itself."""
+    embedding = embed(meaning or slot, text)
     return (ASSERT_FACT, {
         "e": {"id": episode_id, "session": session, "kind": "message", "at": at, "text": text, "mentions": about},
-        "f": {"id": fact_id, "text": text, "slot": slot, "about": about, "validFrom": at, "embedding": list(embedding)},
+        "f": {"id": fact_id, "text": text, "slot": slot, "about": about, "validFrom": at, "embedding": embedding,
+              "dims": DIMS},
     })
 
 

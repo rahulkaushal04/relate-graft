@@ -25,8 +25,9 @@ def summarize(outcomes: list[dict]) -> str:
             lines.append(f"graft: Relate store {o['store']} NOT merged automatically: "
                          f"{len(o['conflicts'])} conflict(s), {len(o['invariant_violations'])} invariant violation(s).")
             for c in o["conflicts"]:
-                lines.append(f"  - conflict {c['id']}: {c['kind']} on {c['element']} {c['detail']} "
-                             f"(choices: {', '.join(c['choices']) or 'none: fix the schema'})")
+                what = (f"{c['values']['ours']!r} and {c['values']['theirs']!r} answer the same question in two slots"
+                        if c["kind"] == "same question" else f"{c['kind']} on {c['element']} {c['detail']}")
+                lines.append(f"  - conflict {c['id']}: {what} (choices: {', '.join(c['choices']) or 'none: fix the schema'})")
             lines.append("  Use the graft MCP tools: graft_explain(conflict_id) shows each side's value and the evidence "
                          "each branch added (for example the episodes behind a fact); graft_resolve(conflict_id, choice) "
                          "records a decision and re-runs the merge. Do not edit the store's files by hand.")

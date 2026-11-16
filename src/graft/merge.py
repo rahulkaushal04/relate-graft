@@ -169,13 +169,17 @@ def describe(note: tuple) -> str:
     """A merge note as a sentence, for the CLI, the hook, the MCP tools and the viewer."""
     kind, *args = note
     if kind == "chronological slot chain":
-        return f"Rebuilt the correction chain of {args[0]} ({args[1]} facts) in time order"
+        return f"Rebuilt the correction chain of {args[0]} ({args[1]} fact{'' if int(args[1]) == 1 else 's'}) in time order"
     if kind == "delete wins over modify":
         return f"Kept the delete of {':'.join(map(str, args[0]))}, which the other branch edited"
     if kind == "edge to deleted node dropped":
         return f"Dropped a {args[0][0]} relationship to a deleted node"
     if kind == "element ids renumbered, replacements merged as edits":
         return f"{args[0]} was rewritten by an earlier merge; its changes were merged as edits"
+    if kind == "same question":
+        return f"Closed the fact in {args[1]}: the fact in {args[0]} answers the same question, and is newer"
+    if kind.startswith("same-question check skipped"):
+        return "Skipped the same-question check: the store has no vector index on Fact.embedding"
     if kind == "decision applied":
         return f"Applied the decision {args[0]}: {args[3]}"
     return " ".join(map(str, note))
@@ -198,6 +202,6 @@ def merge(base: str, ours: str, theirs: str, resolver: Resolver | None = None,
     rels = _merge_rels(br, orl, tr, nodes, d, notes)
     conflicts = d.conflicts
     if resolver:
-        conflicts, nodes, rels, more = resolver(conflicts, nodes, rels, bn, br)
+        conflicts, nodes, rels, more = resolver(conflicts, nodes, rels, bn, br, stores=(base, ours, theirs), decide=d.settle)
         notes += more
     return MergeResult(conflicts, notes + d.applied, nodes, rels)

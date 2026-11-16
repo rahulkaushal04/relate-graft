@@ -36,10 +36,12 @@ def _graph(nodes: dict, rels: dict) -> dict:
             "rels": [{"type": t, "s": _key(a), "e": _key(b), "props": clean(r.props)} for (t, a, b, *_), r in rels.items()]}
 
 
-def _element(key) -> dict:
-    if len(key) >= 3 and isinstance(key[1], (tuple, list)):
-        return {"rel": {"type": key[0], "s": _key(key[1]), "e": _key(key[2])}}
-    return {"node": _key(key)}
+def _element(c) -> dict:
+    if len(c.key) >= 3 and isinstance(c.key[1], (tuple, list)):
+        return {"rel": {"type": c.key[0], "s": _key(c.key[1]), "e": _key(c.key[2])}}
+    if c.kind == "same question":
+        return {"node": _key(c.key), "other": _key(("Fact", c.detail))}
+    return {"node": _key(c.key)}
 
 
 def revisions(session) -> dict:
@@ -67,7 +69,7 @@ def scenario(title: str, base: str, ours: str, theirs: str, model_name: str | No
             r = run({**(decisions or {}), c.id: choice})
             outcomes[choice] = {"graph": _graph(r.nodes, r.rels), "open": [x.id for x in r.conflicts]}
         conflicts.append({"id": c.id, "kind": c.kind, "detail": c.detail, "choices": list(c.choices),
-                          **_element(c.key), "outcomes": outcomes})
+                          **_element(c), "outcomes": outcomes})
     return {"title": title, "story": story, "model": model.name, "store": store, "revs": revs or {},
             "invariants": model.invariants,
             "versions": {"base": _graph(*snapshot(base, keys)), "ours": _graph(*snapshot(ours, keys)),

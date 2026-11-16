@@ -179,8 +179,9 @@ def memory_session(rnd, branch, times):
             continue
         who, slot = rnd.choice(["ada", "grace", "noor", "lin"]), rnd.choice(SLOTS)
         ts = t.strftime("%Y-%m-%dT%H:%M:%SZ")
+        [rnd.random() for _ in range(4)]    # once the embedding; still drawn, so the seeds give the same scenarios
         ops.append((t, fact(f"{branch}-f{i}", f"{branch}-e{i}", branch, ts, slot, [who, slot.split("/")[0]],
-                            f"{who.title()} holds {slot}.", [round(rnd.random(), 3) for _ in range(4)])))
+                            f"{who.title()} holds {slot}.")))
     return ops
 
 
