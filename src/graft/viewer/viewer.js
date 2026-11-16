@@ -342,5 +342,5 @@ load().then(() => {
     b.onclick = () => selectScenario(i);
     return b;
   }));
-  selectScenario(0);
+  selectScenario(Math.min(Number(location.hash.slice(1)) || 0, data.scenarios.length - 1));   // #1 links to the second merge
 }).catch((err) => { $("status").textContent = `Could not load: ${err.message}`; console.error(err); });

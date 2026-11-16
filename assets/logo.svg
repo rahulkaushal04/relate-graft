@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="Graft">
+  <title>Graft</title>
+  <!-- base forks into two branches (ours, theirs), which graft back into one node -->
+  <g fill="none" stroke-width="7" stroke-linecap="round">
+    <path d="M60 20 C 60 40, 28 40, 28 60" stroke="#2f6fd6"/>
+    <path d="M60 20 C 60 40, 92 40, 92 60" stroke="#c47a12"/>
+    <path d="M28 60 C 28 80, 60 80, 60 100" stroke="#2f6fd6"/>
+    <path d="M92 60 C 92 80, 60 80, 60 100" stroke="#c47a12"/>
+  </g>
+  <circle cx="60" cy="20" r="10" fill="#8d9096"/>
+  <circle cx="28" cy="60" r="10" fill="#2f6fd6"/>
+  <circle cx="92" cy="60" r="10" fill="#c47a12"/>
+  <circle cx="60" cy="100" r="13" fill="#13865b"/>
+  <circle cx="60" cy="100" r="5" fill="#ffffff"/>
+</svg>

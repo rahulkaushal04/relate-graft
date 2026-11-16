@@ -1,0 +1,273 @@
+<!doctype html>
+<!-- Source of the README diagrams: each <svg> is rendered to assets/diagram-<id>-{light,dark}.png (transparent,
+     2x) with headless Chrome, under prefers-color-scheme light and dark. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Graft diagrams</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1d1f22; --muted: #6b6f76; --faint: #a3a5aa; --line: #dcd9d1; --card: #ffffff; --panel: #f4f3ef;
+    --neutral: #8d9096; --ours: #2f6fd6; --theirs: #c47a12; --graft: #13865b; --conflict: #d23a3a;
+    --ours-bg: #edf3fd; --theirs-bg: #fbf3e6; --graft-bg: #e8f5ef; --conflict-bg: #fdeeee;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ink: #e6edf3; --muted: #9198a1; --faint: #656c76; --line: #30363d; --card: #161b22; --panel: #11161d;
+      --neutral: #8b949e; --ours: #6b9cf0; --theirs: #e3a145; --graft: #3cc48e; --conflict: #f06464;
+      --ours-bg: #15233a; --theirs-bg: #2b2112; --graft-bg: #11291f; --conflict-bg: #301617;
+    }
+  }
+  html, body { margin: 0; background: transparent; }
+  body { padding: 0; display: grid; gap: 40px; }
+  svg { display: block; font-family: "IBM Plex Sans", sans-serif; }
+  .mono { font-family: "IBM Plex Mono", monospace; }
+  .t { fill: var(--ink); font-size: 15px; }
+  .t-strong { fill: var(--ink); font-size: 15px; font-weight: 600; }
+  .t-title { fill: var(--ink); font-size: 15px; font-weight: 600; }
+  .sub { fill: var(--muted); font-size: 13px; }
+  .cap { fill: var(--muted); font-size: 12px; letter-spacing: .09em; font-weight: 600; }
+  .m { fill: var(--muted); font-size: 13px; }
+  .card { fill: var(--card); stroke: var(--line); stroke-width: 1.2; }
+  .panel { fill: var(--panel); stroke: var(--line); stroke-width: 1.2; }
+  .guide { stroke: var(--line); stroke-dasharray: 2 5; }
+  .rule { stroke: var(--line); }
+  .closed { fill: var(--muted); }
+  .ghost { fill: var(--card); stroke: var(--faint); stroke-dasharray: 5 4; stroke-width: 1.4; }
+  .ghost-t { fill: var(--faint); font-size: 15px; text-decoration: line-through; }
+  .e { fill: none; stroke-width: 1.5; }
+  .e-neutral { stroke: var(--neutral); } .e-ours { stroke: var(--ours); } .e-theirs { stroke: var(--theirs); }
+  .e-graft { stroke: var(--graft); } .e-conflict { stroke: var(--conflict); } .e-ink { stroke: var(--ink); }
+  .ret { stroke-dasharray: 6 4; }
+  .c-ours { fill: var(--ours); } .c-theirs { fill: var(--theirs); } .c-graft { fill: var(--graft); }
+  .c-conflict { fill: var(--conflict); } .c-neutral { fill: var(--neutral); }
+  .b-ours { stroke: var(--ours); stroke-width: 2; } .b-theirs { stroke: var(--theirs); stroke-width: 2; }
+  .b-graft { stroke: var(--graft); stroke-width: 2; } .b-ink { stroke: var(--ink); stroke-width: 2; }
+  .b-conflict { stroke: var(--conflict); stroke-width: 2; }
+  .bg-graft { fill: var(--graft-bg); } .bg-conflict { fill: var(--conflict-bg); }
+  .store { fill: var(--card); stroke: var(--neutral); stroke-width: 1.4; }
+  .hair { stroke: var(--line); stroke-dasharray: 2 3; }
+  .boundary { fill: none; stroke: var(--neutral); stroke-width: 1.2; stroke-dasharray: 6 5; }
+  .life { stroke: var(--line); stroke-width: 1.4; stroke-dasharray: 4 5; }
+  .act { fill: var(--card); stroke: var(--neutral); stroke-width: 1.2; }
+  .num { fill: var(--ink); } .num-t { fill: var(--card); font-size: 12px; font-weight: 600; }
+</style>
+</head>
+<body>
+
+<!-- ============================================================ 1. why: two corrections, one slot -->
+<svg id="why" viewBox="0 0 1160 560" width="1160" height="560" role="img"
+     aria-label="Two agents correct who reviews releases on separate branches. Keeping one side loses agent B's correction; Graft rebuilds one SUPERSEDES chain in recordedAt order with exactly one current fact.">
+  <defs>
+    <marker id="w-neutral" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--neutral)"/></marker>
+    <marker id="w-ours" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--ours)"/></marker>
+    <marker id="w-theirs" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--theirs)"/></marker>
+    <marker id="w-graft" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--graft)"/></marker>
+  </defs>
+
+  <!-- time axis -->
+  <text x="24" y="40" class="cap">SLOT</text>
+  <text x="64" y="40" class="m mono">relate/release-reviewer</text>
+  <text x="430" y="40" class="m mono" text-anchor="middle">recorded 2026-03-02</text>
+  <text x="720" y="40" class="m mono" text-anchor="middle">2026-03-10</text>
+  <text x="1010" y="40" class="m mono" text-anchor="middle">2026-03-12</text>
+  <line x1="430" y1="54" x2="430" y2="512" class="guide"/>
+  <line x1="720" y1="54" x2="720" y2="512" class="guide"/>
+  <line x1="1010" y1="54" x2="1010" y2="512" class="guide"/>
+
+  <!-- row: base -->
+  <text x="24" y="106" class="t-strong">Base</text>
+  <text x="24" y="124" class="sub">main</text>
+  <rect x="325" y="84" width="190" height="52" rx="4" class="card b-ink"/>
+  <text x="339" y="106" class="t">Grace reviews releases</text>
+  <text x="339" y="124" class="m mono">current</text>
+
+  <!-- row: ours -->
+  <text x="24" y="186" class="t-strong" style="fill:var(--ours)">Ours</text>
+  <text x="24" y="204" class="sub">agent A, branch agent-a</text>
+  <rect x="325" y="164" width="190" height="52" rx="4" class="card"/>
+  <text x="339" y="186" class="t closed">Grace reviews releases</text>
+  <text x="339" y="204" class="m mono">closed 03-10</text>
+  <path d="M623,190 L519,190" class="e e-ours" marker-end="url(#w-ours)"/>
+  <text x="570" y="181" class="m mono" text-anchor="middle" style="fill:var(--ours)">SUPERSEDES</text>
+  <rect x="625" y="164" width="190" height="52" rx="4" class="card b-ours"/>
+  <text x="639" y="186" class="t">Ada reviews releases</text>
+  <text x="639" y="204" class="m mono" style="fill:var(--ours)">current</text>
+
+  <!-- row: theirs -->
+  <text x="24" y="266" class="t-strong" style="fill:var(--theirs)">Theirs</text>
+  <text x="24" y="284" class="sub">agent B, branch agent-b</text>
+  <rect x="325" y="244" width="190" height="52" rx="4" class="card"/>
+  <text x="339" y="266" class="t closed">Grace reviews releases</text>
+  <text x="339" y="284" class="m mono">closed 03-12</text>
+  <path d="M923,270 L519,270" class="e e-theirs" marker-end="url(#w-theirs)"/>
+  <text x="720" y="261" class="m mono" text-anchor="middle" style="fill:var(--theirs)">SUPERSEDES</text>
+  <rect x="925" y="244" width="190" height="52" rx="4" class="card b-theirs"/>
+  <text x="939" y="266" class="t">Lin reviews releases</text>
+  <text x="939" y="284" class="m mono" style="fill:var(--theirs)">current</text>
+
+  <!-- divider -->
+  <line x1="24" y1="330" x2="1136" y2="330" class="rule"/>
+  <text x="24" y="356" class="cap">AFTER THE MERGE</text>
+
+  <!-- row: keep one side -->
+  <text x="24" y="396" class="t-strong">Keep one side</text>
+  <text x="24" y="414" class="sub">Relate's documented remedy</text>
+  <rect x="325" y="374" width="190" height="52" rx="4" class="card"/>
+  <text x="339" y="396" class="t closed">Grace reviews releases</text>
+  <text x="339" y="414" class="m mono">closed 03-10</text>
+  <path d="M623,400 L519,400" class="e e-neutral" marker-end="url(#w-neutral)"/>
+  <text x="570" y="391" class="m mono" text-anchor="middle">SUPERSEDES</text>
+  <rect x="625" y="374" width="190" height="52" rx="4" class="card b-ink"/>
+  <text x="639" y="396" class="t">Ada reviews releases</text>
+  <text x="639" y="414" class="m mono">current</text>
+  <rect x="925" y="374" width="190" height="52" rx="8" class="ghost"/>
+  <text x="939" y="396" class="ghost-t">Lin reviews releases</text>
+  <text x="939" y="414" class="m mono" style="fill:var(--conflict)">lost: B's correction</text>
+
+  <!-- row: graft -->
+    <text x="24" y="476" class="t-strong" style="fill:var(--graft)">Graft</text>
+  <text x="24" y="494" class="sub">three-way graph merge</text>
+  <rect x="325" y="454" width="190" height="52" rx="4" class="card"/>
+  <text x="339" y="476" class="t closed">Grace reviews releases</text>
+  <text x="339" y="494" class="m mono">closed 03-10</text>
+  <path d="M623,480 L519,480" class="e e-graft" marker-end="url(#w-graft)"/>
+  <text x="570" y="471" class="m mono" text-anchor="middle" style="fill:var(--graft)">SUPERSEDES</text>
+  <rect x="625" y="454" width="190" height="52" rx="4" class="card"/>
+  <text x="639" y="476" class="t closed">Ada reviews releases</text>
+  <text x="639" y="494" class="m mono">closed 03-12</text>
+  <path d="M923,480 L819,480" class="e e-graft" marker-end="url(#w-graft)"/>
+  <text x="870" y="471" class="m mono" text-anchor="middle" style="fill:var(--graft)">SUPERSEDES</text>
+  <rect x="925" y="454" width="190" height="52" rx="4" class="card b-graft"/>
+  <text x="939" y="476" class="t">Lin reviews releases</text>
+  <text x="939" y="494" class="m mono" style="fill:var(--graft)">current</text>
+  <text x="720" y="530" class="m mono" text-anchor="middle">both corrections kept · chain rebuilt in recordedAt order · exactly one current fact</text>
+</svg>
+
+<!-- ============================================================ 2. the merge pipeline -->
+<svg id="pipeline" viewBox="0 0 1160 470" width="1160" height="470" role="img"
+     aria-label="Graft reads base, ours and theirs from git, merges them (match by key, three-way diff, rebuild SUPERSEDES chains, check invariants). With no conflicts it writes and stages the merged store; otherwise it writes a report, and a decision from an agent or a person re-runs the merge.">
+  <defs><marker id="p-n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,1L9,5L0,9z" style="fill:var(--neutral)"/></marker><marker id="p-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,1L9,5L0,9z" style="fill:var(--graft)"/></marker></defs>
+
+  <!-- inputs: three versions of the store -->
+  <path d="M40,50 A90.0,10 0 0 1 220,50 V114 A90.0,10 0 0 1 40,114 Z" class="store"/><ellipse cx="130.0" cy="50" rx="90.0" ry="10" class="store"/>
+  <text x="130" y="86" class="t-strong" text-anchor="middle">base</text>
+  <text x="130" y="106" class="m mono" text-anchor="middle">git merge-base</text>
+  <path d="M40,180 A90.0,10 0 0 1 220,180 V244 A90.0,10 0 0 1 40,244 Z" class="store"/><ellipse cx="130.0" cy="180" rx="90.0" ry="10" class="store"/>
+  <text x="130" y="216" class="t-strong" text-anchor="middle">ours</text>
+  <text x="130" y="236" class="m mono" text-anchor="middle">HEAD</text>
+  <path d="M40,310 A90.0,10 0 0 1 220,310 V374 A90.0,10 0 0 1 40,374 Z" class="store"/><ellipse cx="130.0" cy="310" rx="90.0" ry="10" class="store"/>
+  <text x="130" y="346" class="t-strong" text-anchor="middle">theirs</text>
+  <text x="130" y="366" class="m mono" text-anchor="middle">MERGE_HEAD</text>
+  <path d="M222,86 C 270,86 270,150 316,150" class="e e-neutral" marker-end="url(#p-n)"/>
+  <path d="M222,212 L316,212" class="e e-neutral" marker-end="url(#p-n)"/>
+  <path d="M222,342 C 270,342 270,274 316,274" class="e e-neutral" marker-end="url(#p-n)"/>
+  <text x="130" y="418" class="m" text-anchor="middle">Relate stores, exported from git</text>
+
+  <!-- the merge -->
+  <rect x="320" y="92" width="360" height="240" rx="4" class="card b-graft"/>
+  <text x="340" y="122" class="t-title" style="fill:var(--graft)">graft merge</text>
+  <line x1="320" y1="138" x2="680" y2="138" class="rule"/>
+  <text x="340" y="164" class="t">Match nodes by key</text>
+  <text x="660" y="164" class="m mono" text-anchor="end">SHOW CONSTRAINTS</text>
+  <line x1="340" y1="182" x2="660" y2="182" class="hair"/>
+  <text x="340" y="208" class="t">Three-way diff</text>
+  <text x="660" y="208" class="m mono" text-anchor="end">properties, edges</text>
+  <line x1="340" y1="226" x2="660" y2="226" class="hair"/>
+  <text x="340" y="252" class="t">Rebuild SUPERSEDES chains</text>
+  <text x="660" y="252" class="m mono" text-anchor="end">by recordedAt</text>
+  <line x1="340" y1="270" x2="660" y2="270" class="hair"/>
+  <text x="340" y="296" class="t">Check invariants</text>
+  <text x="660" y="296" class="m mono" text-anchor="end">Cypher</text>
+
+  <!-- decision -->
+  <path d="M682,212 L748,212" class="e e-neutral" marker-end="url(#p-n)"/>
+  <polygon points="830,152 910,212 830,272 750,212" class="store"/>
+  <text x="830" y="208" class="t" text-anchor="middle">conflicts or</text>
+  <text x="830" y="226" class="t" text-anchor="middle">violations?</text>
+
+  <!-- no: merged store -->
+  <path d="M830,150 L830,104 L962,104" class="e e-graft" marker-end="url(#p-g)"/>
+  <text x="842" y="128" class="m mono" style="fill:var(--graft)">no</text>
+  <path d="M966,66 A85.0,10 0 0 1 1136,66 V142 A85.0,10 0 0 1 966,142 Z" class="store b-graft"/><ellipse cx="1051.0" cy="66" rx="85.0" ry="10" class="store b-graft"/>
+  <text x="1051" y="108" class="t-strong" text-anchor="middle">memory/</text>
+  <text x="1051" y="128" class="m" text-anchor="middle">written through Relate</text>
+  <text x="1051" y="144" class="m" text-anchor="middle">and staged</text>
+
+  <!-- yes: report, decision, re-run -->
+  <path d="M830,274 L830,318 L952,318" class="e e-neutral" marker-end="url(#p-n)"/>
+  <text x="842" y="300" class="m mono">yes</text>
+  <path d="M956,290 H1140 V344 Q1094,332 1048,344 T956,344 Z" class="store"/>
+  <text x="1048" y="313" class="t" text-anchor="middle">report.json</text>
+  <text x="1048" y="331" class="m mono" text-anchor="middle">IDs, evidence</text>
+  <path d="M1051,348 L1051,384" class="e e-neutral" marker-end="url(#p-n)"/>
+  <rect x="966" y="388" width="170" height="56" rx="4" class="store"/>
+  <text x="1051" y="412" class="t" text-anchor="middle">agent or person</text>
+  <text x="1051" y="431" class="m mono" text-anchor="middle">graft_resolve</text>
+  <path d="M964,416 L500,416 L500,336" class="e e-neutral" marker-end="url(#p-n)"/>
+  <text x="732" y="406" class="m mono" text-anchor="middle">decisions.json → merge again</text>
+</svg>
+
+<!-- ============================================================ 3. the agent loop -->
+<svg id="agents" viewBox="0 0 1160 500" width="1160" height="500" role="img"
+     aria-label="Claude Code runs git merge and git commit in the repository. The graft hook, triggered after each Bash call, and the graft MCP server, called by the agent over stdio, both drive the same merge core, which keeps merge state in .git/graft and writes the merged memory store.">
+  <defs><marker id="a-n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,1L9,5L0,9z" style="fill:var(--neutral)"/></marker><marker id="a-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,1L9,5L0,9z" style="fill:var(--graft)"/></marker><marker id="a-i" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,1L9,5L0,9z" style="fill:var(--ink)"/></marker></defs>
+
+  <!-- agent -->
+  <rect x="40" y="204" width="210" height="96" rx="4" class="card b-ink"/>
+  <text x="145" y="246" class="t-title" text-anchor="middle">Claude Code</text>
+  <text x="145" y="268" class="m" text-anchor="middle">agent session</text>
+
+  <!-- graft adapters -->
+  <rect x="380" y="112" width="210" height="76" rx="4" class="card b-graft"/>
+  <text x="485" y="144" class="t-title" text-anchor="middle" style="fill:var(--graft)">graft hook</text>
+  <text x="485" y="166" class="m mono" text-anchor="middle">PostToolUse(Failure)</text>
+  <rect x="380" y="316" width="210" height="76" rx="4" class="card b-graft"/>
+  <text x="485" y="348" class="t-title" text-anchor="middle" style="fill:var(--graft)">graft MCP server</text>
+  <text x="485" y="370" class="m mono" text-anchor="middle">graft mcp · stdio</text>
+
+  <!-- core -->
+  <rect x="680" y="196" width="200" height="112" rx="4" class="card b-graft"/>
+  <text x="780" y="230" class="t-title" text-anchor="middle" style="fill:var(--graft)">merge core</text>
+  <text x="780" y="254" class="m mono" text-anchor="middle">merge · resolver</text>
+  <text x="780" y="272" class="m mono" text-anchor="middle">invariants · Session</text>
+
+  <!-- repository -->
+  <rect x="960" y="72" width="180" height="400" rx="6" class="boundary"/>
+  <text x="976" y="96" class="m">git repository</text>
+  <path d="M978,130 A72.0,10 0 0 1 1122,130 V220 A72.0,10 0 0 1 978,220 Z" class="store"/><ellipse cx="1050.0" cy="130" rx="72.0" ry="10" class="store"/>
+  <text x="1050" y="172" class="t-strong" text-anchor="middle">memory/</text>
+  <text x="1050" y="192" class="m" text-anchor="middle">Relate store</text>
+  <text x="1050" y="208" class="m" text-anchor="middle">committed</text>
+  <path d="M978,310 A72.0,10 0 0 1 1122,310 V420 A72.0,10 0 0 1 978,420 Z" class="store"/><ellipse cx="1050.0" cy="310" rx="72.0" ry="10" class="store"/>
+  <text x="1050" y="352" class="t-strong mono" text-anchor="middle" style="font-size:14px">.git/graft/</text>
+  <text x="1050" y="372" class="m" text-anchor="middle">versions, decisions,</text>
+  <text x="1050" y="388" class="m" text-anchor="middle">report</text>
+  <text x="1050" y="410" class="m" text-anchor="middle">not committed</text>
+
+  <!-- git: merge and commit -->
+  <path d="M145,202 L145,40 L1050,40 L1050,68" class="e e-ink" marker-end="url(#a-i)"/>
+  <text x="600" y="30" class="m mono" text-anchor="middle" style="fill:var(--ink)">git merge · git commit</text>
+
+  <!-- agent to adapters -->
+  <path d="M252,228 C 316,228 316,150 376,150" class="e e-neutral" marker-end="url(#a-n)"/>
+  <text x="306" y="160" class="m" text-anchor="end">after each Bash call</text>
+  <text x="306" y="176" class="m" text-anchor="end">← conflict IDs</text>
+  <path d="M252,276 C 316,276 316,354 376,354" class="e e-neutral" marker-end="url(#a-n)"/>
+  <text x="306" y="342" class="m" text-anchor="end">explain, resolve</text>
+  <text x="306" y="358" class="m" text-anchor="end">← evidence</text>
+
+  <!-- adapters to core -->
+  <path d="M592,150 C 640,150 640,226 676,226" class="e e-graft" marker-end="url(#a-g)"/>
+  <path d="M592,354 C 640,354 640,278 676,278" class="e e-graft" marker-end="url(#a-g)"/>
+
+  <!-- core to repository -->
+  <path d="M882,226 C 920,226 930,175 974,175" class="e e-graft" marker-end="url(#a-g)"/>
+  <text x="926" y="186" class="m mono" text-anchor="end" style="fill:var(--graft)">write, git add</text>
+  <path d="M882,278 C 920,278 930,365 974,365" class="e e-graft" marker-end="url(#a-g)"/>
+  <text x="926" y="336" class="m mono" text-anchor="end" style="fill:var(--graft)">merge state</text>
+</svg>
+
+</body>
+</html>
