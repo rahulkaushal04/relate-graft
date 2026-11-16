@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/rahulkaushal04/relate-graft/main/assets/logo.svg" width="96" alt="Graft logo">
+<img src="assets/logo.svg" width="96" alt="Graft logo">
 
 # Graft
 
@@ -11,10 +11,10 @@ an MCP server for agents, and a merge viewer that runs Relate in the browser.
 
 [![Relate by Neo4j Hackathon](https://img.shields.io/badge/Relate_by_Neo4j-Hackathon_2026-018bff)](https://relate.devpost.com)
 [![Relate 1.0.1](https://img.shields.io/badge/Relate-1.0.1-13865b)](https://relatedb.ai)
-[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776ab?logo=python&logoColor=white)](https://github.com/rahulkaushal04/relate-graft/blob/main/pyproject.toml)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776ab?logo=python&logoColor=white)](pyproject.toml)
 [![MCP server](https://img.shields.io/badge/MCP-server-6b4fbb)](#agents-claude-code-and-mcp)
-[![Tests: 26](https://img.shields.io/badge/tests-26_passing-brightgreen)](https://github.com/rahulkaushal04/relate-graft/tree/main/tests)
-[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](https://github.com/rahulkaushal04/relate-graft/blob/main/LICENSE)
+[![Tests: 26](https://img.shields.io/badge/tests-35_passing-brightgreen)](tests/)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 
 [Why](#why) · [Quick start](#quick-start) · [How it works](#how-it-works) · [Agents](#agents-claude-code-and-mcp) ·
 [Viewer](#the-merge-viewer) · [Results](#results) · [For judges](#for-judges)
@@ -33,8 +33,8 @@ graft merged the Relate store memory (memory model, 19 nodes, 33 relationships) 
 ```
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rahulkaushal04/relate-graft/main/assets/viewer-merge-dark.png">
-  <img src="https://raw.githubusercontent.com/rahulkaushal04/relate-graft/main/assets/viewer-merge-light.png" alt="The Graft merge viewer: two agents' memory branches merged. Facts from each branch are coloured blue and amber, and the SUPERSEDES chains Graft rebuilt are green.">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/viewer-merge-dark.png">
+  <img src="assets/viewer-merge-light.png" alt="The Graft merge viewer: two agents' memory branches merged. Facts from each branch are coloured blue and amber, and the SUPERSEDES chains Graft rebuilt are green.">
 </picture>
 
 ## Why
@@ -54,8 +54,8 @@ parallel agents, a branch per task, and CI jobs that all write memory, this is t
 graphs:
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rahulkaushal04/relate-graft/main/assets/diagram-why-dark.png">
-  <img src="https://raw.githubusercontent.com/rahulkaushal04/relate-graft/main/assets/diagram-why-light.png" alt="Two agents correct who reviews releases on separate branches. Keeping one side loses agent B's correction; Graft keeps both and rebuilds one SUPERSEDES chain in recordedAt order with exactly one current fact.">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/diagram-why-dark.png">
+  <img src="assets/diagram-why-light.png" alt="Two agents correct who reviews releases on separate branches. Keeping one side loses agent B's correction; Graft keeps both and rebuilds one SUPERSEDES chain in recordedAt order with exactly one current fact.">
 </picture>
 
 
@@ -75,7 +75,7 @@ Requirements: Python 3.10+, git, and [uv](https://docs.astral.sh/uv/) (or pip).
 ```bash
 git clone https://github.com/rahulkaushal04/relate-graft && cd relate-graft
 make install   # .venv with graft, the MCP SDK and pytest
-make test      # 26 tests, about 15 seconds
+make test      # 35 tests, about 15 seconds
 make demo      # two agents, two branches: git merge fails, graft resolves it; then a real conflict, settled over MCP
 make view      # the merge viewer on http://localhost:8000
 ```
@@ -115,8 +115,8 @@ git commit
 ## How it works
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rahulkaushal04/relate-graft/main/assets/diagram-pipeline-dark.png">
-  <img src="https://raw.githubusercontent.com/rahulkaushal04/relate-graft/main/assets/diagram-pipeline-light.png" alt="Graft exports base, ours and theirs from git; matches nodes by key, diffs three ways, rebuilds SUPERSEDES chains and checks invariants. If all hold it writes and stages the store; otherwise it reports conflicts, takes a decision and re-runs.">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/diagram-pipeline-dark.png">
+  <img src="assets/diagram-pipeline-light.png" alt="Graft exports base, ours and theirs from git; matches nodes by key, diffs three ways, rebuilds SUPERSEDES chains and checks invariants. If all hold it writes and stages the store; otherwise it reports conflicts, takes a decision and re-runs.">
 </picture>
 
 | Step | What Graft does | Relate feature it relies on |
@@ -130,7 +130,7 @@ git commit
 | **Write** | Writes a fresh store with the base's codec and schema, with datetimes and vectors intact. | schema-as-files, `RELATE_SNAPSHOT_FORMAT` |
 
 The invariants matter. Two agents that each write the *first* fact into an empty slot merge "cleanly" as structure,
-yet leave two current facts. The [benchmark](#results) found 27 such cases out of 150, and every one is caught.
+yet leave two current facts. In the [benchmark](#results), 27 of 150 scenarios are like this, and Graft flags all 27.
 
 ## Agents: Claude Code and MCP
 
@@ -139,8 +139,8 @@ graft setup-claude   # merges into .claude/settings.json and .mcp.json, and adds
 ```
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rahulkaushal04/relate-graft/main/assets/diagram-agents-dark.png">
-  <img src="https://raw.githubusercontent.com/rahulkaushal04/relate-graft/main/assets/diagram-agents-light.png" alt="Architecture: Claude Code runs git merge and git commit in the repository. The graft hook (after each Bash call) and the graft MCP server (explain, resolve) both drive one merge core, which writes the merged memory/ store and keeps merge state in .git/graft/, which is never committed.">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/diagram-agents-dark.png">
+  <img src="assets/diagram-agents-light.png" alt="Architecture: Claude Code runs git merge and git commit in the repository. The graft hook (after each Bash call) and the graft MCP server (explain, resolve) both drive one merge core, which writes the merged memory/ store and keeps merge state in .git/graft/, which is never committed.">
 </picture>
 
 - **Hook.** `graft hook` runs after every Bash call. It's registered on both `PostToolUse` and
@@ -156,50 +156,41 @@ graft setup-claude   # merges into .claude/settings.json and .mcp.json, and adds
   `decisions.json`, `report.json`, and the same report as a small Relate store, `(:Merge)-[:HAS]->(:Conflict)`,
   that you can query with Cypher.
 
-This loop was tested in a real headless Claude Code session (Sonnet). The prompt was only *"merge agent-d and
-finish with a commit"*. The agent loaded the Graft skill, the hook reported the conflict, and the agent called
-`graft_explain`. It then chose the branch with the more recent episode (*"it extends the earlier name rather than
-contradicting it"*) and called `graft_resolve`. `make demo` part 2 runs the same loop with a scripted agent over a
-real stdio MCP connection.
+The agent needs no instructions in its prompt: the skill and the hook's message tell it what to do. `make demo`
+part 2 runs this loop with a scripted agent over a real stdio MCP connection.
 
 ## The merge viewer
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rahulkaushal04/relate-graft/main/assets/viewer-conflict-dark.png">
-  <img src="https://raw.githubusercontent.com/rahulkaushal04/relate-graft/main/assets/viewer-conflict-light.png" alt="The merge viewer on a real conflict: Kim's name differs between branches, the Kim node has a red ring, and the conflict card offers graft_resolve to ours or theirs.">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/viewer-conflict-dark.png">
+  <img src="assets/viewer-conflict-light.png" alt="The merge viewer on a real conflict: agent-c and agent-d disagree on Kim's name. The Kim node has a red ring; the Conflicts card shows base, ours and theirs with Keep ours and Keep theirs; the Invariants card shows 0 violations for each rule.">
 </picture>
 
 `graft view -o DIR` writes a static page that **runs Relate itself, compiled to WebAssembly**, in a web worker. The
 page loads base, ours, theirs, the merge, and the merge under each choice of each conflict into separate in-memory
-Relate stores, then draws and queries them with Cypher. Every node and edge on screen came back from a `MATCH`.
+Relate stores, then draws and queries them with Cypher. Every figure on the screen comes back from those stores.
 
-- **Base, Ours, Theirs and Merged** share one layout, so a changed element keeps its place and only its colour
-  changes:
+- **The header** names the merge: which branch is merged into which, from which base, with their commits. Under
+  the title, one sentence gives the answer: ready to commit, or what the branches disagree on.
+- **Base, Ours, Theirs and Merged** are figures as well as tabs: each version's size and its change against base.
+  All four share one graph layout, so a changed element keeps its place and only its colour changes: blue from
+  ours, amber from theirs, green written by the merge, faint removed, a red ring in conflict. Each slot's facts
+  stack oldest first, so a rebuilt `SUPERSEDES` chain reads top to bottom. **Play merge** steps through the four.
+- **Conflicts** show their base, ours and theirs values. **Keep ours** or **Keep theirs** shows the merge that
+  choice makes, and the exact `graft resolve --choose` command that records it.
+- **Invariants** runs the memory model's rules as Cypher, in the browser, on whichever version is shown.
+- **What the merge changes** counts nodes and relationships by origin and lists what Graft did, in words.
+- **The Cypher console** runs against any version.
 
-  | Colour | Meaning |
-  |---|---|
-  | blue | from ours |
-  | amber | from theirs |
-  | green, animated | written by the merge |
-  | faint | removed |
-  | red ring | in conflict |
-
-  **Play merge** steps through the four views in order. Each slot's facts are stacked oldest first, so a rebuilt
-  `SUPERSEDES` chain reads top to bottom.
-- **Conflicts** show their base, ours and theirs values, with one button per choice that shows the merge
-  `graft_resolve` would write.
-- **The Cypher console** runs against any version, with ready-made queries for current facts, correction chains,
-  the invariants and provenance.
-
-[docs/](https://github.com/rahulkaushal04/relate-graft/tree/main/docs) holds the viewer for both of the demo's merges, and `make view` regenerates and serves it. Add `#1`
-to the URL to open the conflict. The page loads `@relate/relate-wasm@1.0.1` and d3 from public CDNs, so it needs a
-network connection. It has been checked in Chrome.
+[docs/](docs/) holds the viewer for both of the demo's merges, and `make view` regenerates and serves it. Add `#1`
+to the URL to open the conflict. The page loads `@relate/relate-wasm@1.0.1`, d3 and IBM Plex from public CDNs, so it
+needs a network connection. It has been checked in Chrome, in light and dark, at 1440, 768 and 390px wide.
 
 ## Results
 
-Every number here comes from `make bench` (full output: [bench/RESULTS.md](https://github.com/rahulkaushal04/relate-graft/blob/main/bench/RESULTS.md)). Each scenario is a
+Every number here comes from `make bench` (full output: [bench/RESULTS.md](bench/RESULTS.md)). Each scenario is a
 real Relate store with two branches of random concurrent edits, scored against a ground truth computed
-independently of the merge. Graft was developed on other seeds; these seeds were held out.
+independently of the merge.
 
 **Agent memory** (Relate's agent-memory model, 150 scenarios). The truth is to replay every episode of both
 branches in time order, which is what one agent that saw everything would hold.
@@ -225,12 +216,29 @@ The one miss on seed 11 is a false alarm: Graft flagged a change it could have m
 order-dependent conflicts can't be seen by *any* snapshot merge (see [Limits](#limits)); RESULTS.md counts them
 separately.
 
+## Real-world scenarios
+
+[tests/test_scenarios.py](tests/test_scenarios.py) merges real stores modelled on recipes from Relate's own cookbook,
+each with its expected result written before it ran:
+
+| Scenario | What happens | What must hold |
+|---|---|---|
+| 1 | Two agents write different slots of one memory | Every fact from both, no conflict, invariants hold |
+| 2 | A codebase context graph (`Crate`, `Doc`, `Chunk`, `ADR`): two edits to one node, a delete racing an edit, the same ADR ingested on both branches | Both edits kept; the delete wins and is reported; the ADR exists once |
+| 3 | The same property of one ADR edited two ways | A conflict, with an ID |
+| 4 | Two agents continue one agent trajectory, with relationship constraints on `STEP {ts}` | Both continuations, in `ts` order; the constraints kept |
+| 5 | A purchase history: several `BOUGHT` relationships between the same two nodes, added on both branches | No purchase lost or duplicated |
+| 6 | A refund (one `BOUGHT` deleted) on one branch, a new purchase on the other | The refund applied, the purchase kept |
+| 7 | A GDPR delete of a person racing a new fact about them | The person stays erased; the fact kept, its dropped edges reported |
+| 8 | Three agents, 300 facts, overlapping corrections across 60 slots, an index added on one branch, two successive real `git merge`s | Equal to one agent replaying every episode in time order; the index survives both merges |
+| 9 | A branch deletes and re-creates 2 of 8 nodes while the other edits one of them | A `replace/modify` conflict, never a silent merge |
+
 ## For judges
 
 | Criterion | Where to look |
 |---|---|
 | **Uses Relate, connected context** | [How it works](#how-it-works): identity from `SHOW CONSTRAINTS`, lineage from `elementId`, invariants in Cypher, schema-as-files, all three codecs plus `.rl` stores, and Relate's WebAssembly build in the [viewer](#the-merge-viewer). The merge depends on relationships: `SUPERSEDES` chains, `FROM` provenance, edge endpoints. |
-| **Functionality, completeness** | `make test`: 26 tests covering every merge rule, the memory model, real `git merge` → `graft resolve` → fresh clone (JSON, markdown, Parquet, `.rl`), the hook, the MCP tools, and the viewer export. Also `make demo` and `make bench`. |
+| **Functionality, completeness** | `make test`: 35 tests covering every merge rule, [nine real-world merge scenarios](#real-world-scenarios), the memory model, real `git merge` → `graft resolve` → fresh clone (JSON, markdown, Parquet, `.rl`), the hook, the MCP tools, and the viewer export. Also `make demo` and `make bench`. |
 | **Usefulness** | [Why](#why): a failure that Relate's own docs list for the workflow they recommend. |
 | **Agent-native** | [Agents](#agents-claude-code-and-mcp): the hook and MCP tools, tested in a live Claude Code session. |
 | **Documentation, reproducibility** | `make install && make test && make demo` from a fresh clone. `make bench` regenerates the results. |
@@ -248,13 +256,13 @@ src/graft/
   hook.py          Claude Code hook          mcp_server.py   MCP tools
   claude.py        graft setup-claude        view.py         viewer export
   viewer/          the static viewer: Relate WebAssembly in a worker, d3 drawing
-tests/             26 tests (pytest)
+tests/             35 tests (pytest); test_scenarios.py holds the real-world merges
 bench/run.py       benchmark against git, a structural JSON merge and Relate's replay remedy
 examples/demo.py   the two-part demo; examples/team-memory/ is its merged store
 docs/              the viewer for the demo's merges
 ```
 
-**Where the data lives:** [examples/team-memory/](https://github.com/rahulkaushal04/relate-graft/tree/main/examples/team-memory) is a persistent Relate store (directory,
+**Where the data lives:** [examples/team-memory/](examples/team-memory/) is a persistent Relate store (directory,
 `json` codec): two agents' sessions, merged by Graft. Open it with `relate --database examples/team-memory
 --read-only`, or check it with `graft check examples/team-memory`. Commit Relate stores **whole**: the
 `.cypherlite.lock` and `.cypherlite.writer` files mark a directory's storage role, and a clone without them won't
@@ -281,9 +289,8 @@ open.
 schema-as-files, the JSON, markdown and Parquet codecs, `.rl` stores, and `@relate/relate-wasm`. Plus git, the
 [MCP Python SDK](https://github.com/modelcontextprotocol/python-sdk) and [d3](https://d3js.org).
 
-Development used AI coding assistance (Claude Code). Before any product code was written, the design was tested
-against non-graph baselines with kill tests whose pass criteria were fixed in advance.
+AI tools: Graft was written with Claude Code as a coding assistant.
 
 ## License
 
-[Apache-2.0](https://github.com/rahulkaushal04/relate-graft/blob/main/LICENSE)
+[Apache-2.0](LICENSE)

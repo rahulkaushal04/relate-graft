@@ -181,10 +181,10 @@ PART2 = ("Two agents gave Kim different full names. Graft will not guess: it rep
 def capture(repo, title, story):
     """The merge as the viewer draws it, captured before it is resolved (from Graft's session state)."""
     from graft.session import Session
-    from graft.view import scenario
+    from graft.view import revisions, scenario
     s = Session(repo, "memory")
     s.prepare()
-    return scenario(title, s._v("base"), s._v("ours"), s._v("theirs"), story=story)
+    return scenario(title, s._v("base"), s._v("ours"), s._v("theirs"), story=story, revs=revisions(s))
 
 
 def export(mem, dest):

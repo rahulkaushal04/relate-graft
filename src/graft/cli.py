@@ -58,7 +58,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"no open conflict {a.conflict_id}", file=sys.stderr)
         return 1
     if a.cmd == "view":
-        from .view import scenario, write_view
+        from .view import revisions, scenario, write_view
         if len(a.stores) == 3:
             scenarios = [scenario("merge", *a.stores, model_name=a.model)]
         elif not a.stores:
@@ -66,7 +66,7 @@ def main(argv: list[str] | None = None) -> int:
             for s in gitops.open_sessions():
                 s.prepare()
                 scenarios.append(scenario(s.store, s._v("base"), s._v("ours"), s._v("theirs"), a.model or s.model_name,
-                                          s.decisions()))
+                                          s.decisions(), revs=revisions(s), store=s.store))
         else:
             ap.error("view takes BASE OURS THEIRS, or no paths during a merge")
         if not scenarios:
@@ -96,7 +96,7 @@ def main(argv: list[str] | None = None) -> int:
         for c in result.conflicts:
             print(f"conflict {c.id} {c.kind:24} {c.key} {c.detail}")
         return 1
-    write(a.out, a.base, result.nodes, result.rels)
+    write(a.out, [a.base, a.ours, a.theirs], result.nodes, result.rels)
     bad = invariants.check(a.out, model.invariants)
     if bad:
         print(f"invariant violations {bad}: output written to {a.out} for inspection, not trustworthy")

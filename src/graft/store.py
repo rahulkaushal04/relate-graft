@@ -76,13 +76,27 @@ def snapshot(path: str, keys: dict[str, str]) -> tuple[dict, dict]:
             k = node_key(r["l"], r["p"], keys)
             nodes[k] = Node(r["id"], tuple(sorted(r["l"])), r["p"])
             key_of[r["id"]] = k
-        rels = {}
+        groups = {}
         for r in c.execute("MATCH (a)-[x]->(b) RETURN type(x) AS t, elementId(a) AS a, "
                            "elementId(b) AS b, properties(x) AS p").fetchall():
-            rels[(r["t"], key_of[r["a"]], key_of[r["b"]])] = Rel((r["a"], r["b"]), r["p"])
+            groups.setdefault((r["t"], key_of[r["a"]], key_of[r["b"]]), []).append(Rel((r["a"], r["b"]), r["p"]))
     finally:
         c.close()
+    rels = {}
+    for k, group in groups.items():
+        rels.update({k: group[0]} if len(group) == 1 else parallel(k, group))
     return nodes, rels
+
+
+def parallel(key: tuple, group: list) -> dict:
+    """Keys for several relationships of one type between the same two nodes (a purchase history, say): each one is
+    told apart by its content, and identical copies by a count, so they merge as a multiset."""
+    out, seen = {}, {}
+    for r in sorted(group, key=lambda r: stable(r.props)):
+        digest = hashlib.sha1(stable(r.props).encode()).hexdigest()[:16]
+        seen[digest] = seen.get(digest, -1) + 1
+        out[(*key, f"~{digest}#{seen[digest]}")] = r
+    return out
 
 
 def is_single_file(path: str) -> bool:
@@ -128,11 +142,13 @@ def schema_statements(path: str) -> list[str]:
         c.close()
 
 
-def write(out: str, schema_from: str, nodes: dict, rels: dict) -> None:
-    """Write a fresh store through Relate, with the same layout, codec and schema as `schema_from`."""
-    if not is_single_file(schema_from):
-        os.environ["RELATE_SNAPSHOT_FORMAT"] = codec(schema_from)
-    schema = schema_statements(schema_from)
+def write(out: str, schema_from, nodes: dict, rels: dict) -> None:
+    """Write a fresh store through Relate. Layout and codec come from the first store in `schema_from` (the base);
+    the schema is the union of every store's, so an index or constraint one branch added is kept."""
+    sources = [schema_from] if isinstance(schema_from, str) else list(schema_from)
+    if not is_single_file(sources[0]):
+        os.environ["RELATE_SNAPSHOT_FORMAT"] = codec(sources[0])
+    schema = list(dict.fromkeys(stmt for src in sources for stmt in schema_statements(src)))
     c = open_store(out, read_only=False)
     try:
         for stmt in schema:
@@ -141,7 +157,7 @@ def write(out: str, schema_from: str, nodes: dict, rels: dict) -> None:
         for k, n in nodes.items():
             labels = "".join(f":`{label}`" for label in n.labels)
             eid[k] = c.execute(f"CREATE (n{labels}) SET n = $p RETURN elementId(n) AS id", {"p": n.props}).fetchall()[0]["id"]
-        for (rtype, a, b), r in rels.items():
+        for (rtype, a, b, *_), r in rels.items():
             c.execute(f"MATCH (a), (b) WHERE elementId(a) = $a AND elementId(b) = $b "
                       f"CREATE (a)-[r:`{rtype}`]->(b) SET r = $p", {"a": eid[a], "b": eid[b], "p": r.props})
         if hasattr(c, "commit"):

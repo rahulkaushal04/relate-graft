@@ -10,7 +10,7 @@ Two suites, each on real Relate JSON-codec stores built from a common base, with
            agent assertions per branch. Ground truth: replay every episode of both branches in time order.
 
 Usage: python bench/run.py [--generic N] [--memory N] [--seed S] [--out bench/RESULTS.md]
-Seeds used in the README: generic 7 and 11, memory 202 (the merger was developed on other seeds).
+Seeds used in the README: generic 7 and 11, memory 202.
 """
 from __future__ import annotations
 

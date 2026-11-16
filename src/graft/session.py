@@ -120,7 +120,7 @@ class Session:
         merged = self._v("merged")
         remove(merged)
         if not result.conflicts:
-            write(merged, self._v("base"), result.nodes, result.rels)
+            write(merged, [self._v(v) for v in ("base", "ours", "theirs")], result.nodes, result.rels)
             violated = inv.check(merged, model.invariants)
         if result.conflicts or violated:
             report = {"store": self.store, "model": model.name, "invariant_violations": violated,
@@ -152,8 +152,8 @@ class Session:
 
     def _value(self, side: str, c):
         """The conflicting value as it is in one version (a property, or a node's or relationship's properties)."""
-        if len(c.key) == 3 and isinstance(c.key[1], (tuple, list)):          # relationship key: (type, start, end)
-            rtype, start, end = c.key
+        if len(c.key) >= 3 and isinstance(c.key[1], (tuple, list)):          # relationship: (type, start, end[, n])
+            rtype, start, end = c.key[:3]
             a, b = self._match(side, list(start), "s"), self._match(side, list(end), "e")
             if not a or not b:
                 return None
@@ -180,7 +180,7 @@ class Session:
         if conflict is None:
             raise KeyError(f"no open conflict {conflict_id}")
         element = conflict["element"]
-        node_keys = [element[1], element[2]] if len(element) == 3 and isinstance(element[1], list) else [element]
+        node_keys = [element[1], element[2]] if len(element) >= 3 and isinstance(element[1], list) else [element]
         evidence = {}
         for side in ("ours", "theirs"):
             base_n = {json.dumps(n) for k in node_keys for n in self._neighbours("base", k)}

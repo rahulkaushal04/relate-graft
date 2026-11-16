@@ -33,17 +33,28 @@ def _key(k) -> str:
 def _graph(nodes: dict, rels: dict) -> dict:
     clean = lambda props: {p: x for p, v in props.items() if (x := _value(v)) is not None}
     return {"nodes": [{"k": _key(k), "labels": list(n.labels), "props": clean(n.props)} for k, n in nodes.items()],
-            "rels": [{"type": t, "s": _key(a), "e": _key(b), "props": clean(r.props)} for (t, a, b), r in rels.items()]}
+            "rels": [{"type": t, "s": _key(a), "e": _key(b), "props": clean(r.props)} for (t, a, b, *_), r in rels.items()]}
 
 
 def _element(key) -> dict:
-    if len(key) == 3 and isinstance(key[1], (tuple, list)):
+    if len(key) >= 3 and isinstance(key[1], (tuple, list)):
         return {"rel": {"type": key[0], "s": _key(key[1]), "e": _key(key[2])}}
     return {"node": _key(key)}
 
 
+def revisions(session) -> dict:
+    """base / ours / theirs of an open merge: short SHA and branch name, for the viewer's header."""
+    import subprocess
+    meta = json.load(open(os.path.join(session.dir, "meta.json")))
+    def name(sha):
+        out = subprocess.run(["git", "name-rev", "--name-only", "--refs=refs/heads/*", sha], cwd=session.repo,
+                             capture_output=True, text=True).stdout.strip()
+        return None if out in ("", "undefined") else out.split("~")[0].split("^")[0]
+    return {side: {"sha": sha[:7], "branch": name(sha)} for side, sha in meta.items()}
+
+
 def scenario(title: str, base: str, ours: str, theirs: str, model_name: str | None = None,
-             decisions: dict | None = None, story: str = "") -> dict:
+             decisions: dict | None = None, story: str = "", revs: dict | None = None, store: str = "memory") -> dict:
     """One merge, ready to draw: the three inputs, the merge, and the merge under every choice of every conflict."""
     model = MODELS[model_name] if model_name else detect(base)
     keys = schema_keys(base)
@@ -57,7 +68,8 @@ def scenario(title: str, base: str, ours: str, theirs: str, model_name: str | No
             outcomes[choice] = {"graph": _graph(r.nodes, r.rels), "open": [x.id for x in r.conflicts]}
         conflicts.append({"id": c.id, "kind": c.kind, "detail": c.detail, "choices": list(c.choices),
                           **_element(c.key), "outcomes": outcomes})
-    return {"title": title, "story": story, "model": model.name,
+    return {"title": title, "story": story, "model": model.name, "store": store, "revs": revs or {},
+            "invariants": model.invariants,
             "versions": {"base": _graph(*snapshot(base, keys)), "ours": _graph(*snapshot(ours, keys)),
                          "theirs": _graph(*snapshot(theirs, keys)), "merged": _graph(result.nodes, result.rels)},
             "conflicts": conflicts, "notes": [list(map(str, n)) for n in result.notes]}

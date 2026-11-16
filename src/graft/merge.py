@@ -19,7 +19,7 @@ from __future__ import annotations
 import hashlib
 from typing import Callable, NamedTuple
 
-from .store import Node, Rel, is_unkeyed, schema_keys, snapshot, stable
+from .store import Node, Rel, is_unkeyed, parallel, schema_keys, snapshot, stable
 
 SIDES = ("ours", "theirs")
 
@@ -126,7 +126,7 @@ def _merge_rels(br, orl, tr, nodes, d: _Decisions, notes) -> dict:
             v = Rel(o.ends, _merge_props(b.props, o.props, t.props, k, d))
         if v is None:
             continue
-        _, start, end = k
+        start, end = k[1], k[2]
         if start not in nodes or end not in nodes:
             notes.append(("edge to deleted node dropped", k))
             continue
@@ -139,15 +139,45 @@ def _merge_rels(br, orl, tr, nodes, d: _Decisions, notes) -> dict:
     return rels
 
 
+def _spread(rels: dict, multi: set) -> dict:
+    """Key a single relationship the way its parallel siblings are keyed in another version, so the two match."""
+    out = {}
+    for k, r in rels.items():
+        out.update(parallel(k, [r]) if len(k) == 3 and k in multi else {k: r})
+    return out
+
+
+def _lineage(bn: dict, nodes: dict, rels: dict, side: str, notes: list) -> tuple:
+    """Element ids tell a replaced node from an edited one, but only in a version edited in place: Relate numbers
+    elements by position (n0, n1, ...), so a store written afresh (by an earlier Graft merge, say) has new ids for
+    every node. For such a version, map its ids back to the base's and treat its changes as edits."""
+    shared = [k for k in bn if k in nodes and not is_unkeyed(k)]
+    moved = [k for k in shared if nodes[k].eid != bn[k].eid]
+    # shortcut: "rewritten" means most shared nodes changed id (a fresh write renumbers nearly all of them; an
+    # in-place branch keeps most). A branch that deletes and re-creates over half its nodes is merged as edits
+    # instead of flagged. Upgrade to an explicit lineage record if real stores do that.
+    if len(moved) * 2 <= len(shared):
+        return nodes, rels
+    notes.append(("element ids renumbered, replacements merged as edits", side))
+    remap = {nodes[k].eid: bn[k].eid for k in shared}
+    nodes = {k: n._replace(eid=remap.get(n.eid, n.eid)) for k, n in nodes.items()}
+    rels = {k: r._replace(ends=tuple(remap.get(e, e) for e in r.ends)) for k, r in rels.items()}
+    return nodes, rels
+
+
 Resolver = Callable[[list, dict, dict, dict, dict], tuple]
 
 
 def merge(base: str, ours: str, theirs: str, resolver: Resolver | None = None,
           decisions: dict | None = None) -> MergeResult:
     """Merge three versions of a store (paths to store directories)."""
-    keys = schema_keys(base)
+    keys = {**schema_keys(theirs), **schema_keys(ours), **schema_keys(base)}
     (bn, br), (on, orl), (tn, tr) = snapshot(base, keys), snapshot(ours, keys), snapshot(theirs, keys)
-    d, notes = _Decisions(decisions), []
+    multi = {k[:3] for rels in (br, orl, tr) for k in rels if len(k) == 4}
+    br, orl, tr = (_spread(rels, multi) for rels in (br, orl, tr))
+    notes = []
+    (on, orl), (tn, tr) = (_lineage(bn, n, r, side, notes) for n, r, side in ((on, orl, "ours"), (tn, tr, "theirs")))
+    d = _Decisions(decisions)
     nodes = _merge_nodes(bn, on, tn, d, notes)
     rels = _merge_rels(br, orl, tr, nodes, d, notes)
     conflicts = d.conflicts
