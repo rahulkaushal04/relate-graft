@@ -55,6 +55,15 @@ def revisions(session) -> dict:
     return {side: {"sha": sha[:7], "branch": name(sha)} for side, sha in meta.items()}
 
 
+def _clashing_files(base: str, ours: str, theirs: str) -> list[str]:
+    """The store files both branches changed differently: the ones `git merge` reports as conflicts."""
+    if not os.path.isdir(base):
+        return [""]
+    read = lambda root, rel: open(os.path.join(root, rel), "rb").read() if os.path.isfile(os.path.join(root, rel)) else None
+    files = {os.path.relpath(os.path.join(d, f), side) for side in (base, ours, theirs) for d, _, fs in os.walk(side) for f in fs}
+    return sorted(f for f in files if len({read(base, f), read(ours, f), read(theirs, f)}) == 3)
+
+
 def scenario(title: str, base: str, ours: str, theirs: str, model_name: str | None = None,
              decisions: dict | None = None, story: str = "", revs: dict | None = None, store: str = "memory") -> dict:
     """One merge, ready to draw: the three inputs, the merge, and the merge under every choice of every conflict."""
@@ -71,6 +80,7 @@ def scenario(title: str, base: str, ours: str, theirs: str, model_name: str | No
         conflicts.append({"id": c.id, "kind": c.kind, "detail": c.detail, "choices": list(c.choices),
                           **_element(c), "outcomes": outcomes})
     return {"title": title, "story": story, "model": model.name, "store": store, "revs": revs or {},
+            "files": [os.path.join(store, f) if f else store for f in _clashing_files(base, ours, theirs)],
             "invariants": model.invariants,
             "versions": {"base": _graph(*snapshot(base, keys)), "ours": _graph(*snapshot(ours, keys)),
                          "theirs": _graph(*snapshot(theirs, keys)), "merged": _graph(result.nodes, result.rels)},
@@ -103,7 +113,7 @@ def serve(directory: str, port: int = 8000) -> None:
         httpd = http.server.ThreadingHTTPServer(("127.0.0.1", port), handler)
     except OSError:  # the port is taken: any free one
         httpd = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
-    url = f"http://localhost:{httpd.server_port}/"
+    url = f"http://127.0.0.1:{httpd.server_port}/"  # "localhost" may resolve to ::1 and reach another server
     print(f"\n  Graft merge viewer running at {url}\n  Press Ctrl+C to stop.\n", flush=True)
     if sys.stdout.isatty() and not os.environ.get("SSH_CONNECTION"):  # over SSH the browser is on another machine
         webbrowser.open(url)

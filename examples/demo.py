@@ -132,7 +132,7 @@ def main():
     sh("git merge --no-edit agent-b", repo, check=False)
     print("   git cannot merge two versions of a one-line graph.json (Relate's docs list this; their remedy is to keep one side).")
 
-    scenarios = [capture(repo, "Two agents, one memory", PART1)]
+    scenarios = [capture(repo, "Two agents update the same memory", PART1)]
     step("graft resolve memory")
     sh(f"{graft} resolve memory", repo)
     sh("git commit -qm 'merge agent-b (graft)'", repo, show=False)
@@ -160,7 +160,7 @@ def main():
     out = subprocess.run([sys.executable, "-m", "graft.cli", "hook"], input=hook, capture_output=True, text=True)
     print("   " + json.loads(out.stdout)["hookSpecificOutput"]["additionalContext"].replace("\n", "\n   "))
 
-    scenarios.append(capture(repo, "A real conflict", PART2))
+    scenarios.append(capture(repo, "Two agents disagree about a fact", PART2))
     step("The agent resolves it through the Graft MCP server")
     as_agent(repo)
     sh("git commit -qm 'merge agent-d (graft, resolved by agent)'", repo, show=False)
@@ -179,7 +179,7 @@ def main():
     sh("git checkout -q agent-e", repo)
     sh("git merge --no-edit agent-f", repo, check=False, show=False)
     print("   Each branch is valid alone. Merged, a recall for 'who reviews releases' would get two current answers.")
-    scenarios.append(capture(repo, "Same question, two slots", PART3))
+    scenarios.append(capture(repo, "Two agents file one answer under different names", PART3))
 
     step("graft resolve memory: Relate's vector search finds the two facts")
     out = sh(f"{graft} resolve memory", repo, check=False)
@@ -196,12 +196,12 @@ def main():
     print(f"\n   demo repository: {repo}" + ("" if a.keep else " (temporary)"))
 
 
-PART1 = ("Agent A and agent B each corrected who reviews releases and who owns the docs, on separate branches. git "
-         "cannot merge the store; Graft merges the graphs and rebuilds each slot's SUPERSEDES chain in time order.")
-PART3 = ("Two agents answered who reviews releases, one under its usual slot, one under a slot name of its own. "
-         "Relate's vector search finds the two facts close in meaning. Say whether they are the same question.")
-PART2 = ("Two agents gave Kim different full names. Graft will not guess: it reports the conflict, with the episode "
-         "each branch learned the name from. Pick a side to see the merge an agent's graft_resolve would write.")
+PART1 = ("Agent A and agent B share one memory and work on separate branches. Each one corrects who reviews "
+         "releases and who owns the docs. When the branches meet, every correction should survive, newest last.")
+PART3 = ("Agent E and agent F both learn who reviews releases, but file it under different names. Each branch "
+         "looks fine alone. Merged as they are, the memory would give two answers to one question.")
+PART2 = ("Agent C learns that Kim's full name is Kim Park. Agent D learns it is Kim Park-Lee. Both can't be "
+         "right, and no rule says which one is.")
 
 
 def capture(repo, title, story):

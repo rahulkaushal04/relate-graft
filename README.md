@@ -35,7 +35,7 @@ graft merged the Relate store memory (memory model, 19 nodes, 33 relationships) 
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/viewer-merge-dark.png">
-  <img src="assets/viewer-merge-light.png" alt="The Graft merge viewer: two agents' memory branches merged. Facts from each branch are coloured blue and amber, and the SUPERSEDES chains Graft rebuilt are green.">
+  <img src="assets/viewer-merge-light.png" alt="Scenario 1 in the merge viewer: what agent-a and agent-b each learned; without Graft, git stops and keeping one side loses agent-b's facts; with Graft, every change is kept and all four memory rules hold.">
 </picture>
 
 ## The problem in one minute
@@ -92,7 +92,7 @@ make demo      # about 10 seconds; the three-part demo below
 ```
 
 ```bash
-make view      # opens the merge viewer in your browser (http://localhost:8000); Ctrl+C stops it
+make view      # opens the merge viewer in your browser (http://127.0.0.1:8000); Ctrl+C stops it
 ```
 
 ```bash
@@ -286,24 +286,24 @@ turns `result.notes` into sentences. For your own schema, write a `Model(name, r
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/viewer-conflict-dark.png">
-  <img src="assets/viewer-conflict-light.png" alt="The merge viewer on a real conflict: agent-c and agent-d disagree on Kim's name. The Kim node has a red ring; the Conflicts card shows base, ours and theirs with Keep ours and Keep theirs; the Invariants card shows 0 violations for each rule.">
+  <img src="assets/viewer-conflict-light.png" alt="Scenario 2 in the merge viewer. Without Graft: git's real conflict output, and keeping one side loses agent-d's fact. With Graft: Graft asks what Kim's name is, the answer Kim Park-Lee is chosen, the graft resolve command that records it is shown, and all four memory rules hold.">
 </picture>
 
-`graft view -o DIR` writes a static web page that **runs Relate itself, compiled to WebAssembly**. It loads each
-version of the merge into its own in-memory Relate store, then draws and queries them with Cypher. Every number on
-the screen comes from those stores.
+`graft view -o DIR` writes a web page that tells each merge as a short story, and **runs Relate itself, compiled
+to WebAssembly**, to do it. Each version of the merge is loaded into its own in-memory Relate store in the browser,
+and everything on the page is read back from those stores with Cypher.
 
-- **Base, Ours, Theirs, Merged:** one tab per version, all in the same layout, so a change keeps its place and only
-  its colour changes. Blue came from ours, amber from theirs, green was written by the merge, a red ring is a
-  conflict. **Play merge** steps through them.
-- **Conflicts:** each side's value. **Keep ours** or **Keep theirs** shows the merge that choice would make, and the
-  `graft resolve --choose` command that records it.
-- **Invariants:** the memory's rules, run as Cypher in the browser.
-- **A Cypher console** that runs against any version.
+For each scenario, top to bottom:
 
-[docs/](docs/) holds the viewer for the demo's three merges. `make view` serves it and opens it in your browser; `make docs` rebuilds it. Add `#1` or `#2`
-to the URL for the second or third. The page loads Relate, d3 and its fonts from public CDNs, so it needs a network
-connection.
+1. **What each agent learned** on its own branch.
+2. **Without Graft:** git's real conflict output, and what is lost if you keep one branch's copy.
+   **With Graft:** what Graft did, the question it asks if it needs a decision (pick an answer to see the result
+   and the `graft resolve --choose` command), and the memory's rules checked with Cypher.
+3. **The memory after the merge:** one row per question, the current answer first, then the answers it replaced.
+4. **Look closer:** the whole graph of any version, and a Cypher console.
+
+[docs/](docs/) holds the viewer for the demo's three scenarios. `make view` serves it and opens it in your browser;
+`make docs` rebuilds it. The page loads Relate, d3 and its fonts from public CDNs, so it needs a network connection.
 
 ## Results
 

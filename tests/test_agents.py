@@ -126,6 +126,7 @@ def test_view_exports_every_version_and_each_choice(tmp_path):
     assert {p.name for p in out.iterdir()} == {"index.html", "viewer.js", "worker.js", "merge.json"}
     (sc,) = json.loads((out / "merge.json").read_text())["scenarios"]
     assert set(sc["versions"]) == {"base", "ours", "theirs", "merged"}
+    assert "memory/graph.json" in sc["files"]                           # the files git reports as conflicted
     (c,) = sc["conflicts"]
     name = lambda g: next(n["props"]["name"] for n in g["nodes"] if n["k"] == c["node"])
     assert name(c["outcomes"]["ours"]["graph"]) == "Ada L." and name(c["outcomes"]["theirs"]["graph"]) == "Ada Lovelace"
