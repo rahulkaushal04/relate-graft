@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>How Graft works — Graft docs</title>
+<title>How Graft works: Graft docs</title>
 <meta name="description" content="The merge pipeline in full: matching, comparing, repairing edges, the memory model's resolver, invariants, and what gets written.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke-width='9' stroke-linecap='round'%3E%3Cpath d='M60 20C60 40 28 40 28 60C28 80 60 80 60 100' stroke='%232f70bb'/%3E%3Cpath d='M60 20C60 40 92 40 92 60C92 80 60 80 60 100' stroke='%23a86f0c'/%3E%3C/g%3E%3Ccircle cx='60' cy='100' r='14' fill='%231e7b4f'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -30,7 +30,10 @@
       <li><a href="index.html">Overview</a></li>
       <li><a href="quickstart.html">Quickstart</a></li>
     </ul></div>
-    <div class="group"><h3>How it works</h3><ul><li><a href="concepts.html" aria-current="page">Concepts</a></li></ul></div>
+    <div class="group"><h3>How it works</h3><ul>
+      <li><a href="concepts.html" aria-current="page">Concepts</a></li>
+      <li><a href="walkthrough.html">Watch it merge</a></li>
+    </ul></div>
     <div class="group"><h3>Examples</h3><ul><li><a href="use-cases.html">Real-world scenarios</a></li></ul></div>
     <div class="group"><h3>Your own data</h3><ul><li><a href="test-your-own-data.html">Test your own data</a></li></ul></div>
     <div class="group"><h3>Reference</h3><ul><li><a href="reference.html">CLI, MCP &amp; API</a></li></ul></div>
@@ -39,21 +42,21 @@
     <p class="crumb">Docs / How it works</p>
     <h1>How Graft works</h1>
     <p class="lede">A three-way merge compares two changed versions against the version they both started from.
-      Git does that line by line, on text. Graft does it node by node and property by property, on a graph — and
+      Git does that line by line, on text. Graft does it node by node and property by property, on a graph, and
       it's six steps, in this order, every time. Every file and function named below is real; open it next to this
       page.</p>
 
     <h2 id="match">1. Match: telling nodes apart across three versions</h2>
     <p>Each of <code>base</code>, <code>ours</code> and <code>theirs</code> is its own Relate store, opened
       separately. Relate numbers a store's nodes by position (<code>n0</code>, <code>n1</code>, …), so the same
-      real-world fact can be <code>n7</code> in one version and <code>n41</code> in another — <code>elementId()</code>
+      real-world fact can be <code>n7</code> in one version and <code>n41</code> in another. <code>elementId()</code>
       alone tells you nothing across versions.</p>
     <p>Graft reads the schema's uniqueness constraints with <code>SHOW CONSTRAINTS</code>
       (<code>schema_keys()</code> in <a href="https://github.com/rahulkaushal04/relate-graft/blob/main/src/graft/store.py"><code>store.py</code></a>)
-      and keys every node by <code>(label, value)</code> — for example <code>("Fact", "a-f1")</code>. A label with
+      and keys every node by <code>(label, value)</code>, for example <code>("Fact", "a-f1")</code>. A label with
       no single-property uniqueness constraint falls back to a content hash of its properties
       (<code>node_key()</code>): that only works for nodes that never change, because a changed unkeyed node is
-      indistinguishable from "this one was deleted and a different one was added" — which is exactly why Graft
+      indistinguishable from "this one was deleted and a different one was added", which is exactly why Graft
       flags <em>any</em> change to an unkeyed node as a conflict, rather than guess.</p>
     <div class="callout note"><span class="k">Identical unkeyed nodes</span>Two nodes with the same label and
       identical properties but no key (say, two "urgent" tags) get the same content hash. Graft tells them apart
@@ -75,47 +78,47 @@
     <table>
       <tr><th>Case</th><th>What happens</th></tr>
       <tr><td>Added on both sides, differently</td><td><code>add/add</code> conflict</td></tr>
-      <tr><td>Deleted on one side, edited on the other</td><td>The delete wins — noted as <code>"delete wins over modify"</code>, never silent</td></tr>
+      <tr><td>Deleted on one side, edited on the other</td><td>The delete wins, noted as <code>"delete wins over modify"</code>, never silent</td></tr>
       <tr><td>Same key, new element id on one side (deleted and re-created)</td><td>That's a <em>replace</em>, not an edit. Replace racing a concurrent edit is a <code>replace/modify</code> conflict</td></tr>
       <tr><td>A whole store rewritten (most ids changed, e.g. by an earlier Graft merge)</td><td><code>_lineage()</code> remaps the new ids back onto the base's, so the rewrite is treated as edits, not mass replacement</td></tr>
     </table>
     <p>Relationships of the same type between the same two nodes (an order history's many <code>BOUGHT</code>
-      edges, say) are matched as a <em>multiset</em> by content (<code>parallel()</code>), not collapsed into one —
+      edges, say) are matched as a <em>multiset</em> by content (<code>parallel()</code>), not collapsed into one:
       three purchases added on two branches stay three purchases, never merged into one or silently dropped to two.</p>
 
     <h2 id="repair">3. Repair edges: never point at nothing</h2>
     <p>After nodes and relationships are merged independently, some relationship might now point at a node that
-      didn't survive — deleted on the other branch, say. Graft drops that edge and records a note
+      didn't survive: deleted on the other branch, say. Graft drops that edge and records a note
       (<code>"edge to deleted node dropped"</code>); it's never left dangling, and it's never silently kept as if
       nothing happened. A relationship created against the <em>old</em> element of a node that was replaced (not
       just edited) becomes its own conflict, <code>edge to replaced node</code>, with <code>keep</code> or
-      <code>drop</code> as the choices — because whether to re-point it at the surviving node or discard it is a
+      <code>drop</code> as the choices, because whether to re-point it at the surviving node or discard it is a
       real decision, not something Graft infers.</p>
 
     <h2 id="model">4. Apply the memory model: chronology and duplicate questions</h2>
-    <p>Steps 1–3 are generic — they work on any schema. Step 4 is where a <code>Model</code>'s own resolver runs,
+    <p>Steps 1–3 are generic: they work on any schema. Step 4 is where a <code>Model</code>'s own resolver runs,
       if one is configured. Relate's agent-memory model ships with one
       (<a href="https://github.com/rahulkaushal04/relate-graft/blob/main/src/graft/models/memory.py"><code>models/memory.py</code></a>):
       it does two things, both only on the slots the merge actually touched.</p>
 
     <h3>Rebuild the correction chain in time order</h3>
     <p>A <code>Fact</code> answers a <code>slot</code> (a question, like <code>relate/release-reviewer</code>). A
-      correction never deletes the old fact — it links to it with <code>SUPERSEDES</code> and closes it
+      correction never deletes the old fact. It links to it with <code>SUPERSEDES</code> and closes it
       (<code>validTo</code>, <code>closedAt</code>). When a merge touches a slot, Graft throws away whatever
       <code>SUPERSEDES</code> edges existed on either branch and rebuilds the <em>whole</em> chain from scratch,
-      sorted by each fact's own <code>recordedAt</code> — exactly what one agent would have written if it had seen
+      sorted by each fact's own <code>recordedAt</code>: exactly what one agent would have written if it had seen
       every session, from both branches, in the order they actually happened. This is why two branches that each
       corrected the same slot don't need a person to pick a winner: time order already answers it.</p>
 
     <h3>Find the same question under two names</h3>
     <p>Two branches can each be internally consistent and still disagree at the memory level, if they file the
-      same answer under two different slot names. Structure alone can't see this — it has to be found by
+      same answer under two different slot names. Structure alone can't see this. It has to be found by
       <em>meaning</em>. For every new fact on <code>theirs</code>, Graft runs Relate's vector <code>SEARCH</code>
       against <code>ours</code>'s <code>Fact.embedding</code> index. A hit scoring <strong>0.95 or higher</strong>
       (Relate's cosine score is <code>(1 + cos) / 2</code>; the threshold is <code>SAME_QUESTION</code> in
-      <code>models/memory.py</code> — tune it for your own embedding model) becomes a <code>same question</code>
+      <code>models/memory.py</code>, tune it for your own embedding model) becomes a <code>same question</code>
       conflict. Graft never merges on the score alone: it only ever <em>asks</em>. If the store has no vector index
-      on <code>Fact.embedding</code>, this check is skipped, with a note saying so — not silently.</p>
+      on <code>Fact.embedding</code>, this check is skipped, with a note saying so, not silently.</p>
 
     <h2 id="rules">5. Check the rules</h2>
     <p>A model's invariants are plain Cypher, each one a query that returns a single <code>bad</code> count
@@ -123,22 +126,22 @@
       just runs them and keeps the ones that aren't zero). Relate's agent-memory model has four:</p>
     <table>
       <tr><th>Invariant</th><th>Why it can break even when structure merges "cleanly"</th></tr>
-      <tr><td>One current fact per slot</td><td>Two branches that each write the <em>first</em> fact into an empty slot both look like a clean add — but now the slot has two current answers</td></tr>
-      <tr><td>A fact is superseded at most once</td><td>Catches a resolver bug, not a user mistake — this is the one invariant that's really a test on Graft itself</td></tr>
+      <tr><td>One current fact per slot</td><td>Two branches that each write the <em>first</em> fact into an empty slot both look like a clean add, but now the slot has two current answers</td></tr>
+      <tr><td>A fact is superseded at most once</td><td>Catches a resolver bug, not a user mistake: this is the one invariant that's really a test on Graft itself</td></tr>
       <tr><td>Every fact has provenance (a <code>FROM</code> edge to an episode)</td><td>Would only break if an edge-repair step dropped it, which would also be noted separately</td></tr>
       <tr><td><code>SUPERSEDES</code> is acyclic</td><td>Guards the chain rebuild in step 4 against ever looping</td></tr>
     </table>
     <p>The first row is the one that matters in practice: in the benchmark on
-      <a href="../README.md#results">the README</a>, 73 of 150 agent-memory scenarios hit exactly this — two
+      <a href="../README.md#results">the README</a>, 73 of 150 agent-memory scenarios hit exactly this: two
       branches write into the same slot, and the merge structure alone is clean. Only the rule check in this step
-      catches them. A merge that violates a rule is never written — it's reported the same way a conflict is.</p>
+      catches them. A merge that violates a rule is never written. It's reported the same way a conflict is.</p>
 
     <h2 id="write">6. Write or stop</h2>
     <p>If every conflict is settled and every rule holds, Graft writes a <em>fresh</em> store through Relate
-      (<code>write()</code> in <code>store.py</code>) — never by patching files. The schema is the union of all
+      (<code>write()</code> in <code>store.py</code>), never by patching files. The schema is the union of all
       three versions' constraints and indexes, so an index one branch added survives. The new store is staged in
       git (or, inside the Python API, just returned to you to write wherever you like).</p>
-    <p>If not, Graft lists every open conflict with its id, kind, and choices, and stops — it never writes a
+    <p>If not, Graft lists every open conflict with its id, kind, and choices, and stops. It never writes a
       store it isn't sure is correct. Settle conflicts with <code>--choose ID=CHOICE</code> (or the MCP
       <code>graft_resolve</code> tool) and it re-runs from the same inputs with those decisions applied.</p>
 
@@ -146,7 +149,7 @@
       <span class="k">Try it on data you write yourself</span>
       Every rule above is generic except step 4's two chronology/dedup behaviors, which are specific to Relate's
       agent-memory model. <a href="test-your-own-data.html">Test your own data</a> shows what steps 1–3 and 5–6
-      look like on a schema that has no model at all — and how to write one if you need step 4's behavior for
+      look like on a schema that has no model at all, and how to write one if you need step 4's behavior for
       your own schema.
     </div>
 

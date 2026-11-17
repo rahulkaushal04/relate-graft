@@ -114,3 +114,36 @@ footer.page { max-width: 1280px; margin: 0 auto; padding: 24px; color: var(--fai
   nav.side { position: static; max-height: none; border-bottom: 1px solid var(--border); padding-bottom: 16px; margin-bottom: 8px; }
   nav.side .group { margin-bottom: 14px; }
 }
+
+/* Animated walkthrough (walkthrough.html) */
+.merge-fig { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); padding: 20px 20px 8px; margin: 28px 0; }
+.fig-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; gap: 12px; }
+.fig-tag { font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--faint); white-space: nowrap; }
+.fig-title { font-size: 13px; color: var(--muted); text-align: right; }
+.merge-fig svg { display: block; width: 100%; height: auto; margin: 0 auto; max-width: 600px; }
+
+.reveal { opacity: 0; transform: translateY(6px); transition: opacity .45s ease, transform .45s ease; }
+.reveal.show { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .reveal { transition: none; }
+}
+
+.walk-rail { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 4px; }
+.walk-dot { width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--border); background: var(--surface); color: var(--muted); font: 600 12px var(--mono); cursor: pointer; }
+.walk-dot:hover { border-color: var(--control); }
+.walk-dot[aria-current="step"] { border-color: var(--graft); color: var(--graft); }
+
+.walk-readout { margin: 14px 0; min-height: 90px; }
+.walk-state { margin: 0 0 8px; color: var(--text); font-size: 14.5px; max-width: none; }
+.walk-term pre { margin: 0; }
+
+.walk-nav { display: flex; align-items: center; gap: 14px; padding: 12px 0 18px; border-top: 1px solid var(--rule); margin-top: 4px; }
+.walk-btn { font: 14px var(--font); padding: 7px 14px; border-radius: var(--radius-s); border: 1px solid var(--border); background: var(--raised); color: var(--text); cursor: pointer; }
+.walk-btn:hover:not(:disabled) { border-color: var(--control); }
+.walk-btn:disabled { opacity: 0.4; cursor: default; }
+.walk-hint { font-size: 12.5px; color: var(--faint); margin-left: auto; }
+
+@media (max-width: 560px) {
+  .fig-head { flex-direction: column; gap: 2px; }
+  .fig-title { text-align: left; }
+}

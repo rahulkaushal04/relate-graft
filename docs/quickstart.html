@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Quickstart — Graft docs</title>
+<title>Quickstart: Graft docs</title>
 <meta name="description" content="Install Graft, build a small Relate store with two branches, and resolve your first real conflict.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke-width='9' stroke-linecap='round'%3E%3Cpath d='M60 20C60 40 28 40 28 60C28 80 60 80 60 100' stroke='%232f70bb'/%3E%3Cpath d='M60 20C60 40 92 40 92 60C92 80 60 80 60 100' stroke='%23a86f0c'/%3E%3C/g%3E%3Ccircle cx='60' cy='100' r='14' fill='%231e7b4f'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -30,7 +30,10 @@
       <li><a href="index.html">Overview</a></li>
       <li><a href="quickstart.html" aria-current="page">Quickstart</a></li>
     </ul></div>
-    <div class="group"><h3>How it works</h3><ul><li><a href="concepts.html">Concepts</a></li></ul></div>
+    <div class="group"><h3>How it works</h3><ul>
+      <li><a href="concepts.html">Concepts</a></li>
+      <li><a href="walkthrough.html">Watch it merge</a></li>
+    </ul></div>
     <div class="group"><h3>Examples</h3><ul><li><a href="use-cases.html">Real-world scenarios</a></li></ul></div>
     <div class="group"><h3>Your own data</h3><ul><li><a href="test-your-own-data.html">Test your own data</a></li></ul></div>
     <div class="group"><h3>Reference</h3><ul><li><a href="reference.html">CLI, MCP &amp; API</a></li></ul></div>
@@ -39,13 +42,13 @@
     <p class="crumb">Docs / Get started</p>
     <h1>Quickstart</h1>
     <p class="lede">By the end of this page you'll have installed Graft, built a tiny Relate store, put it on two
-      git branches that each learn something different, and watched Graft merge them — then disagree on purpose,
+      git branches that each learn something different, and watched Graft merge them, then disagree on purpose,
       so you see a real conflict resolved. About ten minutes.</p>
 
     <h2 id="prerequisites">Prerequisites</h2>
     <ul>
       <li>Python 3.10 or newer, and git.</li>
-      <li><a href="https://docs.astral.sh/uv/">uv</a> (recommended) — or plain <code>pip</code>, shown below.</li>
+      <li><a href="https://docs.astral.sh/uv/">uv</a> (recommended), or plain <code>pip</code>, shown below.</li>
     </ul>
 
     <ol class="steps">
@@ -57,11 +60,11 @@ source .venv/bin/activate   # puts `python` and `graft` on PATH for the rest of 
         <p>No uv? Use Python directly, then activate the same way:</p>
         <pre><code>python3 -m venv .venv &amp;&amp; .venv/bin/pip install -U pip &amp;&amp; .venv/bin/pip install -e '.[dev]'
 source .venv/bin/activate</code></pre>
-        <div class="callout note"><span class="k">Check it worked</span><code>graft --help</code> should print the command list. Keep this shell active — every command below assumes it.</div>
+        <div class="callout note"><span class="k">Check it worked</span><code>graft --help</code> should print the command list. Keep this shell active: every command below assumes it.</div>
         <p>Now make a separate scratch folder for the store you're about to build, with the git repo in its own
           <code>repo/</code> subfolder. That matters: keep the helper scripts <em>outside</em> the git repo, or
           <code>git add -A</code> below will commit them into the store's own history, and they'll vanish on
-          branches you haven't run them on yet — a real way to confuse yourself with Graft's test scripts too.</p>
+          branches you haven't run them on yet. It's a real way to confuse yourself with Graft's test scripts too.</p>
         <pre><code>cd .. &amp;&amp; mkdir -p graft-quickstart/repo &amp;&amp; cd graft-quickstart</code></pre>
       </li>
       <li>
@@ -74,7 +77,7 @@ run("memory", memory_base())   # Relate's agent-memory model: a few people, two 
         <pre><code>cd repo
 python ../build.py
 graft check memory          # "memory model: all invariants hold"</code></pre>
-        <p>Now put it under git and tell git never to diff its files as text — that's what makes merging it
+        <p>Now put it under git and tell git never to diff its files as text: that's what makes merging it
           Graft's job, not git's:</p>
         <pre><code>git init -q -b main
 git add -A &amp;&amp; git -c user.email=you@example.com -c user.name=you commit -qm "memory"
@@ -84,7 +87,7 @@ git add -A &amp;&amp; git -c user.email=you@example.com -c user.name=you commit 
       <li>
         <h2 id="branch">Branch it two ways</h2>
         <p>Two branches, each learning something the other doesn't know about. Save this as <code>../learn.py</code>
-          (again, next to <code>repo/</code>) — it takes the branch's own fact as arguments, so the same file does
+          (again, next to <code>repo/</code>): it takes the branch's own fact as arguments, so the same file does
           both branches:</p>
         <pre><code>import sys
 from graft.testing import fact, run
@@ -103,7 +106,7 @@ git add -A &amp;&amp; git -c user.email=you@example.com -c user.name=you commit 
         <h2 id="merge">Merge them</h2>
         <pre><code>git checkout -q agent-a
 git merge --no-edit agent-b</code></pre>
-        <p>git stops — it cannot merge two versions of a binary-marked file:</p>
+        <p>git stops. It cannot merge two versions of a binary-marked file:</p>
         <pre><code>warning: Cannot merge binary files: memory/graph.json (HEAD vs. agent-b)
 Auto-merging memory/graph.json
 CONFLICT (content): Merge conflict in memory/graph.json
@@ -116,13 +119,13 @@ git -c user.email=you@example.com -c user.name=you commit -qm "merge agent-b"</c
   Rebuilt the correction chain of docs/owner (1 fact) in time order.
   Rebuilt the correction chain of relate/triage (2 facts) in time order.</code></pre>
         <p>Both facts survived. <code>relate/triage</code> shows a 2-fact chain because the base memory already had
-          an answer there (from Relate's own agent-memory guide) that agent B's fact now supersedes — and that's
+          an answer there (from Relate's own agent-memory guide) that agent B's fact now supersedes. That's
           still not a conflict, because only one branch touched it. That's the uninteresting case, and Graft
           handles it without asking you anything.</p>
       </li>
       <li>
         <h2 id="disagree">Make it actually disagree</h2>
-        <p>Branch from here twice more, each correcting the <em>same</em> fact to a different value — a real
+        <p>Branch from here twice more, each correcting the <em>same</em> fact to a different value: a real
           disagreement this time. Save this as <code>../rename.py</code>:</p>
         <pre><code>import sys
 from graft.testing import fact, run
@@ -139,7 +142,7 @@ python ../rename.py "Ada Reyes" D 2026-04-04T09:00:00Z
 git add -A &amp;&amp; git -c user.email=you@example.com -c user.name=you commit -qm "agent-d"
 
 git checkout -q agent-c &amp;&amp; git merge --no-edit agent-d</code></pre>
-        <p>git stops the same way. This time Graft stops too — and tells you exactly why:</p>
+        <p>git stops the same way. This time Graft stops too, and tells you exactly why:</p>
         <pre><code>graft resolve memory</code></pre>
         <pre><code>graft: Relate store memory NOT merged automatically: 1 conflict(s), 0 invariant violation(s).
   - conflict 26ed62f04f: property on ['Entity', 'ada'] name (choices: ours, theirs)
@@ -147,7 +150,7 @@ git checkout -q agent-c &amp;&amp; git merge --no-edit agent-d</code></pre>
   (for example the episodes behind a fact); graft_resolve(conflict_id, choice) records a decision and re-runs the
   merge. Do not edit the store's files by hand.</code></pre>
         <p>The id is stable but derived from the conflict's own content, so yours will differ slightly if you typed
-          anything differently above — use the one Graft actually printed. Ask what each side's evidence is:</p>
+          anything differently above, so use the one Graft actually printed. Ask what each side's evidence is:</p>
         <pre><code>graft explain 26ed62f04f</code></pre>
         <pre><code>{
   "id": "26ed62f04f",
@@ -175,7 +178,7 @@ git checkout -q agent-c &amp;&amp; git merge --no-edit agent-d</code></pre>
     ]
   }
 }</code></pre>
-        <p>Each side added one new episode (the message it came from) and one new fact — that's the real evidence,
+        <p>Each side added one new episode (the message it came from) and one new fact. That's the real evidence,
           not a summary of it.</p>
         <p>Theirs is newer, so pick it:</p>
         <pre><code>graft resolve memory --choose 26ed62f04f=theirs
@@ -188,15 +191,15 @@ git -c user.email=you@example.com -c user.name=you commit -qm "merge agent-d"</c
     </ol>
 
     <h2 id="built">What you built</h2>
-    <p>A real Relate store, on real git branches, merged by Graft twice — once with no real disagreement (everything
+    <p>A real Relate store, on real git branches, merged by Graft twice: once with no real disagreement (everything
       kept automatically) and once with a genuine conflict (Graft stopped, showed you the evidence from both
-      branches, and recorded your decision). Every command and every line of output above is real — copied from
+      branches, and recorded your decision). Every command and every line of output above is real, copied from
       actually running this page, not written from memory.</p>
 
     <div class="callout tip">
       <span class="k">Next</span>
       Read <a href="concepts.html">How Graft works</a> for why step 5 (checking the rules) matters even when
-      structure alone says a merge is "clean" — or skip straight to
+      structure alone says a merge is "clean", or skip straight to
       <a href="test-your-own-data.html">Test your own data</a> to run Graft against a schema you write yourself.
     </div>
 

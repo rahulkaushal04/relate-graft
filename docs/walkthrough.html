@@ -1,0 +1,732 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Watch it merge: Graft docs</title>
+<meta name="description" content="Five real scenarios from the quickstart and the use-cases page, animated step by step: the real git commands, the real graph, the real evidence and the real resolution.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke-width='9' stroke-linecap='round'%3E%3Cpath d='M60 20C60 40 28 40 28 60C28 80 60 80 60 100' stroke='%232f70bb'/%3E%3Cpath d='M60 20C60 40 92 40 92 60C92 80 60 80 60 100' stroke='%23a86f0c'/%3E%3C/g%3E%3Ccircle cx='60' cy='100' r='14' fill='%231e7b4f'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body>
+<header class="bar">
+  <div class="bar-in">
+    <a class="mark" href="index.html">
+      <svg viewBox="0 0 120 120" aria-hidden="true"><g fill="none" stroke-width="9" stroke-linecap="round"><path d="M60 20C60 40 28 40 28 60C28 80 60 80 60 100" stroke="var(--ours)"/><path d="M60 20C60 40 92 40 92 60C92 80 60 80 60 100" stroke="var(--theirs)"/></g><circle cx="60" cy="20" r="11" fill="var(--faint)"/><circle cx="60" cy="100" r="14" fill="var(--graft)"/></svg>
+      Graft <span class="tag">docs</span>
+    </a>
+    <nav class="bar-links">
+      <a href="https://github.com/rahulkaushal04/relate-graft">GitHub</a>
+      <a href="../README.md">README</a>
+    </nav>
+  </div>
+</header>
+<div class="layout">
+  <nav class="side" aria-label="Docs">
+    <div class="group"><h3>Get started</h3><ul>
+      <li><a href="index.html">Overview</a></li>
+      <li><a href="quickstart.html">Quickstart</a></li>
+    </ul></div>
+    <div class="group"><h3>How it works</h3><ul>
+      <li><a href="concepts.html">Concepts</a></li>
+      <li><a href="walkthrough.html" aria-current="page">Watch it merge</a></li>
+    </ul></div>
+    <div class="group"><h3>Examples</h3><ul><li><a href="use-cases.html">Real-world scenarios</a></li></ul></div>
+    <div class="group"><h3>Your own data</h3><ul><li><a href="test-your-own-data.html">Test your own data</a></li></ul></div>
+    <div class="group"><h3>Reference</h3><ul><li><a href="reference.html">CLI, MCP &amp; API</a></li></ul></div>
+  </nav>
+  <main class="content">
+    <p class="crumb">Docs / How it works</p>
+    <h1>Watch it merge</h1>
+    <p class="lede">Five of the real scenarios from the <a href="quickstart.html">quickstart</a> and
+      <a href="use-cases.html">real-world scenarios</a>, played back one step at a time so you can see the graph
+      change, not just read a transcript. Every id, value, timestamp and line of output below was actually run.
+      Nothing here is staged for the animation.</p>
+
+    <h2 id="walk">Step by step</h2>
+
+    <h3 id="fig-1">Figure 1: The Ada conflict</h3>
+    <p>From the quickstart's <a href="quickstart.html#disagree">"make it actually disagree"</a> section: two
+      branches correct the same property to two different values.</p>
+    <div class="merge-fig" id="fig1" tabindex="0">
+      <div class="fig-head"><span class="fig-tag">Figure 1</span><span class="fig-title">One Entity, two corrections, one conflict</span></div>
+
+      <svg viewBox="0 0 700 410" role="img" aria-labelledby="fig1-title">
+        <title id="fig1-title">Two git branches each correct Entity ada's name to a different value. Graft matches the entity, compares the property, and resolves the conflict by time order.</title>
+
+        <g>
+          <rect x="270" y="16" width="160" height="46" rx="8" fill="var(--raised)" stroke="var(--border)"/>
+          <rect x="270" y="16" width="4" height="46" fill="var(--faint)"/>
+          <text x="350" y="36" text-anchor="middle" font-family="var(--font)" font-weight="600" font-size="13" fill="var(--text)">Entity ada</text>
+          <text x="350" y="52" text-anchor="middle" font-family="var(--mono)" font-size="11" fill="var(--muted)">name: &quot;Ada&quot;</text>
+        </g>
+
+        <g class="reveal" data-step="1">
+          <path d="M350,62 L160,96" fill="none" stroke="var(--ours)" stroke-width="2"/>
+          <text x="160" y="90" text-anchor="middle" font-family="var(--font)" font-weight="600" font-size="11.5" fill="var(--ours)">agent-c · ours</text>
+          <rect x="65" y="100" width="190" height="44" rx="7" fill="var(--surface)" stroke="var(--border)"/>
+          <rect x="65" y="100" width="4" height="44" fill="var(--ours)"/>
+          <text x="80" y="118" font-family="var(--font)" font-weight="600" font-size="12" fill="var(--text)">C-e1 · episode</text>
+          <text x="80" y="134" font-family="var(--mono)" font-size="10.5" fill="var(--muted)">2026-04-03 · message</text>
+          <path d="M160,144 L160,152" stroke="var(--border)" stroke-width="2"/>
+          <rect class="fact-card" x="65" y="152" width="190" height="60" rx="7" fill="var(--surface)" stroke="var(--border)"/>
+          <rect x="65" y="152" width="4" height="60" fill="var(--ours)"/>
+          <text x="80" y="170" font-family="var(--font)" font-weight="600" font-size="12" fill="var(--text)">C-f1 · fact</text>
+          <text x="80" y="186" font-family="var(--mono)" font-size="10.5" fill="var(--muted)">people/ada/name</text>
+          <text x="80" y="203" font-family="var(--font)" font-style="italic" font-size="11.5" fill="var(--text)">&#8594; &quot;Ada R.&quot;</text>
+        </g>
+
+        <g class="reveal" data-step="2">
+          <path d="M350,62 L540,96" fill="none" stroke="var(--theirs)" stroke-width="2"/>
+          <text x="540" y="90" text-anchor="middle" font-family="var(--font)" font-weight="600" font-size="11.5" fill="var(--theirs)">agent-d · theirs</text>
+          <rect x="445" y="100" width="190" height="44" rx="7" fill="var(--surface)" stroke="var(--border)"/>
+          <rect x="445" y="100" width="4" height="44" fill="var(--theirs)"/>
+          <text x="460" y="118" font-family="var(--font)" font-weight="600" font-size="12" fill="var(--text)">D-e1 · episode</text>
+          <text x="460" y="134" font-family="var(--mono)" font-size="10.5" fill="var(--muted)">2026-04-04 · message</text>
+          <path d="M540,144 L540,152" stroke="var(--border)" stroke-width="2"/>
+          <rect class="fact-card" x="445" y="152" width="190" height="60" rx="7" fill="var(--surface)" stroke="var(--border)"/>
+          <rect x="445" y="152" width="4" height="60" fill="var(--theirs)"/>
+          <text x="460" y="170" font-family="var(--font)" font-weight="600" font-size="12" fill="var(--text)">D-f1 · fact</text>
+          <text x="460" y="186" font-family="var(--mono)" font-size="10.5" fill="var(--muted)">people/ada/name</text>
+          <text x="460" y="203" font-family="var(--font)" font-style="italic" font-size="11.5" fill="var(--text)">&#8594; &quot;Ada Reyes&quot;</text>
+        </g>
+
+        <g class="reveal" data-step="3">
+          <path class="conv-ours" d="M160,212 L350,256" fill="none" stroke="var(--ours)" stroke-width="2" stroke-dasharray="5 4"/>
+          <path class="conv-theirs" d="M540,212 L350,256" fill="none" stroke="var(--theirs)" stroke-width="2" stroke-dasharray="5 4"/>
+          <circle class="ring" cx="350" cy="256" r="22" fill="var(--surface)" stroke="var(--control)" stroke-width="2.5"/>
+          <text class="ring-label" x="350" y="260" text-anchor="middle" font-family="var(--mono)" font-size="13" font-weight="600" fill="var(--muted)">?</text>
+        </g>
+
+        <g class="reveal value-labels" data-step="4">
+          <text class="label-ours-val" x="320" y="260" text-anchor="end" font-family="var(--mono)" font-size="11.5" fill="var(--ours)">&quot;Ada R.&quot;</text>
+          <text class="label-theirs-val" x="380" y="260" text-anchor="start" font-family="var(--mono)" font-size="11.5" fill="var(--theirs)">&quot;Ada Reyes&quot;</text>
+        </g>
+
+        <g class="reveal final-group" data-step="6">
+          <path stroke="var(--graft)" stroke-width="2" d="M350,278 L350,310"/>
+          <rect x="260" y="310" width="180" height="70" rx="8" fill="var(--raised)" stroke="var(--border)"/>
+          <rect x="260" y="310" width="4" height="70" fill="var(--graft)"/>
+          <text x="350" y="330" text-anchor="middle" font-family="var(--font)" font-weight="600" font-size="13" fill="var(--text)">memory</text>
+          <text class="final-name" x="350" y="347" text-anchor="middle" font-family="var(--mono)" font-size="11" fill="var(--muted)"></text>
+          <text class="final-status" x="350" y="364" text-anchor="middle" font-family="var(--mono)" font-size="10" fill="var(--graft)"></text>
+        </g>
+      </svg>
+
+      <div class="walk-rail" role="tablist" aria-label="Steps">
+        <button class="walk-dot" data-goto="0" aria-label="Step 1: Base">1</button>
+        <button class="walk-dot" data-goto="1" aria-label="Step 2: Branch agent-c">2</button>
+        <button class="walk-dot" data-goto="2" aria-label="Step 3: Branch agent-d">3</button>
+        <button class="walk-dot" data-goto="3" aria-label="Step 4: git merge">4</button>
+        <button class="walk-dot" data-goto="4" aria-label="Step 5: graft resolve stops">5</button>
+        <button class="walk-dot" data-goto="5" aria-label="Step 6: graft explain">6</button>
+        <button class="walk-dot" data-goto="6" aria-label="Step 7: decision applied">7</button>
+        <button class="walk-dot" data-goto="7" aria-label="Step 8: graft check">8</button>
+      </div>
+      <div class="walk-readout">
+        <p class="walk-state"></p>
+        <div class="walk-term"><pre><code class="walk-term-code"></code></pre></div>
+      </div>
+      <div class="walk-nav">
+        <button class="walk-btn walk-prev">← Prev</button>
+        <button class="walk-btn walk-next">Next →</button>
+        <span class="walk-hint">← → to step, or click a number</span>
+      </div>
+    </div>
+
+    <h3 id="fig-2">Figure 2: Two different questions</h3>
+    <p>From <a href="use-cases.html#s1">use-cases scenario 1</a>: two branches correct two <em>different</em>
+      slots in one memory. This is the common case: nothing here needs a decision.</p>
+    <div class="merge-fig" id="fig2" tabindex="0">
+      <div class="fig-head"><span class="fig-tag">Figure 2</span><span class="fig-title">Different slots, no conflict</span></div>
+
+      <svg viewBox="0 0 700 420" role="img" aria-labelledby="fig2-title">
+        <title id="fig2-title">Two branches correct two different slots in one memory. Nothing they changed overlaps, so Graft merges it with zero conflicts.</title>
+
+        <g>
+          <rect x="260" y="16" width="180" height="46" rx="8" fill="var(--raised)" stroke="var(--border)"/>
+          <rect x="260" y="16" width="4" height="46" fill="var(--faint)"/>
+          <text x="350" y="36" text-anchor="middle" font-family="var(--font)" font-weight="600" font-size="13" fill="var(--text)">memory</text>
+          <text x="350" y="52" text-anchor="middle" font-family="var(--mono)" font-size="10.5" fill="var(--muted)">2 facts already answered</text>
+        </g>
+
+        <g class="reveal" data-step="1">
+          <path d="M350,62 L160,96" fill="none" stroke="var(--ours)" stroke-width="2"/>
+          <text x="160" y="90" text-anchor="middle" font-family="var(--font)" font-weight="600" font-size="11.5" fill="var(--ours)">agent-a · ours</text>
+          <rect x="65" y="100" width="190" height="44" rx="7" fill="var(--surface)" stroke="var(--border)"/>
+          <rect x="65" y="100" width="4" height="44" fill="var(--ours)"/>
+          <text x="80" y="118" font-family="var(--font)" font-weight="600" font-size="12" fill="var(--text)">a-e1 · episode</text>
+          <text x="80" y="134" font-family="var(--mono)" font-size="10.5" fill="var(--muted)">2026-03-10 · message</text>
+          <path d="M160,144 L160,152" stroke="var(--border)" stroke-width="2"/>
+          <rect x="65" y="152" width="190" height="62" rx="7" fill="var(--surface)" stroke="var(--border)"/>
+          <rect x="65" y="152" width="4" height="62" fill="var(--ours)"/>
+          <text x="80" y="170" font-family="var(--font)" font-weight="600" font-size="12" fill="var(--text)">a-f1 · fact</text>
+          <text x="80" y="186" font-family="var(--mono)" font-size="10.5" fill="var(--muted)">docs/owner (new slot)</text>
+          <text x="80" y="204" font-family="var(--font)" font-style="italic" font-size="11" fill="var(--text)">&#8594; &quot;Ada owns the docs.&quot;</text>
+        </g>
+
+        <g class="reveal" data-step="2">
+          <path d="M350,62 L540,96" fill="none" stroke="var(--theirs)" stroke-width="2"/>
+          <text x="540" y="90" text-anchor="middle" font-family="var(--font)" font-weight="600" font-size="11.5" fill="var(--theirs)">agent-b · theirs</text>
+          <rect x="445" y="100" width="190" height="44" rx="7" fill="var(--surface)" stroke="var(--border)"/>
+          <rect x="445" y="100" width="4" height="44" fill="var(--theirs)"/>
+          <text x="460" y="118" font-family="var(--font)" font-weight="600" font-size="12" fill="var(--text)">b-e1 · episode</text>
+          <text x="460" y="134" font-family="var(--mono)" font-size="10.5" fill="var(--muted)">2026-03-11 · +entity kim</text>
+          <path d="M540,144 L540,152" stroke="var(--border)" stroke-width="2"/>
+          <rect x="445" y="152" width="190" height="62" rx="7" fill="var(--surface)" stroke="var(--border)"/>
+          <rect x="445" y="152" width="4" height="62" fill="var(--theirs)"/>
+          <text x="460" y="170" font-family="var(--font)" font-weight="600" font-size="12" fill="var(--text)">b-f1 · fact</text>
+          <text x="460" y="186" font-family="var(--mono)" font-size="10.5" fill="var(--muted)">relate/triage (supersedes Noor)</text>
+          <text x="460" y="204" font-family="var(--font)" font-style="italic" font-size="11" fill="var(--text)">&#8594; &quot;Kim triages issues.&quot;</text>
+        </g>
+
+        <g class="reveal" data-step="3">
+          <path d="M160,214 L350,258" fill="none" stroke="var(--ours)" stroke-width="2" stroke-dasharray="5 4"/>
+          <path d="M540,214 L350,258" fill="none" stroke="var(--theirs)" stroke-width="2" stroke-dasharray="5 4"/>
+          <circle class="ring" cx="350" cy="258" r="20" fill="var(--surface)" stroke="var(--control)" stroke-width="2.5"/>
+          <text class="ring-label" x="350" y="263" text-anchor="middle" font-family="var(--mono)" font-size="15" font-weight="600" fill="var(--muted)">&#8230;</text>
+        </g>
+
+        <g class="reveal final-group" data-step="4">
+          <path stroke="var(--graft)" stroke-width="2" d="M350,278 L350,312"/>
+          <rect x="235" y="312" width="230" height="94" rx="8" fill="var(--raised)" stroke="var(--border)"/>
+          <rect x="235" y="312" width="4" height="94" fill="var(--graft)"/>
+          <text x="350" y="330" text-anchor="middle" font-family="var(--font)" font-weight="600" font-size="13" fill="var(--text)">memory</text>
+          <text x="350" y="346" text-anchor="middle" font-family="var(--mono)" font-size="10" fill="var(--muted)">release-reviewer: Grace (untouched)</text>
+          <text x="350" y="360" text-anchor="middle" font-family="var(--mono)" font-size="10" fill="var(--text)">triage: Kim</text>
+          <text x="350" y="374" text-anchor="middle" font-family="var(--mono)" font-size="10" fill="var(--text)">docs/owner: Ada</text>
+          <text class="final-status" x="350" y="392" text-anchor="middle" font-family="var(--mono)" font-size="10" fill="var(--graft)"></text>
+        </g>
+      </svg>
+
+      <div class="walk-rail" role="tablist" aria-label="Steps">
+        <button class="walk-dot" data-goto="0" aria-label="Step 1: Base">1</button>
+        <button class="walk-dot" data-goto="1" aria-label="Step 2: Branch agent-a">2</button>
+        <button class="walk-dot" data-goto="2" aria-label="Step 3: Branch agent-b">3</button>
+        <button class="walk-dot" data-goto="3" aria-label="Step 4: git merge">4</button>
+        <button class="walk-dot" data-goto="4" aria-label="Step 5: graft resolve">5</button>
+        <button class="walk-dot" data-goto="5" aria-label="Step 6: graft check">6</button>
+      </div>
+      <div class="walk-readout">
+        <p class="walk-state"></p>
+        <div class="walk-term"><pre><code class="walk-term-code"></code></pre></div>
+      </div>
+      <div class="walk-nav">
+        <button class="walk-btn walk-prev">← Prev</button>
+        <button class="walk-btn walk-next">Next →</button>
+        <span class="walk-hint">← → to step, or click a number</span>
+      </div>
+    </div>
+
+    <h3 id="fig-3">Figure 3: A GDPR deletion races a new fact</h3>
+    <p>From <a href="use-cases.html#s7">use-cases scenario 7</a>: one branch deletes a person (a privacy request);
+      the other, unaware, learns something new about her. The deletion wins, but the new fact survives. This is
+      the one scenario on this page that exercises the pipeline's <a href="concepts.html#repair">Repair edges</a>
+      step.</p>
+    <div class="merge-fig" id="fig3" tabindex="0">
+      <div class="fig-head"><span class="fig-tag">Figure 3</span><span class="fig-title">A delete beats a concurrent edit</span></div>
+
+      <svg viewBox="0 0 700 420" role="img" aria-labelledby="fig3-title">
+        <title id="fig3-title">One branch deletes Entity grace. The other adds a fact about her. The delete wins, and the edges that would re-create her are dropped and reported.</title>
+
+        <g>
+          <rect x="270" y="16" width="160" height="46" rx="8" fill="var(--raised)" stroke="var(--border)"/>
+          <rect x="270" y="16" width="4" height="46" fill="var(--faint)"/>
+          <text x="350" y="36" text-anchor="middle" font-family="var(--font)" font-weight="600" font-size="13" fill="var(--text)">Entity grace</text>
+          <text x="350" y="52" text-anchor="middle" font-family="var(--mono)" font-size="11" fill="var(--muted)">exists in base</text>
+        </g>
+
+        <g class="reveal" data-step="1">
+          <path d="M350,62 L160,96" fill="none" stroke="var(--ours)" stroke-width="2"/>
+          <text x="160" y="90" text-anchor="middle" font-family="var(--font)" font-weight="600" font-size="11.5" fill="var(--ours)">agent-a · ours</text>
+          <rect x="65" y="100" width="190" height="112" rx="7" fill="var(--surface)" stroke="var(--border)"/>
+          <rect x="65" y="100" width="4" height="112" fill="var(--ours)"/>
+          <text x="80" y="124" font-family="var(--font)" font-weight="600" font-size="12" fill="var(--text)">&#10005; DETACH DELETE</text>
+          <text x="80" y="140" font-family="var(--mono)" font-size="10.5" fill="var(--muted)">Entity grace</text>
+          <text x="80" y="164" font-family="var(--font)" font-style="italic" font-size="10.5" fill="var(--text)">GDPR deletion</text>
+          <text x="80" y="178" font-family="var(--font)" font-style="italic" font-size="10.5" fill="var(--text)">request</text>
+        </g>
+
+        <g class="reveal" data-step="2">
+          <path d="M350,62 L540,96" fill="none" stroke="var(--theirs)" stroke-width="2"/>
+          <text x="540" y="90" text-anchor="middle" font-family="var(--font)" font-weight="600" font-size="11.5" fill="var(--theirs)">agent-b · theirs</text>
+          <rect x="445" y="100" width="190" height="44" rx="7" fill="var(--surface)" stroke="var(--border)"/>
+          <rect x="445" y="100" width="4" height="44" fill="var(--theirs)"/>
+          <text x="460" y="118" font-family="var(--font)" font-weight="600" font-size="12" fill="var(--text)">b-e1 · episode</text>
+          <text x="460" y="134" font-family="var(--mono)" font-size="10.5" fill="var(--muted)">2026-03-11 · message</text>
+          <path d="M540,144 L540,152" stroke="var(--border)" stroke-width="2"/>
+          <rect x="445" y="152" width="190" height="60" rx="7" fill="var(--surface)" stroke="var(--border)"/>
+          <rect x="445" y="152" width="4" height="60" fill="var(--theirs)"/>
+          <text x="460" y="170" font-family="var(--font)" font-weight="600" font-size="12" fill="var(--text)">b-f1 · fact</text>
+          <text x="460" y="186" font-family="var(--mono)" font-size="10.5" fill="var(--muted)">grace/timezone (ABOUT grace)</text>
+          <text x="460" y="203" font-family="var(--font)" font-style="italic" font-size="11" fill="var(--text)">&#8594; &quot;...works from Lisbon.&quot;</text>
+        </g>
+
+        <g class="reveal" data-step="3">
+          <path d="M160,212 L350,258" fill="none" stroke="var(--ours)" stroke-width="2" stroke-dasharray="5 4"/>
+          <path d="M540,212 L350,258" fill="none" stroke="var(--theirs)" stroke-width="2" stroke-dasharray="5 4"/>
+          <circle class="ring" cx="350" cy="258" r="20" fill="var(--surface)" stroke="var(--control)" stroke-width="2.5"/>
+          <text class="ring-label" x="350" y="263" text-anchor="middle" font-family="var(--mono)" font-size="15" font-weight="600" fill="var(--muted)">&#8230;</text>
+        </g>
+
+        <g class="reveal drop-tags" data-step="4">
+          <text x="240" y="300" text-anchor="middle" font-family="var(--mono)" font-size="10" fill="var(--conflict)">&#10005; ABOUT &#8594; grace</text>
+          <text x="460" y="300" text-anchor="middle" font-family="var(--mono)" font-size="10" fill="var(--conflict)">&#10005; MENTIONS &#8594; grace</text>
+        </g>
+
+        <g class="reveal final-group" data-step="4">
+          <path stroke="var(--graft)" stroke-width="2" d="M350,278 L350,312"/>
+          <rect x="245" y="312" width="210" height="80" rx="8" fill="var(--raised)" stroke="var(--border)"/>
+          <rect x="245" y="312" width="4" height="80" fill="var(--graft)"/>
+          <text x="350" y="330" text-anchor="middle" font-family="var(--font)" font-weight="600" font-size="13" fill="var(--text)">memory</text>
+          <text x="350" y="347" text-anchor="middle" font-family="var(--mono)" font-size="10.5" fill="var(--muted)">grace: deleted (0 nodes)</text>
+          <text x="350" y="362" text-anchor="middle" font-family="var(--mono)" font-size="10.5" fill="var(--text)">b-f1 fact: survives</text>
+          <text class="final-status" x="350" y="380" text-anchor="middle" font-family="var(--mono)" font-size="10" fill="var(--graft)"></text>
+        </g>
+      </svg>
+
+      <div class="walk-rail" role="tablist" aria-label="Steps">
+        <button class="walk-dot" data-goto="0" aria-label="Step 1: Base">1</button>
+        <button class="walk-dot" data-goto="1" aria-label="Step 2: Branch agent-a">2</button>
+        <button class="walk-dot" data-goto="2" aria-label="Step 3: Branch agent-b">3</button>
+        <button class="walk-dot" data-goto="3" aria-label="Step 4: git merge">4</button>
+        <button class="walk-dot" data-goto="4" aria-label="Step 5: graft resolve">5</button>
+        <button class="walk-dot" data-goto="5" aria-label="Step 6: graft check">6</button>
+      </div>
+      <div class="walk-readout">
+        <p class="walk-state"></p>
+        <div class="walk-term"><pre><code class="walk-term-code"></code></pre></div>
+      </div>
+      <div class="walk-nav">
+        <button class="walk-btn walk-prev">← Prev</button>
+        <button class="walk-btn walk-next">Next →</button>
+        <span class="walk-hint">← → to step, or click a number</span>
+      </div>
+    </div>
+
+    <h3 id="fig-4">Figure 4: A regenerated ADR races a hand-edit</h3>
+    <p>From <a href="use-cases.html#s9">use-cases scenario 9</a>: a plain graph, no memory model. One branch
+      regenerates (deletes and re-creates) two ADR nodes; the other hand-edits one of the same two. That's a
+      different kind of conflict than Figure 1's: <code>replace/modify</code>, not <code>property</code>.</p>
+    <div class="merge-fig" id="fig4" tabindex="0">
+      <div class="fig-head"><span class="fig-tag">Figure 4</span><span class="fig-title">A node replaced on one side, modified on the other</span></div>
+
+      <svg viewBox="0 0 700 410" role="img" aria-labelledby="fig4-title">
+        <title id="fig4-title">One branch deletes and re-creates ADR 1 (a regeneration); the other edits its title directly. Graft reports a replace/modify conflict, never silently picking one.</title>
+
+        <g>
+          <rect x="270" y="16" width="160" height="46" rx="8" fill="var(--raised)" stroke="var(--border)"/>
+          <rect x="270" y="16" width="4" height="46" fill="var(--faint)"/>
+          <text x="350" y="36" text-anchor="middle" font-family="var(--font)" font-weight="600" font-size="13" fill="var(--text)">ADR 1</text>
+          <text x="350" y="52" text-anchor="middle" font-family="var(--mono)" font-size="11" fill="var(--muted)">title: &quot;Decision 1&quot;</text>
+        </g>
+
+        <g class="reveal" data-step="1">
+          <path d="M350,62 L160,96" fill="none" stroke="var(--ours)" stroke-width="2"/>
+          <text x="160" y="90" text-anchor="middle" font-family="var(--font)" font-weight="600" font-size="11.5" fill="var(--ours)">agent-a · ours</text>
+          <rect class="fact-card" x="65" y="100" width="190" height="60" rx="7" fill="var(--surface)" stroke="var(--border)"/>
+          <rect x="65" y="100" width="4" height="60" fill="var(--ours)"/>
+          <text x="80" y="118" font-family="var(--font)" font-weight="600" font-size="12" fill="var(--text)">&#8635; regenerate</text>
+          <text x="80" y="134" font-family="var(--mono)" font-size="10.5" fill="var(--muted)">delete + re-create</text>
+          <text x="80" y="150" font-family="var(--font)" font-style="italic" font-size="10.5" fill="var(--text)">&#8594; &quot;...regenerated&quot;</text>
+          <text x="160" y="178" text-anchor="middle" font-family="var(--font)" font-size="10" fill="var(--muted)">(also regenerates ADR 2,</text>
+          <text x="160" y="191" text-anchor="middle" font-family="var(--font)" font-size="10" fill="var(--muted)">untouched by theirs)</text>
+        </g>
+
+        <g class="reveal" data-step="2">
+          <path d="M350,62 L540,96" fill="none" stroke="var(--theirs)" stroke-width="2"/>
+          <text x="540" y="90" text-anchor="middle" font-family="var(--font)" font-weight="600" font-size="11.5" fill="var(--theirs)">agent-b · theirs</text>
+          <rect class="fact-card" x="445" y="100" width="190" height="60" rx="7" fill="var(--surface)" stroke="var(--border)"/>
+          <rect x="445" y="100" width="4" height="60" fill="var(--theirs)"/>
+          <text x="460" y="118" font-family="var(--font)" font-weight="600" font-size="12" fill="var(--text)">&#9998; hand-edit</text>
+          <text x="460" y="134" font-family="var(--mono)" font-size="10.5" fill="var(--muted)">SET a.title</text>
+          <text x="460" y="150" font-family="var(--font)" font-style="italic" font-size="10.5" fill="var(--text)">&#8594; &quot;...revised&quot;</text>
+        </g>
+
+        <g class="reveal" data-step="3">
+          <path class="conv-ours" d="M160,212 L350,256" fill="none" stroke="var(--ours)" stroke-width="2" stroke-dasharray="5 4"/>
+          <path class="conv-theirs" d="M540,212 L350,256" fill="none" stroke="var(--theirs)" stroke-width="2" stroke-dasharray="5 4"/>
+          <circle class="ring" cx="350" cy="256" r="22" fill="var(--surface)" stroke="var(--control)" stroke-width="2.5"/>
+          <text class="ring-label" x="350" y="260" text-anchor="middle" font-family="var(--mono)" font-size="13" font-weight="600" fill="var(--muted)">?</text>
+        </g>
+
+        <g class="reveal value-labels" data-step="4">
+          <text class="label-ours-val" x="320" y="260" text-anchor="end" font-family="var(--mono)" font-size="11.5" fill="var(--ours)">regenerated</text>
+          <text class="label-theirs-val" x="380" y="260" text-anchor="start" font-family="var(--mono)" font-size="11.5" fill="var(--theirs)">revised</text>
+        </g>
+
+        <g class="reveal final-group" data-step="6">
+          <path stroke="var(--graft)" stroke-width="2" d="M350,278 L350,310"/>
+          <rect x="235" y="310" width="230" height="78" rx="8" fill="var(--raised)" stroke="var(--border)"/>
+          <rect x="235" y="310" width="4" height="78" fill="var(--graft)"/>
+          <text x="350" y="328" text-anchor="middle" font-family="var(--font)" font-weight="600" font-size="13" fill="var(--text)">adrs</text>
+          <text x="350" y="344" text-anchor="middle" font-family="var(--mono)" font-size="10" fill="var(--text)">ADR 1: &quot;...revised after review&quot;</text>
+          <text x="350" y="358" text-anchor="middle" font-family="var(--mono)" font-size="10" fill="var(--muted)">ADR 2: &quot;...regenerated&quot; (silent)</text>
+          <text class="final-status" x="350" y="376" text-anchor="middle" font-family="var(--mono)" font-size="10" fill="var(--graft)"></text>
+        </g>
+      </svg>
+
+      <div class="walk-rail" role="tablist" aria-label="Steps">
+        <button class="walk-dot" data-goto="0" aria-label="Step 1: Base">1</button>
+        <button class="walk-dot" data-goto="1" aria-label="Step 2: Branch agent-a regenerates">2</button>
+        <button class="walk-dot" data-goto="2" aria-label="Step 3: Branch agent-b hand-edits">3</button>
+        <button class="walk-dot" data-goto="3" aria-label="Step 4: git merge">4</button>
+        <button class="walk-dot" data-goto="4" aria-label="Step 5: graft resolve stops">5</button>
+        <button class="walk-dot" data-goto="5" aria-label="Step 6: graft explain">6</button>
+        <button class="walk-dot" data-goto="6" aria-label="Step 7: decision applied">7</button>
+        <button class="walk-dot" data-goto="7" aria-label="Step 8: graft check">8</button>
+      </div>
+      <div class="walk-readout">
+        <p class="walk-state"></p>
+        <div class="walk-term"><pre><code class="walk-term-code"></code></pre></div>
+      </div>
+      <div class="walk-nav">
+        <button class="walk-btn walk-prev">← Prev</button>
+        <button class="walk-btn walk-next">Next →</button>
+        <span class="walk-hint">← → to step, or click a number</span>
+      </div>
+    </div>
+
+    <h3 id="fig-5">Figure 5: The same question, two names</h3>
+    <p>From <a href="use-cases.html#s11">use-cases scenario 11</a>: two branches each file a correct answer, but
+      under two different slot names. Structure alone can't see this: it's found by Relate's vector search, not by
+      matching keys, which is the pipeline's <a href="concepts.html#model">"find the same question"</a> step.</p>
+    <div class="merge-fig" id="fig5" tabindex="0">
+      <div class="fig-head"><span class="fig-tag">Figure 5</span><span class="fig-title">Found by meaning, not by structure</span></div>
+
+      <svg viewBox="0 0 700 420" role="img" aria-labelledby="fig5-title">
+        <title id="fig5-title">Two branches each answer the same underlying question under two different slot names. Relate's vector search finds the match; Graft asks rather than guessing.</title>
+
+        <g>
+          <rect x="245" y="16" width="210" height="46" rx="8" fill="var(--raised)" stroke="var(--border)"/>
+          <rect x="245" y="16" width="4" height="46" fill="var(--faint)"/>
+          <text x="350" y="36" text-anchor="middle" font-family="var(--font)" font-weight="600" font-size="13" fill="var(--text)">relate/release-reviewer</text>
+          <text x="350" y="52" text-anchor="middle" font-family="var(--mono)" font-size="10.5" fill="var(--muted)">currently: &quot;Grace reviews...&quot;</text>
+        </g>
+
+        <g class="reveal" data-step="1">
+          <path d="M350,62 L160,96" fill="none" stroke="var(--ours)" stroke-width="2"/>
+          <text x="160" y="90" text-anchor="middle" font-family="var(--font)" font-weight="600" font-size="11.5" fill="var(--ours)">agent-a · ours</text>
+          <rect x="65" y="100" width="190" height="44" rx="7" fill="var(--surface)" stroke="var(--border)"/>
+          <rect x="65" y="100" width="4" height="44" fill="var(--ours)"/>
+          <text x="80" y="118" font-family="var(--font)" font-weight="600" font-size="12" fill="var(--text)">a-e9 · episode</text>
+          <text x="80" y="134" font-family="var(--mono)" font-size="10.5" fill="var(--muted)">2026-03-10 · message</text>
+          <path d="M160,144 L160,152" stroke="var(--border)" stroke-width="2"/>
+          <rect class="fact-card" x="65" y="152" width="190" height="60" rx="7" fill="var(--surface)" stroke="var(--border)"/>
+          <rect x="65" y="152" width="4" height="60" fill="var(--ours)"/>
+          <text x="80" y="170" font-family="var(--font)" font-weight="600" font-size="12" fill="var(--text)">a-f9 · fact</text>
+          <text x="80" y="186" font-family="var(--mono)" font-size="10.5" fill="var(--muted)">relate/release-reviewer</text>
+          <text x="80" y="203" font-family="var(--font)" font-style="italic" font-size="11" fill="var(--text)">&#8594; &quot;Ada reviews...&quot;</text>
+        </g>
+
+        <g class="reveal" data-step="2">
+          <path d="M350,62 L540,96" fill="none" stroke="var(--theirs)" stroke-width="2"/>
+          <text x="540" y="90" text-anchor="middle" font-family="var(--font)" font-weight="600" font-size="11.5" fill="var(--theirs)">agent-b · theirs</text>
+          <rect x="445" y="100" width="190" height="44" rx="7" fill="var(--surface)" stroke="var(--border)"/>
+          <rect x="445" y="100" width="4" height="44" fill="var(--theirs)"/>
+          <text x="460" y="118" font-family="var(--font)" font-weight="600" font-size="12" fill="var(--text)">b-e9 · episode</text>
+          <text x="460" y="134" font-family="var(--mono)" font-size="10.5" fill="var(--muted)">2026-03-12 · message</text>
+          <path d="M540,144 L540,152" stroke="var(--border)" stroke-width="2"/>
+          <rect class="fact-card" x="445" y="152" width="190" height="60" rx="7" fill="var(--surface)" stroke="var(--border)"/>
+          <rect x="445" y="152" width="4" height="60" fill="var(--theirs)"/>
+          <text x="460" y="170" font-family="var(--font)" font-weight="600" font-size="12" fill="var(--text)">b-f9 · fact</text>
+          <text x="460" y="186" font-family="var(--mono)" font-size="10.5" fill="var(--muted)">release/approver (new name)</text>
+          <text x="460" y="203" font-family="var(--font)" font-style="italic" font-size="11" fill="var(--text)">&#8594; &quot;Lin approves...&quot;</text>
+        </g>
+
+        <g class="reveal same-q" data-step="4">
+          <path d="M255,182 L445,182" fill="none" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="3 4"/>
+          <text x="350" y="178" text-anchor="middle" font-family="var(--mono)" font-size="10" fill="var(--muted)">same question? (vector search)</text>
+        </g>
+
+        <g class="reveal" data-step="3">
+          <path d="M160,212 L350,256" fill="none" stroke="var(--ours)" stroke-width="2" stroke-dasharray="5 4"/>
+          <path d="M540,212 L350,256" fill="none" stroke="var(--theirs)" stroke-width="2" stroke-dasharray="5 4"/>
+          <circle class="ring" cx="350" cy="256" r="22" fill="var(--surface)" stroke="var(--control)" stroke-width="2.5"/>
+          <text class="ring-label" x="350" y="260" text-anchor="middle" font-family="var(--mono)" font-size="13" font-weight="600" fill="var(--muted)">?</text>
+        </g>
+
+        <g class="reveal value-labels" data-step="4">
+          <text class="label-ours-val" x="320" y="260" text-anchor="end" font-family="var(--mono)" font-size="10.5" fill="var(--ours)">Ada's answer</text>
+          <text class="label-theirs-val" x="380" y="260" text-anchor="start" font-family="var(--mono)" font-size="10.5" fill="var(--theirs)">Lin's answer</text>
+        </g>
+
+        <g class="reveal final-group" data-step="6">
+          <path stroke="var(--graft)" stroke-width="2" d="M350,278 L350,312"/>
+          <rect x="220" y="312" width="260" height="88" rx="8" fill="var(--raised)" stroke="var(--border)"/>
+          <rect x="220" y="312" width="4" height="88" fill="var(--graft)"/>
+          <text x="350" y="330" text-anchor="middle" font-family="var(--font)" font-weight="600" font-size="13" fill="var(--text)">memory</text>
+          <text x="350" y="347" text-anchor="middle" font-family="var(--mono)" font-size="10" fill="var(--muted)">relate/release-reviewer: closed</text>
+          <text x="350" y="362" text-anchor="middle" font-family="var(--mono)" font-size="10" fill="var(--text)">release/approver: &quot;Lin approves...&quot;</text>
+          <text class="final-status" x="350" y="380" text-anchor="middle" font-family="var(--mono)" font-size="10" fill="var(--graft)"></text>
+        </g>
+      </svg>
+
+      <div class="walk-rail" role="tablist" aria-label="Steps">
+        <button class="walk-dot" data-goto="0" aria-label="Step 1: Base">1</button>
+        <button class="walk-dot" data-goto="1" aria-label="Step 2: Branch agent-a">2</button>
+        <button class="walk-dot" data-goto="2" aria-label="Step 3: Branch agent-b">3</button>
+        <button class="walk-dot" data-goto="3" aria-label="Step 4: git merge">4</button>
+        <button class="walk-dot" data-goto="4" aria-label="Step 5: graft resolve stops">5</button>
+        <button class="walk-dot" data-goto="5" aria-label="Step 6: graft explain">6</button>
+        <button class="walk-dot" data-goto="6" aria-label="Step 7: decision applied">7</button>
+        <button class="walk-dot" data-goto="7" aria-label="Step 8: graft check">8</button>
+      </div>
+      <div class="walk-readout">
+        <p class="walk-state"></p>
+        <div class="walk-term"><pre><code class="walk-term-code"></code></pre></div>
+      </div>
+      <div class="walk-nav">
+        <button class="walk-btn walk-prev">← Prev</button>
+        <button class="walk-btn walk-next">Next →</button>
+        <span class="walk-hint">← → to step, or click a number</span>
+      </div>
+    </div>
+
+    <noscript>
+      <div class="callout note"><span class="k">JavaScript is off</span>
+        These figures need it to step through. Read the real transcripts instead:
+        <a href="quickstart.html#disagree">Figure 1</a>, and scenarios
+        <a href="use-cases.html#s1">1</a>, <a href="use-cases.html#s7">7</a>, <a href="use-cases.html#s9">9</a> and
+        <a href="use-cases.html#s11">11</a> on <a href="use-cases.html">real-world scenarios</a>.
+      </div>
+    </noscript>
+
+    <h2 id="pipeline">Where this fits in the pipeline</h2>
+    <p>Every figure above runs the same six-step pipeline from <a href="concepts.html">How Graft works</a>, just
+      with different results at steps 2 and 4:</p>
+    <ul>
+      <li><strong>Figures 1 and 4</strong> both find a real, structural disagreement at
+        <a href="concepts.html#compare">Compare</a>: a <code>property</code> conflict in Figure 1, a
+        <code>replace/modify</code> conflict in Figure 4, because one side replaced the node instead of editing it.</li>
+      <li><strong>Figure 2</strong> reaches Compare and finds nothing in common between the branches' changes:
+        the ordinary case, zero conflicts, nothing to decide.</li>
+      <li><strong>Figure 3</strong> is the only one here that exercises <a href="concepts.html#repair">Repair
+        edges</a>: once the delete wins, the new edges pointing at the deleted node are dropped and reported, not
+        silently kept or silently discarded along with the fact.</li>
+      <li><strong>Figures 1 and 5</strong> both use <a href="concepts.html#model">Apply the memory model</a>'s
+        chronology resolver to rebuild a correction chain in time order. Figure 5's is the harder case, because
+        the chain runs across two different slot names, found only through Relate's vector search, not through
+        matching keys.</li>
+      <li><strong>Figure 4</strong> has no step 4 behavior at all: its schema is a plain graph with no memory
+        model, so <code>graft check</code> reports "generic model: all invariants hold" with zero invariants
+        configured, which isn't nothing-to-check, just nothing registered.</li>
+    </ul>
+
+    <div class="callout tip">
+      <span class="k">Run these yourself</span>
+      Figure 1 is the quickstart's own <a href="quickstart.html#disagree">"make it actually disagree"</a> section.
+      Figures 2, 3, 4 and 5 are <a href="use-cases.html">real-world scenarios</a> 1, 7, 9 and 11, each one also
+      a real test in the repo, named for the scenario number.
+    </div>
+
+    <div class="next-prev">
+      <a href="concepts.html"><span class="to">Back to</span>How Graft works</a>
+      <a class="right" href="use-cases.html"><span class="to">Next</span>Real-world scenarios →</a>
+    </div>
+  </main>
+  <aside class="toc">
+    <h3>On this page</h3>
+    <ul>
+      <li><a href="#walk">Step by step</a></li>
+      <li><a href="#fig-1">1. The Ada conflict</a></li>
+      <li><a href="#fig-2">2. Different questions</a></li>
+      <li><a href="#fig-3">3. GDPR delete race</a></li>
+      <li><a href="#fig-4">4. Regenerated ADR race</a></li>
+      <li><a href="#fig-5">5. Same question, two names</a></li>
+      <li><a href="#pipeline">Where this fits in the pipeline</a></li>
+    </ul>
+  </aside>
+</div>
+<footer class="page">Graft is Apache-2.0 licensed. Built for the Relate by Neo4j Hackathon.</footer>
+<script>
+(function () {
+  function initFigure(fig, STEPS, onStep) {
+    var n = 0;
+    var svg = fig.querySelector("svg");
+    var stateEl = fig.querySelector(".walk-state");
+    var termWrap = fig.querySelector(".walk-term");
+    var termEl = fig.querySelector(".walk-term-code");
+    var dots = Array.prototype.slice.call(fig.querySelectorAll(".walk-dot"));
+    var prevBtn = fig.querySelector(".walk-prev");
+    var nextBtn = fig.querySelector(".walk-next");
+
+    function setStep(i) {
+      n = Math.max(0, Math.min(STEPS.length - 1, i));
+      Array.prototype.slice.call(svg.querySelectorAll("[data-step]")).forEach(function (el) {
+        el.classList.toggle("show", n >= parseInt(el.getAttribute("data-step"), 10));
+      });
+      dots.forEach(function (b, idx) {
+        if (idx === n) { b.setAttribute("aria-current", "step"); } else { b.removeAttribute("aria-current"); }
+      });
+      var s = STEPS[n];
+      stateEl.textContent = s.state;
+      if (s.term) { termEl.textContent = s.term; termWrap.hidden = false; }
+      else { termEl.textContent = ""; termWrap.hidden = true; }
+      if (onStep) { onStep(n, svg); }
+      prevBtn.disabled = n === 0;
+      nextBtn.disabled = n === STEPS.length - 1;
+    }
+
+    dots.forEach(function (b) {
+      b.addEventListener("click", function () { setStep(parseInt(b.getAttribute("data-goto"), 10)); });
+    });
+    prevBtn.addEventListener("click", function () { setStep(n - 1); });
+    nextBtn.addEventListener("click", function () { setStep(n + 1); });
+    fig.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowRight") { setStep(n + 1); e.preventDefault(); }
+      if (e.key === "ArrowLeft") { setStep(n - 1); e.preventDefault(); }
+    });
+    setStep(0);
+  }
+
+  // ---- Figure 1: the Ada conflict (quickstart #disagree) ----
+  initFigure(document.getElementById("fig1"), [
+    { state: "A tiny Relate store, matched by this run of the quickstart: one Entity, ada, whose name is currently “Ada”.", term: null },
+    { state: "From that same base, branch agent-c learns: Ada goes by “Ada R.” now, recorded 2026-04-03.",
+      term: "$ git checkout -qb agent-c\n$ python ../rename.py \"Ada R.\" C 2026-04-03T09:00:00Z" },
+    { state: "From the same base, branch agent-d learns something else: Ada goes by “Ada Reyes” now, recorded 2026-04-04, one day later.",
+      term: "$ git checkout -q agent-a && git checkout -qb agent-d\n$ python ../rename.py \"Ada Reyes\" D 2026-04-04T09:00:00Z" },
+    { state: "Merging agent-d into agent-c. Both branches touched the same binary-marked store file, so git can't look inside it to merge it as text.",
+      term: "$ git merge --no-edit agent-d\n\nwarning: Cannot merge binary files: memory/graph.json (HEAD vs. agent-d)\nAuto-merging memory/graph.json\nCONFLICT (content): Merge conflict in memory/graph.json\nAutomatic merge failed; fix conflicts and then commit the result." },
+    { state: "Graft matches Entity ada across both versions by its key, compares every property, and finds one real disagreement: name.",
+      term: "$ graft resolve memory\n\ngraft: Relate store memory NOT merged automatically: 1 conflict(s), 0 invariant violation(s).\n  - conflict 26ed62f04f: property on ['Entity', 'ada'] name (choices: ours, theirs)" },
+    { state: "Before picking a side, ask Graft what each branch actually saw: the episode it came from, and the fact it recorded.",
+      term: "$ graft explain 26ed62f04f\n\n{\n  \"id\": \"26ed62f04f\",\n  \"kind\": \"property\",\n  \"element\": [\"Entity\", \"ada\"],\n  \"detail\": \"name\",\n  \"choices\": [\"ours\", \"theirs\"],\n  \"values\": {\"base\": \"Ada\", \"ours\": \"Ada R.\", \"theirs\": \"Ada Reyes\"},\n  \"evidence_added_since_base\": {\n    \"ours\": [\n      {\"direction\": \"in\", \"labels\": [\"Episode\"], \"relationship\": \"MENTIONS\",\n       \"properties\": {\"id\": \"C-e1\", \"session\": \"C\", \"kind\": \"message\", \"at\": \"2026-04-03 09:00:00+00:00\",\n                      \"text\": \"Ada goes by Ada R. now.\"}},\n      {\"direction\": \"in\", \"labels\": [\"Fact\"], \"relationship\": \"ABOUT\",\n       \"properties\": {\"id\": \"C-f1\", \"slot\": \"people/ada/name\", \"text\": \"Ada goes by Ada R. now.\",\n                      \"recordedAt\": \"2026-04-03 09:00:00+00:00\", \"validFrom\": \"2026-04-03 09:00:00+00:00\"}}\n    ],\n    \"theirs\": [\n      {\"direction\": \"in\", \"labels\": [\"Episode\"], \"relationship\": \"MENTIONS\",\n       \"properties\": {\"id\": \"D-e1\", \"session\": \"D\", \"kind\": \"message\", \"at\": \"2026-04-04 09:00:00+00:00\",\n                      \"text\": \"Ada goes by Ada Reyes now.\"}},\n      {\"direction\": \"in\", \"labels\": [\"Fact\"], \"relationship\": \"ABOUT\",\n       \"properties\": {\"id\": \"D-f1\", \"slot\": \"people/ada/name\", \"text\": \"Ada goes by Ada Reyes now.\",\n                      \"recordedAt\": \"2026-04-04 09:00:00+00:00\", \"validFrom\": \"2026-04-04 09:00:00+00:00\"}}\n    ]\n  }\n}" },
+    { state: "Theirs is newer (2026-04-04 vs. 2026-04-03), so pick it. Nothing is thrown away: the correction chain keeps both facts, ordered by time, with theirs now current.",
+      term: "$ graft resolve memory --choose 26ed62f04f=theirs\n\ngraft merged the Relate store memory (memory model, 18 nodes, 24 relationships) and staged it. Run `git commit` to finish.\n  Rebuilt the correction chain of people/ada/name (2 facts) in time order.\n  Applied the decision 26ed62f04f: theirs." },
+    { state: "One last check: do the memory model's own rules still hold on the merged store?",
+      term: "$ graft check memory\n\nmemory model: all invariants hold" }
+  ], function (n, svg) {
+    var resolved = n >= 6;
+    svg.querySelector(".ring").setAttribute("stroke", resolved ? "var(--graft)" : "var(--control)");
+    var label = svg.querySelector(".ring-label");
+    label.setAttribute("fill", resolved ? "var(--graft)" : (n >= 4 ? "var(--conflict)" : "var(--muted)"));
+    label.textContent = resolved ? "✓" : "?";
+    svg.querySelector(".label-ours-val").style.opacity = resolved ? 0.4 : 1;
+    svg.querySelector(".label-theirs-val").style.fontWeight = resolved ? "700" : "400";
+    svg.querySelector(".conv-ours").style.opacity = resolved ? 0.4 : 1;
+    svg.querySelector(".conv-theirs").setAttribute("stroke-dasharray", resolved ? "0" : "5 4");
+    svg.querySelector(".conv-theirs").setAttribute("stroke-width", resolved ? "3" : "2");
+    var evidence = n === 5;
+    Array.prototype.slice.call(svg.querySelectorAll(".fact-card")).forEach(function (el) {
+      el.setAttribute("stroke", evidence ? "var(--text)" : "var(--border)");
+      el.setAttribute("stroke-width", evidence ? "2" : "1");
+    });
+    svg.querySelector(".final-name").textContent = resolved ? "name: \"Ada Reyes\"" : "";
+    svg.querySelector(".final-status").textContent = n === 6 ? "chain: C-f1 → D-f1, time order" : (n >= 7 ? "✓ invariants hold" : "");
+  });
+
+  // ---- Figure 2: different slots, no conflict (use-cases #1) ----
+  initFigure(document.getElementById("fig2"), [
+    { state: "Base memory already answers two questions: relate/release-reviewer (Grace) and relate/triage (Noor).", term: null },
+    { state: "Branch agent-a adds a brand-new fact, for a slot nobody has answered yet: docs/owner.",
+      term: "$ git checkout -qb agent-a\n$ python ../ours.py" },
+    { state: "Branch agent-b, from the same base, creates a new entity (Kim) and corrects relate/triage, a slot agent-a never touched.",
+      term: "$ git checkout -q main && git checkout -qb agent-b\n$ python ../theirs.py" },
+    { state: "Merging agent-b into agent-a. Both branches touched the same two binary-marked files, so git stops on both.",
+      term: "$ git merge --no-edit agent-b\n\nwarning: Cannot merge binary files: memory/graph.json (HEAD vs. agent-b)\nAuto-merging memory/graph.json\nCONFLICT (content): Merge conflict in memory/graph.json\nwarning: Cannot merge binary files: memory/manifest.json (HEAD vs. agent-b)\nAuto-merging memory/manifest.json\nCONFLICT (content): Merge conflict in memory/manifest.json\nAutomatic merge failed; fix conflicts and then commit the result." },
+    { state: "Graft matches every node, compares every property, and finds nothing the two branches touched in common. Zero conflicts.",
+      term: "$ graft resolve memory\n\ngraft merged the Relate store memory (memory model, 15 nodes, 21 relationships) and staged it. Run `git commit` to finish.\n  Rebuilt the correction chain of docs/owner (1 fact) in time order.\n  Rebuilt the correction chain of relate/triage (2 facts) in time order." },
+    { state: "One last check: do the model's own rules still hold?",
+      term: "$ graft check memory\n\nmemory model: all invariants hold" }
+  ], function (n, svg) {
+    var resolved = n >= 4;
+    svg.querySelector(".ring").setAttribute("stroke", resolved ? "var(--graft)" : "var(--control)");
+    svg.querySelector(".ring-label").setAttribute("fill", resolved ? "var(--graft)" : "var(--muted)");
+    svg.querySelector(".ring-label").textContent = resolved ? "✓" : "…";
+    svg.querySelector(".final-status").textContent = n === 4 ? "15 nodes, 21 relationships" : (n >= 5 ? "✓ invariants hold" : "");
+  });
+
+  // ---- Figure 3: GDPR delete races a new fact (use-cases #7) ----
+  initFigure(document.getElementById("fig3"), [
+    { state: "Entity grace already exists in the base memory, with no corrections yet.", term: null },
+    { state: "Branch agent-a runs a GDPR deletion request: erase Grace entirely.",
+      term: "$ git checkout -qb agent-a\n$ python ../delete_grace.py" },
+    { state: "Branch agent-b, unaware, learns something new about Grace on the same base.",
+      term: "$ git checkout -q main && git checkout -qb agent-b\n$ python ../add_fact.py" },
+    { state: "Merging agent-b into agent-a. git stops on the binary-marked file, same as always.",
+      term: "$ git merge --no-edit agent-b\n\nwarning: Cannot merge binary files: memory/graph.json (HEAD vs. agent-b)\nAuto-merging memory/graph.json\nCONFLICT (content): Merge conflict in memory/graph.json\nAutomatic merge failed; fix conflicts and then commit the result." },
+    { state: "The deletion wins: Graft never re-creates a deleted entity just to hang a new fact on her. The edges that would have are dropped, and reported, never silently.",
+      term: "$ graft resolve memory\n\ngraft merged the Relate store memory (memory model, 11 nodes, 9 relationships) and staged it. Run `git commit` to finish.\n  Dropped an ABOUT relationship to a deleted node.\n  Dropped a MENTIONS relationship to a deleted node.\n  Rebuilt the correction chain of grace/timezone (1 fact) in time order." },
+    { state: "One last check: do the rules still hold?",
+      term: "$ graft check memory\n\nmemory model: all invariants hold" }
+  ], function (n, svg) {
+    var resolved = n >= 4;
+    svg.querySelector(".ring").setAttribute("stroke", resolved ? "var(--graft)" : "var(--control)");
+    svg.querySelector(".ring-label").setAttribute("fill", resolved ? "var(--graft)" : "var(--muted)");
+    svg.querySelector(".ring-label").textContent = resolved ? "✓" : "…";
+    svg.querySelector(".final-status").textContent = n === 4 ? "11 nodes, 9 relationships" : (n >= 5 ? "✓ invariants hold" : "");
+  });
+
+  // ---- Figure 4: regenerated ADR races a hand-edit (use-cases #9) ----
+  initFigure(document.getElementById("fig4"), [
+    { state: "8 ADRs in the base store. ADR 1's title is “Decision 1”.", term: null },
+    { state: "A doc-generation tool regenerates ADR 1 and ADR 2 from the design log: deletes and re-creates both, with new titles, same numbers.",
+      term: "$ git checkout -qb agent-a\n$ python ../ours.py" },
+    { state: "Someone, independently, hand-edits ADR 1's title directly, never touching ADR 2.",
+      term: "$ git checkout -q main && git checkout -qb agent-b\n$ python ../theirs.py" },
+    { state: "Merging agent-b into agent-a. Both branches touched the same two binary-marked files, so git stops on both.",
+      term: "$ git merge --no-edit agent-b\n\nwarning: Cannot merge binary files: adrs/graph.json (HEAD vs. agent-b)\nAuto-merging adrs/graph.json\nCONFLICT (content): Merge conflict in adrs/graph.json\nwarning: Cannot merge binary files: adrs/manifest.json (HEAD vs. agent-b)\nAuto-merging adrs/manifest.json\nCONFLICT (content): Merge conflict in adrs/manifest.json\nAutomatic merge failed; fix conflicts and then commit the result." },
+    { state: "Graft matches ADR 1 by its key. Ours replaced it (deleted and re-created); theirs modified the surviving one concurrently. That's a real race, and its own kind of conflict: replace/modify. ADR 2, regenerated by ours but untouched by theirs, merges silently.",
+      term: "$ graft resolve adrs\n\ngraft: Relate store adrs NOT merged automatically: 1 conflict(s), 0 invariant violation(s).\n  - conflict 9f6c3a9313: replace/modify on ['ADR', '1']  (choices: ours, theirs)\n  Use the graft MCP tools: graft_explain(conflict_id) shows each side's value and the evidence each branch added (for example the episodes behind a fact); graft_resolve(conflict_id, choice) records a decision and re-runs the merge. Do not edit the store's files by hand." },
+    { state: "Ask what each side has. This schema has no Episode/Fact evidence trail, just the two competing versions of the node itself.",
+      term: "$ graft explain 9f6c3a9313\n\n{\n  \"id\": \"9f6c3a9313\",\n  \"kind\": \"replace/modify\",\n  \"element\": [\"ADR\", \"1\"],\n  \"detail\": \"\",\n  \"choices\": [\"ours\", \"theirs\"],\n  \"values\": {\n    \"base\": {\"number\": 1, \"status\": \"accepted\", \"title\": \"Decision 1\"},\n    \"ours\": {\"number\": 1, \"status\": \"accepted\", \"title\": \"Decision 1, regenerated from the design log\"},\n    \"theirs\": {\"number\": 1, \"status\": \"accepted\", \"title\": \"Decision 1, revised after review\"}\n  },\n  \"evidence_added_since_base\": {\"ours\": [], \"theirs\": []}\n}" },
+    { state: "Keep the human's revision over the auto-regenerated title.",
+      term: "$ graft resolve adrs --choose 9f6c3a9313=theirs\n\ngraft merged the Relate store adrs (generic model, 8 nodes, 0 relationships) and staged it. Run `git commit` to finish.\n  Applied the decision 9f6c3a9313: theirs." },
+    { state: "One last check: this schema has no memory model, so there's nothing registered to violate.",
+      term: "$ graft check adrs\n\ngeneric model: all invariants hold" }
+  ], function (n, svg) {
+    var resolved = n >= 6;
+    svg.querySelector(".ring").setAttribute("stroke", resolved ? "var(--graft)" : "var(--control)");
+    var label = svg.querySelector(".ring-label");
+    label.setAttribute("fill", resolved ? "var(--graft)" : (n >= 4 ? "var(--conflict)" : "var(--muted)"));
+    label.textContent = resolved ? "✓" : "?";
+    svg.querySelector(".label-ours-val").style.opacity = resolved ? 0.4 : 1;
+    svg.querySelector(".label-theirs-val").style.fontWeight = resolved ? "700" : "400";
+    svg.querySelector(".conv-ours").style.opacity = resolved ? 0.4 : 1;
+    svg.querySelector(".conv-theirs").setAttribute("stroke-dasharray", resolved ? "0" : "5 4");
+    svg.querySelector(".conv-theirs").setAttribute("stroke-width", resolved ? "3" : "2");
+    var evidence = n === 5;
+    svg.querySelector(".fact-card").setAttribute("stroke", evidence ? "var(--text)" : "var(--border)");
+    svg.querySelector(".fact-card").setAttribute("stroke-width", evidence ? "2" : "1");
+    svg.querySelector(".final-status").textContent = n === 6 ? "8 nodes, 0 relationships" : (n >= 7 ? "✓ invariants hold" : "");
+  });
+
+  // ---- Figure 5: same question, two slot names (use-cases #11) ----
+  initFigure(document.getElementById("fig5"), [
+    { state: "The base memory already answers relate/release-reviewer: Grace.", term: null },
+    { state: "Branch agent-a corrects the usual slot.",
+      term: "$ git checkout -qb agent-a\n$ python ../learn_a.py" },
+    { state: "Branch agent-b, independently, records the same answer's question, but files it under a slot name of its own, release/approver.",
+      term: "$ git checkout -q main && git checkout -qb agent-b\n$ python ../learn_b.py" },
+    { state: "Merging agent-b into agent-a. git stops on the binary-marked file, same as always.",
+      term: "$ git merge --no-edit agent-b\n\nwarning: Cannot merge binary files: memory/graph.json (HEAD vs. agent-b)\nAuto-merging memory/graph.json\nCONFLICT (content): Merge conflict in memory/graph.json\nAutomatic merge failed; fix conflicts and then commit the result." },
+    { state: "Structure alone can't see this: two different slot names look unrelated. Relate's vector search finds they answer the same question, and Graft asks, never guesses.",
+      term: "$ graft resolve memory\n\ngraft: Relate store memory NOT merged automatically: 1 conflict(s), 0 invariant violation(s).\n  - conflict ad1b88b4b1: 'Ada reviews each relate release.' and 'Lin approves relate releases.' answer the same question in two slots (choices: same, different)\n  Use the graft MCP tools: graft_explain(conflict_id) shows each side's value and the evidence each branch added (for example the episodes behind a fact); graft_resolve(conflict_id, choice) records a decision and re-runs the merge. Do not edit the store's files by hand." },
+    { state: "No similarity score here, and no slot names either, just each side's full fact text and the evidence behind it.",
+      term: "$ graft explain ad1b88b4b1\n\n{\n  \"id\": \"ad1b88b4b1\",\n  \"kind\": \"same question\",\n  \"element\": [\"Fact\", \"b-f9\"],\n  \"detail\": \"a-f9\",\n  \"choices\": [\"same\", \"different\"],\n  \"values\": {\n    \"base\": null,\n    \"ours\": \"Ada reviews each relate release.\",\n    \"theirs\": \"Lin approves relate releases.\"\n  },\n  \"evidence_added_since_base\": {\n    \"ours\": [\n      {\"direction\": \"out\", \"labels\": [\"Entity\", \"Person\"], \"properties\": {\"key\": \"ada\", \"name\": \"Ada\"}, \"relationship\": \"ABOUT\"},\n      {\"direction\": \"out\", \"labels\": [\"Entity\", \"Project\"], \"properties\": {\"key\": \"relate\", \"name\": \"Relate\"}, \"relationship\": \"ABOUT\"},\n      {\"direction\": \"out\", \"labels\": [\"Episode\"], \"properties\": {\"at\": \"2026-03-10 09:00:00+00:00\", \"id\": \"a-e9\", \"kind\": \"message\", \"session\": \"A\", \"text\": \"Ada reviews each relate release.\"}, \"relationship\": \"FROM\"},\n      {\"direction\": \"out\", \"labels\": [\"Fact\"], \"properties\": {\"closedAt\": \"2026-03-10 09:00:00+00:00\", \"id\": \"f1\", \"recordedAt\": \"2026-03-02 10:00:00+00:00\", \"slot\": \"relate/release-reviewer\", \"text\": \"Grace reviews each relate release.\", \"validFrom\": \"2026-03-02 10:00:00+00:00\", \"validTo\": \"2026-03-10 09:00:00+00:00\"}, \"relationship\": \"SUPERSEDES\"}\n    ],\n    \"theirs\": [\n      {\"direction\": \"out\", \"labels\": [\"Entity\", \"Person\"], \"properties\": {\"key\": \"lin\", \"name\": \"Lin\"}, \"relationship\": \"ABOUT\"},\n      {\"direction\": \"out\", \"labels\": [\"Entity\", \"Project\"], \"properties\": {\"key\": \"relate\", \"name\": \"Relate\"}, \"relationship\": \"ABOUT\"},\n      {\"direction\": \"out\", \"labels\": [\"Episode\"], \"properties\": {\"at\": \"2026-03-12 09:00:00+00:00\", \"id\": \"b-e9\", \"kind\": \"message\", \"session\": \"B\", \"text\": \"Lin approves relate releases.\"}, \"relationship\": \"FROM\"}\n    ]\n  }\n}" },
+    { state: "Collapse them: one current answer, the newer one. But the slot that's closed, and the one that survives, might not be the one you'd guess.",
+      term: "$ graft resolve memory --choose ad1b88b4b1=same\n\ngraft merged the Relate store memory (memory model, 14 nodes, 22 relationships) and staged it. Run `git commit` to finish.\n  Rebuilt the correction chain of relate/release-reviewer (2 facts) in time order.\n  Rebuilt the correction chain of release/approver (1 fact) in time order.\n  Closed the fact in relate/release-reviewer: the fact in release/approver answers the same question, and is newer.\n  Applied the decision ad1b88b4b1: same." },
+    { state: "One last check: do the model's own rules still hold?",
+      term: "$ graft check memory\n\nmemory model: all invariants hold" }
+  ], function (n, svg) {
+    var resolved = n >= 6;
+    svg.querySelector(".ring").setAttribute("stroke", resolved ? "var(--graft)" : "var(--control)");
+    var label = svg.querySelector(".ring-label");
+    label.setAttribute("fill", resolved ? "var(--graft)" : (n >= 4 ? "var(--conflict)" : "var(--muted)"));
+    label.textContent = resolved ? "✓" : "?";
+    svg.querySelector(".label-ours-val").style.opacity = resolved ? 0.4 : 1;
+    svg.querySelector(".label-theirs-val").style.fontWeight = resolved ? "700" : "400";
+    var evidence = n === 5;
+    svg.querySelector(".fact-card").setAttribute("stroke", evidence ? "var(--text)" : "var(--border)");
+    svg.querySelector(".fact-card").setAttribute("stroke-width", evidence ? "2" : "1");
+    svg.querySelector(".final-status").textContent = n === 6 ? "14 nodes, 22 relationships" : (n >= 7 ? "✓ invariants hold" : "");
+  });
+}());
+</script>
+</body>
+</html>

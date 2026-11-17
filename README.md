@@ -33,7 +33,7 @@ graft merged the Relate store memory (memory model, 19 nodes, 33 relationships) 
   Rebuilt the correction chain of docs/owner (2 facts) in time order.
 ```
 
-**[Read the docs →](docs/index.html)** — a quickstart, how the merge actually works step by step, eleven worked
+**[Read the docs →](docs/index.html)**: a quickstart, how the merge actually works step by step, eleven worked
 real-world scenarios, and a guide to running Graft on a schema of your own.
 
 ## The problem in one minute
@@ -76,13 +76,14 @@ What Graft does, in plain terms:
 ## Documentation
 
 **[rahulkaushal04.github.io/relate-graft](https://rahulkaushal04.github.io/relate-graft/)** (or
-[docs/index.html](docs/index.html) in this repo) is the full documentation site — more detailed and more
+[docs/index.html](docs/index.html) in this repo) is the full documentation site, more detailed and more
 practical than this README:
 
 | Page | What it covers |
 |---|---|
-| [Quickstart](docs/quickstart.html) | Install Graft, build a real store, merge it twice — once clean, once a genuine conflict. Every command's real output. |
+| [Quickstart](docs/quickstart.html) | Install Graft, build a real store, merge it twice: once clean, once a genuine conflict. Every command's real output. |
 | [How Graft works](docs/concepts.html) | The six-step pipeline in full: matching, comparing, repairing edges, the memory model, invariants, writing. What's generic and what's specific to one schema. |
+| [Watch it merge](docs/walkthrough.html) | Five real scenarios, animated step by step: the graph changing, not just a transcript. |
 | [Real-world scenarios](docs/use-cases.html) | All 11 scenarios from the test suite, written up as context, objective, workflow, outcome. |
 | [Test your own data](docs/test-your-own-data.html) | Run Graft on a schema it's never seen, watch a structurally-clean merge be quietly wrong, and fix it with an invariant you write yourself. |
 | [Reference](docs/reference.html) | Every CLI command, MCP tool, Python API call and config setting, with real verified output. |
@@ -111,7 +112,7 @@ python3 -m venv .venv && .venv/bin/pip install -U pip && .venv/bin/pip install -
 ```
 
 From there, **[docs/quickstart.html](docs/quickstart.html)** walks through building a real store, merging two
-branches that agree, and then two that genuinely disagree — with Graft's real output at every step, not a
+branches that agree, and then two that genuinely disagree, with Graft's real output at every step, not a
 transcript. **[docs/test-your-own-data.html](docs/test-your-own-data.html)** does the same thing on a schema
 Graft has never seen, including writing your own invariant.
 
@@ -178,8 +179,8 @@ that's a conflict. Git does this line by line; Graft does it node by node and pr
 | **5. Check the rules** | Run Cypher checks on the result: one current fact per slot, a fact replaced at most once, every fact has a source, no loops. |
 | **6. Write or stop** | If everything holds, write a fresh store through Relate and stage it in git. If not, list the conflicts with IDs. A decision (`--choose ID=CHOICE`) re-runs the merge with that choice. |
 
-Why step 5 matters: two agents that each write a fact into the same slot merge cleanly as structure — no node or
-property conflict — yet the memory ends up with two current answers for one question. In the
+Why step 5 matters: two agents that each write a fact into the same slot merge cleanly as structure: no node or
+property conflict, yet the memory ends up with two current answers for one question. In the
 [benchmark](#results), 73 of 150 agent-memory scenarios are exactly this; the rule check in step 5 is what catches
 all 73, not the merge structure itself.
 
@@ -271,7 +272,7 @@ else:
 ```
 
 `base`, `ours` and `theirs` are paths to Relate stores (folders or `.rl` files). `out` must be a new path. `describe(note)`
-turns `result.notes` into sentences. For your own schema, write a `Model(name, resolver, invariants)` — see
+turns `result.notes` into sentences. For your own schema, write a `Model(name, resolver, invariants)`. See
 [docs/test-your-own-data.html](docs/test-your-own-data.html) for a full worked example.
 [tests/test_api.py](tests/test_api.py) runs the snippet above exactly as written.
 
@@ -307,7 +308,7 @@ silently.
 
 [tests/test_scenarios.py](tests/test_scenarios.py) merges stores modelled on recipes from Relate's cookbook. Each
 expected result was written before the test first ran. [docs/use-cases.html](docs/use-cases.html) walks through
-all 11 — context, objective, workflow and outcome for each.
+all 11, context, objective, workflow and outcome for each.
 
 | Scenario | What happens | What must hold |
 |---|---|---|

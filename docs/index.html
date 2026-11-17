@@ -29,7 +29,7 @@
     <p class="crumb">Graft / Docs</p>
     <h1>Graft documentation</h1>
     <p class="lede">A semantic three-way merge for <a href="https://relatedb.ai">Relate</a> graph stores. These pages
-      explain what Graft does, why, and how to use it on your own data — not just on the examples it ships with.</p>
+      explain what Graft does, why, and how to use it on your own data, not just on the examples it ships with.</p>
 
     <h2>Start here</h2>
     <div class="cards">
@@ -42,6 +42,11 @@
         <h3>How Graft works</h3>
         <p>The six-step merge pipeline in full: matching, comparing, repairing edges, the memory model, invariants, and what gets written.</p>
         <span class="tag">concepts</span>
+      </a>
+      <a class="card" href="walkthrough.html">
+        <h3>Watch it merge</h3>
+        <p>The quickstart's real conflict, animated step by step: the branches, the git conflict, the evidence, and the resolution.</p>
+        <span class="tag">animated</span>
       </a>
       <a class="card" href="use-cases.html">
         <h3>Real-world scenarios</h3>
@@ -77,7 +82,7 @@
     <p>Relate is a graph database that lives in a folder, like SQLite. Its own docs recommend keeping an agent's
       memory in git so changes review as a diff. That breaks the moment two agents (or two branches, or two CI
       jobs) write the same memory: git compares lines of text in a binary-shaped file and simply stops. Graft is
-      the merge Relate itself doesn't do — it reads the three versions git already has, merges them as a graph,
+      the merge Relate itself doesn't do. It reads the three versions git already has, merges them as a graph,
       checks the result against the memory's own rules, and writes a new store through Relate itself. The
       <a href="../README.md">README</a> has the full pitch, the benchmark, and the design limits; these pages are
       where you come to actually use it, understand it, and try it on your own schema.</p>
@@ -86,7 +91,7 @@
       <span class="k">Looking for the source?</span>
       <code>src/graft/</code> is the whole engine: <code>merge.py</code> does the three-way diff,
       <code>invariants.py</code> runs a model's rules as Cypher, <code>models/</code> holds the generic model and
-      Relate's agent-memory model. None of it is more than a few hundred lines — reading it alongside
+      Relate's agent-memory model. None of it is more than a few hundred lines. Reading it alongside
       <a href="concepts.html">How Graft works</a> is the fastest way to really understand it.
     </div>
   </main>
