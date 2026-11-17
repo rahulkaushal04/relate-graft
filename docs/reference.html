@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reference — Graft docs</title>
+<meta name="description" content="Every CLI command, the MCP server's tools, the Claude Code integration, the Python API, and configuration — with real, verified output.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke-width='9' stroke-linecap='round'%3E%3Cpath d='M60 20C60 40 28 40 28 60C28 80 60 80 60 100' stroke='%232f70bb'/%3E%3Cpath d='M60 20C60 40 92 40 92 60C92 80 60 80 60 100' stroke='%23a86f0c'/%3E%3C/g%3E%3Ccircle cx='60' cy='100' r='14' fill='%231e7b4f'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body>
+<header class="bar">
+  <div class="bar-in">
+    <a class="mark" href="index.html">
+      <svg viewBox="0 0 120 120" aria-hidden="true"><g fill="none" stroke-width="9" stroke-linecap="round"><path d="M60 20C60 40 28 40 28 60C28 80 60 80 60 100" stroke="var(--ours)"/><path d="M60 20C60 40 92 40 92 60C92 80 60 80 60 100" stroke="var(--theirs)"/></g><circle cx="60" cy="20" r="11" fill="var(--faint)"/><circle cx="60" cy="100" r="14" fill="var(--graft)"/></svg>
+      Graft <span class="tag">docs</span>
+    </a>
+    <nav class="bar-links">
+      <a href="https://github.com/rahulkaushal04/relate-graft">GitHub</a>
+      <a href="../README.md">README</a>
+    </nav>
+  </div>
+</header>
+<div class="layout">
+  <nav class="side" aria-label="Docs">
+    <div class="group"><h3>Get started</h3><ul>
+      <li><a href="index.html">Overview</a></li>
+      <li><a href="quickstart.html">Quickstart</a></li>
+    </ul></div>
+    <div class="group"><h3>How it works</h3><ul><li><a href="concepts.html">Concepts</a></li></ul></div>
+    <div class="group"><h3>Examples</h3><ul><li><a href="use-cases.html">Real-world scenarios</a></li></ul></div>
+    <div class="group"><h3>Your own data</h3><ul><li><a href="test-your-own-data.html">Test your own data</a></li></ul></div>
+    <div class="group"><h3>Reference</h3><ul><li><a href="reference.html" aria-current="page">CLI, MCP &amp; API</a></li></ul></div>
+  </nav>
+  <main class="content">
+    <p class="crumb">Docs / Reference</p>
+    <h1>Reference</h1>
+    <p class="lede">Every CLI command, the MCP server's tools, the Claude Code integration, the Python API, and
+      configuration. Every example below is real output, copied from actually running the command — not written
+      from memory.</p>
+
+    <h2 id="cli">CLI commands</h2>
+    <table>
+      <tr><th>Command</th><th>What it does</th><th>Exit code</th></tr>
+      <tr><td><code>graft install STORE</code></td><td>Marks the store's files binary in <code>.gitattributes</code>, so a conflicted merge never writes conflict markers into them</td><td>0</td></tr>
+      <tr><td><code>graft resolve STORE [--choose ID=CHOICE]...</code></td><td>During a <code>git merge</code>, <code>rebase</code> or <code>cherry-pick</code>: merges the store, stages it, and names the command that finishes</td><td>0 merged, 1 conflicts remain</td></tr>
+      <tr><td><code>graft status</code></td><td>JSON: whether a git operation is in progress, and each store's open conflicts</td><td>always 0</td></tr>
+      <tr><td><code>graft explain ID</code></td><td>One conflict: both sides' value and the evidence each branch added since the base</td><td>0 found, 1 no such conflict</td></tr>
+      <tr><td><code>graft merge BASE OURS THEIRS -o OUT [--model M]</code></td><td>Merges three store directories directly, no git involved</td><td>0 merged, 1 conflicts</td></tr>
+      <tr><td><code>graft check STORE [--model M]</code></td><td>Runs a model's invariants on a store, as Cypher</td><td>0 hold, 1 violated</td></tr>
+      <tr><td><code>graft setup-claude</code></td><td>Writes the Claude Code hook, the MCP server registration, and a skill, into this repository</td><td>0</td></tr>
+      <tr><td><code>graft hook</code></td><td>The Claude Code hook's entry point; reads hook JSON from stdin, writes hook JSON to stdout</td><td>0</td></tr>
+      <tr><td><code>graft mcp</code></td><td>Runs the MCP server on stdio</td><td>— (serves until killed)</td></tr>
+    </table>
+    <p>Model names are <code>generic</code> (structure and invariants only) or <code>memory</code> (Relate's
+      agent-memory model, with the <code>SUPERSEDES</code>-chain resolver). Left unset, every command that needs
+      one calls <code>detect()</code>, which picks <code>memory</code> if the store has <code>Fact</code> nodes
+      with a <code>slot</code> property, else <code>generic</code>. There's no third choice from the CLI — a
+      <code>Model</code> you write yourself is used through the <a href="#python">Python API</a>, not
+      <code>--model</code> (see <a href="test-your-own-data.html">Test your own data</a>).</p>
+
+    <h3>graft install</h3>
+    <pre><code>$ graft install memory
+memory marked binary in .gitattributes; commit it with the store</code></pre>
+    <p>Appends <code>memory/** binary</code> (or <code>memory.rl binary</code> for a single-file store) to
+      <code>.gitattributes</code>. Run it once, before the first commit of the store; commit the
+      <code>.gitattributes</code> change together with the store.</p>
+
+    <h3>graft resolve, during a real conflict</h3>
+    <p>Two branches each corrected Kim's full name — a genuine disagreement, not something Graft can decide alone:</p>
+    <pre><code>$ git merge agent-d
+warning: Cannot merge binary files: memory/graph.json (HEAD vs. agent-d)
+CONFLICT (content): Merge conflict in memory/graph.json
+Automatic merge failed; fix conflicts and then commit the result.
+
+$ graft status
+{
+  "merge_in_progress": true,
+  "stores": [
+    {
+      "merged": false, "store": "memory", "model": "memory", "invariant_violations": {},
+      "conflicts": [
+        {"id": "90a040ed10", "kind": "property", "element": ["Entity", "kim"], "detail": "name",
+         "choices": ["ours", "theirs"], "values": {"base": "Kim", "ours": "Kim Park", "theirs": "Kim Park-Lee"}}
+      ]
+    }
+  ]
+}
+
+$ graft explain 90a040ed10
+{
+  "id": "90a040ed10", "kind": "property", "element": ["Entity", "kim"], "detail": "name",
+  "choices": ["ours", "theirs"], "values": {"base": "Kim", "ours": "Kim Park", "theirs": "Kim Park-Lee"},
+  "evidence_added_since_base": {
+    "ours":   [{"relationship": "ABOUT", "labels": ["Fact"],
+                "properties": {"id": "c-f1", "text": "Kim's full name is Kim Park.", "recordedAt": "2026-03-14 09:00:00+00:00"}}],
+    "theirs": [{"relationship": "ABOUT", "labels": ["Fact"],
+                "properties": {"id": "d-f1", "text": "Kim's full name is Kim Park-Lee.", "recordedAt": "2026-03-16 11:00:00+00:00"}}]
+  }
+}
+
+$ graft resolve memory --choose 90a040ed10=theirs
+graft merged the Relate store memory (memory model, 15 nodes, 17 relationships) and staged it. Run `git commit` to finish.
+  Rebuilt the correction chain of people/kim/name (2 facts) in time order.
+  Applied the decision 90a040ed10: theirs.
+
+$ git commit -m "merge agent-d (graft)"
+$ graft check memory
+memory model: all invariants hold
+
+$ graft status
+{"merge_in_progress": false, "stores": []}</code></pre>
+    <p><code>--choose</code> can be repeated for several open conflicts at once. Without <code>--choose</code>,
+      <code>graft resolve</code> merges what it can and lists the remaining conflicts (exit code 1); run it again
+      once you've decided, or settle them through the MCP tools below.</p>
+
+    <h3>graft merge, outside git</h3>
+    <pre><code>$ graft merge base ours theirs -o merged
+merged into merged: 14 nodes, 21 relationships</code></pre>
+    <p>Useful for scripts, CI jobs, or anything that isn't a git working tree. On conflicts it prints each one's
+      id, kind, key and detail, and exits 1; nothing is written.</p>
+
+    <h3>graft check</h3>
+    <pre><code>$ graft check examples/team-memory
+memory model: all invariants hold</code></pre>
+    <p>On a violation it prints <code>memory model: violations {'one current fact per slot': 2}</code> (name →
+      count) and exits 1. Runs the four invariants from
+      <a href="https://github.com/rahulkaushal04/relate-graft/blob/main/src/graft/models/memory.py"><code>models/memory.py</code></a>
+      for the memory model, or whatever <code>Model(invariants=...)</code> you pass for your own schema.</p>
+
+    <h3>graft hook and graft setup-claude</h3>
+    <p><code>graft hook</code> is not meant to be run by hand — Claude Code calls it after every <code>Bash</code>
+      tool call, feeding it hook JSON on stdin, and it is silent unless a git merge, rebase or cherry-pick with a
+      conflicted Relate store is in progress. <code>graft setup-claude</code> wires it in:</p>
+    <pre><code>$ graft setup-claude
+wrote .claude/settings.json, .mcp.json, .claude/skills/graft/SKILL.md; restart Claude Code to load the hook and MCP server</code></pre>
+    <p>See <a href="#agents">Claude Code integration</a> for what ends up in each file.</p>
+
+    <h3>graft mcp</h3>
+    <p>Runs the MCP server on stdio (<code>pip install 'relate-graft[mcp]'</code> first). See
+      <a href="#mcp">The MCP server</a>.</p>
+
+    <h2 id="mcp">The MCP server</h2>
+    <p>Three tools, all reading/writing the same session state <code>graft resolve</code> uses
+      (<code>.git/graft/&lt;store&gt;/</code>), so a human running <code>graft resolve --choose</code> and an
+      agent calling these tools can interleave freely on the same merge:</p>
+    <table>
+      <tr><th>Tool</th><th>Arguments</th><th>Returns</th></tr>
+      <tr><td><code>graft_status</code></td><td>none</td><td>the same JSON as <code>graft status</code></td></tr>
+      <tr><td><code>graft_explain</code></td><td><code>conflict_id</code></td><td>the same JSON as <code>graft explain ID</code></td></tr>
+      <tr><td><code>graft_resolve</code></td><td><code>conflict_id</code>, <code>choice</code></td><td>records the decision, re-runs the merge, returns the new <code>graft_status</code>-shaped outcome for that store</td></tr>
+    </table>
+    <p><code>graft_resolve</code> validates <code>choice</code> against the conflict's own <code>choices</code>
+      (raises before touching anything if it isn't one of them) and raises a tool error with the readable message,
+      not a stack trace, on any expected failure.</p>
+    <p>The server reads the repository from the <code>GRAFT_REPO</code> environment variable, falling back to its
+      own working directory. The server's own <code>instructions</code> string (shown to the connecting client) is:</p>
+    <div class="callout note">Graft merges Relate graph stores (for example an agent's memory kept in git) during a
+      git merge, rebase or cherry-pick. When a merge leaves conflicts, call graft_status to list them,
+      graft_explain to see each side's value and the evidence each branch added (such as the episodes a fact came
+      FROM), then graft_resolve with one of the conflict's choices. Prefer the side backed by more recent or more
+      authoritative evidence, and say why. Never edit store files by hand.</div>
+
+    <h2 id="agents">Claude Code integration</h2>
+    <p><code>graft setup-claude</code> writes three things into the current repository (merging with whatever is
+      already there, never overwriting unrelated hooks or servers):</p>
+    <ul>
+      <li><code>.claude/settings.json</code> — a <code>PostToolUse</code> and a <code>PostToolUseFailure</code>
+        hook on the <code>Bash</code> matcher, running <code>graft hook</code>.</li>
+      <li><code>.mcp.json</code> — registers the <code>graft</code> MCP server.</li>
+      <li><code>.claude/skills/graft/SKILL.md</code> — when and how to use it: review the diff and finish the git
+        operation if the hook reports a clean merge; otherwise call the MCP tools in order and never hand-edit
+        store files.</li>
+    </ul>
+    <p>The hook runs after every <code>Bash</code> call but does nothing unless an operation is in progress with
+      a Relate store in it. On a clean merge:</p>
+    <pre><code>graft merged the Relate store memory (memory model, 19 nodes, 33 relationships) and staged it. Run `git commit` to finish.
+  Rebuilt the correction chain of relate/release-reviewer (3 facts) in time order.</code></pre>
+    <p>and on open conflicts:</p>
+    <pre><code>graft: Relate store memory NOT merged automatically: 1 conflict(s), 0 invariant violation(s).
+  - conflict 90a040ed10: property on ['Entity', 'kim'] name (choices: ours, theirs)
+  Use the graft MCP tools: graft_explain(conflict_id) shows each side's value and the evidence each branch added
+  (for example the episodes behind a fact); graft_resolve(conflict_id, choice) records a decision and re-runs the
+  merge. Do not edit the store's files by hand.</code></pre>
+    <p>No prompt engineering is needed in the agent's own instructions: the skill and the hook's message carry
+      everything it needs to know.</p>
+
+    <h2 id="python">Python library API</h2>
+    <p>Everything above is built on this surface (<code>src/graft/__init__.py</code>):</p>
+    <pre><code>from graft import check, detect, merge, write
+
+model = detect(base)                                  # Relate's agent-memory model, or generic
+result = merge(base, ours, theirs, resolver=model.resolver)
+if result.conflicts:
+    for c in result.conflicts:
+        print(c.id, c.kind, c.key, c.choices)         # settle them: merge(..., decisions={c.id: "theirs"})
+else:
+    write(out, [base, ours, theirs], result.nodes, result.rels)
+    assert check(out, model.invariants) == {}         # the model's rules, as Cypher</code></pre>
+    <p>This exact snippet is
+      <a href="https://github.com/rahulkaushal04/relate-graft/blob/main/tests/test_api.py"><code>tests/test_api.py</code></a>,
+      run on every test pass. <code>base</code>, <code>ours</code>, <code>theirs</code> and <code>out</code> are
+      paths to Relate stores (a directory, or a single <code>.rl</code> file). <code>out</code> must not already
+      exist — <code>write()</code> refuses to merge a result into a store that's already there.</p>
+    <p>The rest of <code>graft.__all__</code> builds on the same call: <code>model</code> is a
+      <code>Model(name, resolver, invariants)</code> — <code>MODELS</code> is
+      <code>{"generic": Model(...), "memory": Model(...)}</code>; write your own for a different schema
+      (<code>resolver</code> can be <code>None</code>). <code>result</code> is a
+      <code>MergeResult(conflicts, notes, nodes, rels)</code>; each <code>c</code> in <code>result.conflicts</code>
+      is a <code>Conflict(kind, key, detail, choices)</code> whose <code>c.id</code> is derived from those fields.
+      <code>describe(note)</code> turns one of <code>result.notes</code> into a sentence. See
+      <a href="test-your-own-data.html">Test your own data</a> for a full worked example of writing your own
+      <code>Model</code>.</p>
+
+    <h2 id="config">Configuration</h2>
+    <table>
+      <tr><th>Setting</th><th>What it affects</th></tr>
+      <tr><td><code>.gitattributes</code> entry</td><td>Written by <code>graft install</code>; tells git never to run its own text merge/diff on the store's files</td></tr>
+      <tr><td><code>GRAFT_REPO</code> env var</td><td>The repository <code>graft mcp</code> operates on, when it isn't launched from inside it</td></tr>
+      <tr><td><code>RELATE_SNAPSHOT_FORMAT</code> env var</td><td>The codec a <em>new</em> directory store is written in (<code>json</code>, <code>markdown</code>, or <code>parquet</code>, the default) — only matters when creating a store; <code>write()</code> reuses the base's own codec for a merge output</td></tr>
+      <tr><td>Directory store vs. <code>.rl</code></td><td>Graft treats both identically everywhere</td></tr>
+      <tr><td><code>--model generic|memory</code></td><td>Overrides <code>detect()</code>'s automatic model choice, on <code>resolve</code>, <code>merge</code> and <code>check</code></td></tr>
+    </table>
+
+    <div class="next-prev">
+      <a href="test-your-own-data.html"><span class="to">Back to</span>Test your own data</a>
+      <a class="right" href="index.html"><span class="to">Back to</span>Docs home</a>
+    </div>
+  </main>
+  <aside class="toc">
+    <h3>On this page</h3>
+    <ul>
+      <li><a href="#cli">CLI commands</a></li>
+      <li><a href="#mcp">The MCP server</a></li>
+      <li><a href="#agents">Claude Code integration</a></li>
+      <li><a href="#python">Python library API</a></li>
+      <li><a href="#config">Configuration</a></li>
+    </ul>
+  </aside>
+</div>
+<footer class="page">Graft is Apache-2.0 licensed. Built for the Relate by Neo4j Hackathon.</footer>
+</body>
+</html>

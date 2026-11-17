@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Real-world scenarios — Graft docs</title>
+<meta name="description" content="Eleven worked merge scenarios, each modelled on a real recipe from Relate's own cookbook, with context, objective, workflow and outcome.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke-width='9' stroke-linecap='round'%3E%3Cpath d='M60 20C60 40 28 40 28 60C28 80 60 80 60 100' stroke='%232f70bb'/%3E%3Cpath d='M60 20C60 40 92 40 92 60C92 80 60 80 60 100' stroke='%23a86f0c'/%3E%3C/g%3E%3Ccircle cx='60' cy='100' r='14' fill='%231e7b4f'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body>
+<header class="bar">
+  <div class="bar-in">
+    <a class="mark" href="index.html">
+      <svg viewBox="0 0 120 120" aria-hidden="true"><g fill="none" stroke-width="9" stroke-linecap="round"><path d="M60 20C60 40 28 40 28 60C28 80 60 80 60 100" stroke="var(--ours)"/><path d="M60 20C60 40 92 40 92 60C92 80 60 80 60 100" stroke="var(--theirs)"/></g><circle cx="60" cy="20" r="11" fill="var(--faint)"/><circle cx="60" cy="100" r="14" fill="var(--graft)"/></svg>
+      Graft <span class="tag">docs</span>
+    </a>
+    <nav class="bar-links">
+      <a href="https://github.com/rahulkaushal04/relate-graft">GitHub</a>
+      <a href="../README.md">README</a>
+    </nav>
+  </div>
+</header>
+<div class="layout">
+  <nav class="side" aria-label="Docs">
+    <div class="group"><h3>Get started</h3><ul>
+      <li><a href="index.html">Overview</a></li>
+      <li><a href="quickstart.html">Quickstart</a></li>
+    </ul></div>
+    <div class="group"><h3>How it works</h3><ul><li><a href="concepts.html">Concepts</a></li></ul></div>
+    <div class="group"><h3>Examples</h3><ul><li><a href="use-cases.html" aria-current="page">Real-world scenarios</a></li></ul></div>
+    <div class="group"><h3>Your own data</h3><ul><li><a href="test-your-own-data.html">Test your own data</a></li></ul></div>
+    <div class="group"><h3>Reference</h3><ul><li><a href="reference.html">CLI, MCP &amp; API</a></li></ul></div>
+  </nav>
+  <main class="content">
+    <p class="crumb">Docs / Examples</p>
+    <h1>Real-world scenarios</h1>
+    <p class="lede">Every scenario below is a real, runnable test in
+      <a href="https://github.com/rahulkaushal04/relate-graft/blob/main/tests/test_scenarios.py"><code>tests/test_scenarios.py</code></a>
+      — not a sketch. Each one is modelled on a recipe from Relate's own cookbook or its agent-memory guide, with
+      the expected merge written down before the test first ran.</p>
+
+    <h2 id="s1">1. Two agents correct different questions in one memory</h2>
+    <p><strong>Context:</strong> Relate's agent-memory guide — two agent sessions share one memory of facts, each
+      a <code>Fact</code> linked to the <code>Episode</code> it came from.</p>
+    <p><strong>Objective:</strong> changes to different slots should simply all survive; nothing should require a
+      decision.</p>
+    <p><strong>Workflow:</strong> the base memory already answers <code>relate/release-reviewer</code> (Grace) and
+      <code>relate/triage</code> (Noor). Branch <code>ours</code> adds a new fact for <code>docs/owner</code>
+      (Ada). Branch <code>theirs</code> corrects <code>relate/triage</code> to Kim — the same slot Noor's answer
+      was in, but untouched by <code>ours</code>.</p>
+    <p><strong>Outcome:</strong> no conflicts. All three slots resolve correctly: <code>relate/release-reviewer</code>
+      stays Grace's (neither branch touched it), <code>relate/triage</code> becomes Kim's (superseding Noor), and
+      <code>docs/owner</code> is Ada's (new).</p>
+
+    <h2 id="s2">2. A codebase context graph, edited two ways at once</h2>
+    <p><strong>Context:</strong> Relate's cookbook, <a href="https://relatedb.ai">"Answer codebase questions text search can't"</a>
+      — crates, docs, chunks and ADRs linked so "what decided this crate?" follows edges.</p>
+    <p><strong>Objective:</strong> edits to different properties of the same node combine; a delete beats a
+      concurrent edit to the deleted thing, and is reported, never silently dropped or silently kept; something
+      both branches independently created the same way should exist once.</p>
+    <p><strong>Workflow:</strong> branch <code>ours</code> retitles a doc, deletes one chunk, and records a new
+      ADR. Branch <code>theirs</code> updates the doc's date, edits the text of the chunk <code>ours</code> deleted,
+      and adds a new chunk. Both branches also independently create the same third ADR via <code>MERGE</code>.</p>
+    <p><strong>Outcome:</strong> no conflicts. The doc keeps both the new title and the new date. The deleted
+      chunk is gone, noted as <code>"delete wins over modify"</code>. All three ADRs exist, and the third — created
+      identically by both branches — has exactly one <code>DECIDES</code> edge, not two.</p>
+
+    <h2 id="s3">3. The same property edited two ways is a conflict</h2>
+    <p><strong>Context:</strong> the same codebase context graph as scenario 2.</p>
+    <p><strong>Objective:</strong> when both branches change the <em>same</em> property to different values,
+      that's a genuine disagreement Graft must report, never guess.</p>
+    <p><strong>Workflow:</strong> branch <code>ours</code> sets one ADR's title to "Embedded, always"; branch
+      <code>theirs</code> independently sets the same ADR's title to "Embedded by default".</p>
+    <p><strong>Outcome:</strong> exactly one conflict: a <code>property</code> conflict on that ADR's title.</p>
+
+    <h2 id="s4">4. Two agents continue one trajectory</h2>
+    <p><strong>Context:</strong> Relate's cookbook, <a href="https://relatedb.ai">"Let an agent look back at its own steps"</a>
+      — each tool call is a <code>STEP</code> on a session timeline, with a relationship-level uniqueness
+      constraint on <code>STEP.ts</code>.</p>
+    <p><strong>Objective:</strong> two branches that each append more steps to the same session should end up
+      with one timeline in timestamp order, and any schema constraint either branch relies on must survive.
+      Checked for both a directory store and a single-file <code>.rl</code> store.</p>
+    <p><strong>Workflow:</strong> branch <code>ours</code> appends two steps. Branch <code>theirs</code> appends
+      one step to the same session and starts a brand-new session.</p>
+    <p><strong>Outcome:</strong> no conflicts. The timeline reads back in timestamp order — both branches'
+      continuations, correctly interleaved, not grouped by branch. The relationship constraint survives.</p>
+
+    <h2 id="s5">5. A purchase history: many relationships between the same two nodes</h2>
+    <p><strong>Context:</strong> an order/purchase history — the same shape as an e-commerce order log, where one
+      customer buys the same product repeatedly and every purchase is its own event.</p>
+    <p><strong>Objective:</strong> several relationships of the same type between the same two nodes, added
+      independently on both branches, must all survive as separate events.</p>
+    <p><strong>Workflow:</strong> branch <code>ours</code> adds two purchases on different dates. Branch
+      <code>theirs</code> adds a fourth, on a date neither other purchase used.</p>
+    <p><strong>Outcome:</strong> no conflicts, and all four purchases exist, each with its own date and quantity.</p>
+
+    <h2 id="s6">6. A refund races a new purchase</h2>
+    <p><strong>Context:</strong> the same purchase history, now with a correction — a refund, modelled as deleting
+      the purchase it reverses.</p>
+    <p><strong>Objective:</strong> a delete on one branch and an unrelated addition on the other must both take
+      effect.</p>
+    <p><strong>Workflow:</strong> branch <code>ours</code> deletes one purchase (the refund). Branch
+      <code>theirs</code>, independently, adds a new purchase.</p>
+    <p><strong>Outcome:</strong> no conflicts. Exactly the untouched purchase and the new one remain — the
+      refunded purchase is gone for good.</p>
+
+    <h2 id="s7">7. A GDPR deletion races a new fact about the same person</h2>
+    <p><strong>Context:</strong> the diffable-memory guide's own failure mode, at its sharpest: one branch is a
+      privacy deletion request, the other branch's agent, unaware, learns something new in the same window.</p>
+    <p><strong>Objective:</strong> the deletion must win — Graft must never silently re-create a deleted person,
+      even to hang a new fact on them — but the new fact itself, stripped of the edge that would re-create her,
+      should survive and be reported.</p>
+    <p><strong>Workflow:</strong> branch <code>ours</code> runs <code>DETACH DELETE</code> on an entity. Branch
+      <code>theirs</code> records a new fact about that same person.</p>
+    <p><strong>Outcome:</strong> no conflicts, no invariant violations. The person doesn't exist in the merged
+      store. Both edges that would have re-created her are dropped and reported — visible, never silent. The fact
+      itself still exists.</p>
+
+    <h2 id="s8">8. Three agents, 300 facts, two real <code>git merge</code>s</h2>
+    <p><strong>Context:</strong> the realistic version of scenario 1 at scale — three agents working concurrently,
+      with genuinely overlapping corrections, merged through real <code>git merge</code> twice in a row, with a
+      schema change added mid-flight.</p>
+    <p><strong>Objective:</strong> everything above still has to hold at scale, including timing: two merges of a
+      300+-fact memory have to run in well under a minute.</p>
+    <p><strong>Workflow:</strong> a 60-slot base memory with 5 corrections per slot already recorded. Three agents
+      correct overlapping sets of slots on different days, one of them adding a new index mid-session. Two real
+      <code>git merge</code>s, each resolved by <code>graft resolve</code>.</p>
+    <p><strong>Outcome:</strong> the result equals one agent replaying every correction in chronological order,
+      exactly, compared node-for-node and relationship-for-relationship. All invariants hold. The new index
+      survives both merges. Both merges together take under 60 seconds.</p>
+
+    <h2 id="s9">9. A doc-generation tool regenerates a few ADRs while someone hand-edits one</h2>
+    <p><strong>Context:</strong> the same codebase context graph, with a tooling detail that bites real projects —
+      a doc generator that regenerates its output files rather than editing them in place, so the nodes it writes
+      get new identities even though almost nothing else changed.</p>
+    <p><strong>Objective:</strong> replacing a <em>small minority</em> of a store's nodes must not be mistaken for
+      "the whole store was rewritten" — it must still be compared node by node, so a real disagreement about one
+      of those regenerated nodes is still caught.</p>
+    <p><strong>Workflow:</strong> branch <code>ours</code> deletes and re-creates 2 of 8 ADRs (regenerated titles,
+      same numbers). Branch <code>theirs</code>, independently, hand-edits one of those same two ADRs' title.</p>
+    <p><strong>Outcome:</strong> exactly one conflict — a <code>replace/modify</code> conflict on the hand-edited
+      ADR. Graft never silently picks either side.</p>
+
+    <h2 id="s10">10. Nodes that don't have their own key yet</h2>
+    <p><strong>Context:</strong> two shapes that show up before a schema's uniqueness constraints fully apply: an
+      agent that records someone before it has learned their key, and a fact tagged more than once with the same
+      tag text.</p>
+    <p><strong>Objective:</strong> a node with no unique key is identified by its content instead; two identical
+      unkeyed nodes are still two separate nodes, not deduplicated.</p>
+    <p><strong>Workflow:</strong> the base has one keyed entity, two unkeyed placeholder entities, and two
+      identical <code>Tag</code> nodes. One branch renames the keyed entity; the other makes no changes.</p>
+    <p><strong>Outcome:</strong> no conflicts. All three entities and both tags still exist, untouched.</p>
+
+    <h2 id="s11">11. The same question, answered under two different names</h2>
+    <p><strong>Context:</strong> Relate's vector search, used for exactly what it's good at — not deciding
+      anything, but finding two things that might be the same, for a person or agent to decide on.</p>
+    <p><strong>Objective:</strong> two branches can each be internally consistent and still disagree at the memory
+      level, if they file the same answer under two different slot names. Structural merging can't see this; it
+      has to be found by meaning, and once found, it must become a question Graft asks, not a guess.</p>
+    <p><strong>Workflow:</strong> branch <code>ours</code> corrects a slot under its usual name. Branch
+      <code>theirs</code>, independently, records the same answer under a different slot name, with an embedding
+      keyed to the same underlying question.</p>
+    <p><strong>Outcome:</strong> the first merge attempt produces exactly one <code>same question</code> conflict,
+      found through Relate's vector index. Decided <strong>same</strong>: the two slots collapse into one, the
+      newer answer current. Decided <strong>different</strong>: both slots keep their own current answers. Either
+      way, no open conflicts, every invariant holds.</p>
+
+    <div class="callout tip">
+      <span class="k">Try one on your own schema</span>
+      Every scenario above uses Relate's agent-memory model or a plain generic graph — nothing here is special to
+      Graft's own test fixtures. <a href="test-your-own-data.html">Test your own data</a> walks through building a
+      scenario like these from scratch, with a schema you choose.
+    </div>
+
+    <div class="next-prev">
+      <a href="concepts.html"><span class="to">Back to</span>How Graft works</a>
+      <a class="right" href="test-your-own-data.html"><span class="to">Next</span>Test your own data →</a>
+    </div>
+  </main>
+  <aside class="toc">
+    <h3>On this page</h3>
+    <ul>
+      <li><a href="#s1">1. Different questions</a></li>
+      <li><a href="#s2">2. Codebase graph</a></li>
+      <li><a href="#s3">3. Same property, two values</a></li>
+      <li><a href="#s4">4. One trajectory</a></li>
+      <li><a href="#s5">5. Purchase history</a></li>
+      <li><a href="#s6">6. Refund races purchase</a></li>
+      <li><a href="#s7">7. GDPR delete races a fact</a></li>
+      <li><a href="#s8">8. Three agents at scale</a></li>
+      <li><a href="#s9">9. Regenerated ADRs</a></li>
+      <li><a href="#s10">10. Unkeyed nodes</a></li>
+      <li><a href="#s11">11. Same question, two names</a></li>
+    </ul>
+  </aside>
+</div>
+<footer class="page">Graft is Apache-2.0 licensed. Built for the Relate by Neo4j Hackathon.</footer>
+</body>
+</html>

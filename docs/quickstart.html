@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quickstart — Graft docs</title>
+<meta name="description" content="Install Graft, build a small Relate store with two branches, and resolve your first real conflict.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke-width='9' stroke-linecap='round'%3E%3Cpath d='M60 20C60 40 28 40 28 60C28 80 60 80 60 100' stroke='%232f70bb'/%3E%3Cpath d='M60 20C60 40 92 40 92 60C92 80 60 80 60 100' stroke='%23a86f0c'/%3E%3C/g%3E%3Ccircle cx='60' cy='100' r='14' fill='%231e7b4f'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body>
+<header class="bar">
+  <div class="bar-in">
+    <a class="mark" href="index.html">
+      <svg viewBox="0 0 120 120" aria-hidden="true"><g fill="none" stroke-width="9" stroke-linecap="round"><path d="M60 20C60 40 28 40 28 60C28 80 60 80 60 100" stroke="var(--ours)"/><path d="M60 20C60 40 92 40 92 60C92 80 60 80 60 100" stroke="var(--theirs)"/></g><circle cx="60" cy="20" r="11" fill="var(--faint)"/><circle cx="60" cy="100" r="14" fill="var(--graft)"/></svg>
+      Graft <span class="tag">docs</span>
+    </a>
+    <nav class="bar-links">
+      <a href="https://github.com/rahulkaushal04/relate-graft">GitHub</a>
+      <a href="../README.md">README</a>
+    </nav>
+  </div>
+</header>
+<div class="layout">
+  <nav class="side" aria-label="Docs">
+    <div class="group"><h3>Get started</h3><ul>
+      <li><a href="index.html">Overview</a></li>
+      <li><a href="quickstart.html" aria-current="page">Quickstart</a></li>
+    </ul></div>
+    <div class="group"><h3>How it works</h3><ul><li><a href="concepts.html">Concepts</a></li></ul></div>
+    <div class="group"><h3>Examples</h3><ul><li><a href="use-cases.html">Real-world scenarios</a></li></ul></div>
+    <div class="group"><h3>Your own data</h3><ul><li><a href="test-your-own-data.html">Test your own data</a></li></ul></div>
+    <div class="group"><h3>Reference</h3><ul><li><a href="reference.html">CLI, MCP &amp; API</a></li></ul></div>
+  </nav>
+  <main class="content">
+    <p class="crumb">Docs / Get started</p>
+    <h1>Quickstart</h1>
+    <p class="lede">By the end of this page you'll have installed Graft, built a tiny Relate store, put it on two
+      git branches that each learn something different, and watched Graft merge them — then disagree on purpose,
+      so you see a real conflict resolved. About ten minutes.</p>
+
+    <h2 id="prerequisites">Prerequisites</h2>
+    <ul>
+      <li>Python 3.10 or newer, and git.</li>
+      <li><a href="https://docs.astral.sh/uv/">uv</a> (recommended) — or plain <code>pip</code>, shown below.</li>
+    </ul>
+
+    <ol class="steps">
+      <li>
+        <h2 id="install">Install Graft</h2>
+        <pre><code>git clone https://github.com/rahulkaushal04/relate-graft &amp;&amp; cd relate-graft
+make install            # creates .venv with graft and its test tools (needs uv)
+source .venv/bin/activate   # puts `python` and `graft` on PATH for the rest of this page</code></pre>
+        <p>No uv? Use Python directly, then activate the same way:</p>
+        <pre><code>python3 -m venv .venv &amp;&amp; .venv/bin/pip install -U pip &amp;&amp; .venv/bin/pip install -e '.[dev]'
+source .venv/bin/activate</code></pre>
+        <div class="callout note"><span class="k">Check it worked</span><code>graft --help</code> should print the command list. Keep this shell active — every command below assumes it.</div>
+        <p>Now make a separate scratch folder for the store you're about to build, with the git repo in its own
+          <code>repo/</code> subfolder. That matters: keep the helper scripts <em>outside</em> the git repo, or
+          <code>git add -A</code> below will commit them into the store's own history, and they'll vanish on
+          branches you haven't run them on yet — a real way to confuse yourself with Graft's test scripts too.</p>
+        <pre><code>cd .. &amp;&amp; mkdir -p graft-quickstart/repo &amp;&amp; cd graft-quickstart</code></pre>
+      </li>
+      <li>
+        <h2 id="build">Build a tiny memory and commit it</h2>
+        <p>This uses the same helpers Graft's own test suite does, so what you build here is real, not a mock. Save
+          this as <code>build.py</code> (in <code>graft-quickstart/</code>, next to <code>repo/</code>, not inside it):</p>
+        <pre><code>from graft.testing import memory_base, run
+
+run("memory", memory_base())   # Relate's agent-memory model: a few people, two facts</code></pre>
+        <pre><code>cd repo
+python ../build.py
+graft check memory          # "memory model: all invariants hold"</code></pre>
+        <p>Now put it under git and tell git never to diff its files as text — that's what makes merging it
+          Graft's job, not git's:</p>
+        <pre><code>git init -q -b main
+git add -A &amp;&amp; git -c user.email=you@example.com -c user.name=you commit -qm "memory"
+graft install memory   # writes memory/** binary to .gitattributes
+git add -A &amp;&amp; git -c user.email=you@example.com -c user.name=you commit -qm "graft install"</code></pre>
+      </li>
+      <li>
+        <h2 id="branch">Branch it two ways</h2>
+        <p>Two branches, each learning something the other doesn't know about. Save this as <code>../learn.py</code>
+          (again, next to <code>repo/</code>) — it takes the branch's own fact as arguments, so the same file does
+          both branches:</p>
+        <pre><code>import sys
+from graft.testing import fact, run
+
+slot, about, text, session, at = sys.argv[1:6]
+run("memory", [fact(f"{session}-f1", f"{session}-e1", session, at, slot, [about], text)])</code></pre>
+        <pre><code>git checkout -qb agent-a
+python ../learn.py docs/owner ada "Ada owns the docs." A 2026-04-01T09:00:00Z
+git add -A &amp;&amp; git -c user.email=you@example.com -c user.name=you commit -qm "agent-a"
+
+git checkout -q main &amp;&amp; git checkout -qb agent-b
+python ../learn.py relate/triage ada "Ada triages new issues." B 2026-04-02T09:00:00Z
+git add -A &amp;&amp; git -c user.email=you@example.com -c user.name=you commit -qm "agent-b"</code></pre>
+      </li>
+      <li>
+        <h2 id="merge">Merge them</h2>
+        <pre><code>git checkout -q agent-a
+git merge --no-edit agent-b</code></pre>
+        <p>git stops — it cannot merge two versions of a binary-marked file:</p>
+        <pre><code>warning: Cannot merge binary files: memory/graph.json (HEAD vs. agent-b)
+Auto-merging memory/graph.json
+CONFLICT (content): Merge conflict in memory/graph.json
+Automatic merge failed; fix conflicts and then commit the result.</code></pre>
+        <p>Now let Graft do it:</p>
+        <pre><code>graft resolve memory
+git -c user.email=you@example.com -c user.name=you commit -qm "merge agent-b"</code></pre>
+        <p>The real output:</p>
+        <pre><code>graft merged the Relate store memory (memory model, 14 nodes, 17 relationships) and staged it. Run `git commit` to finish.
+  Rebuilt the correction chain of docs/owner (1 fact) in time order.
+  Rebuilt the correction chain of relate/triage (2 facts) in time order.</code></pre>
+        <p>Both facts survived. <code>relate/triage</code> shows a 2-fact chain because the base memory already had
+          an answer there (from Relate's own agent-memory guide) that agent B's fact now supersedes — and that's
+          still not a conflict, because only one branch touched it. That's the uninteresting case, and Graft
+          handles it without asking you anything.</p>
+      </li>
+      <li>
+        <h2 id="disagree">Make it actually disagree</h2>
+        <p>Branch from here twice more, each correcting the <em>same</em> fact to a different value — a real
+          disagreement this time. Save this as <code>../rename.py</code>:</p>
+        <pre><code>import sys
+from graft.testing import fact, run
+
+name, session, at = sys.argv[1:4]
+run("memory", [("MATCH (e:Entity {key: 'ada'}) SET e.name = $n", {"n": name}),
+               fact(f"{session}-f1", f"{session}-e1", session, at, "people/ada/name", ["ada"], f"Ada goes by {name} now.")])</code></pre>
+        <pre><code>git checkout -qb agent-c
+python ../rename.py "Ada R." C 2026-04-03T09:00:00Z
+git add -A &amp;&amp; git -c user.email=you@example.com -c user.name=you commit -qm "agent-c"
+
+git checkout -q agent-a &amp;&amp; git checkout -qb agent-d
+python ../rename.py "Ada Reyes" D 2026-04-04T09:00:00Z
+git add -A &amp;&amp; git -c user.email=you@example.com -c user.name=you commit -qm "agent-d"
+
+git checkout -q agent-c &amp;&amp; git merge --no-edit agent-d</code></pre>
+        <p>git stops the same way. This time Graft stops too — and tells you exactly why:</p>
+        <pre><code>graft resolve memory</code></pre>
+        <pre><code>graft: Relate store memory NOT merged automatically: 1 conflict(s), 0 invariant violation(s).
+  - conflict 26ed62f04f: property on ['Entity', 'ada'] name (choices: ours, theirs)
+  Use the graft MCP tools: graft_explain(conflict_id) shows each side's value and the evidence each branch added
+  (for example the episodes behind a fact); graft_resolve(conflict_id, choice) records a decision and re-runs the
+  merge. Do not edit the store's files by hand.</code></pre>
+        <p>The id is stable but derived from the conflict's own content, so yours will differ slightly if you typed
+          anything differently above — use the one Graft actually printed. Ask what each side's evidence is:</p>
+        <pre><code>graft explain 26ed62f04f</code></pre>
+        <pre><code>{
+  "id": "26ed62f04f", "kind": "property", "element": ["Entity", "ada"], "detail": "name",
+  "choices": ["ours", "theirs"], "values": {"base": "Ada", "ours": "Ada R.", "theirs": "Ada Reyes"},
+  "evidence_added_since_base": {
+    "ours":   [{"relationship": "ABOUT", "labels": ["Fact"],
+                "properties": {"id": "C-f1", "text": "Ada goes by Ada R. now.", "recordedAt": "2026-04-03 09:00:00+00:00", ...}}],
+    "theirs": [{"relationship": "ABOUT", "labels": ["Fact"],
+                "properties": {"id": "D-f1", "text": "Ada goes by Ada Reyes now.", "recordedAt": "2026-04-04 09:00:00+00:00", ...}}]
+  }
+}</code></pre>
+        <p>Theirs is newer, so pick it:</p>
+        <pre><code>graft resolve memory --choose 26ed62f04f=theirs
+git -c user.email=you@example.com -c user.name=you commit -qm "merge agent-d"</code></pre>
+        <pre><code>graft merged the Relate store memory (memory model, 18 nodes, 24 relationships) and staged it. Run `git commit` to finish.
+  Rebuilt the correction chain of people/ada/name (2 facts) in time order.
+  Applied the decision 26ed62f04f: theirs.</code></pre>
+        <pre><code>graft check memory   # "memory model: all invariants hold"</code></pre>
+      </li>
+    </ol>
+
+    <h2 id="built">What you built</h2>
+    <p>A real Relate store, on real git branches, merged by Graft twice — once with no real disagreement (everything
+      kept automatically) and once with a genuine conflict (Graft stopped, showed you the evidence from both
+      branches, and recorded your decision). Every command and every line of output above is real — copied from
+      actually running this page, not written from memory.</p>
+
+    <div class="callout tip">
+      <span class="k">Next</span>
+      Read <a href="concepts.html">How Graft works</a> for why step 5 (checking the rules) matters even when
+      structure alone says a merge is "clean" — or skip straight to
+      <a href="test-your-own-data.html">Test your own data</a> to run Graft against a schema you write yourself.
+    </div>
+
+    <div class="next-prev">
+      <a href="index.html"><span class="to">Back to</span>Docs home</a>
+      <a class="right" href="concepts.html"><span class="to">Next</span>How Graft works →</a>
+    </div>
+  </main>
+  <aside class="toc">
+    <h3>On this page</h3>
+    <ul>
+      <li><a href="#prerequisites">Prerequisites</a></li>
+      <li><a href="#install">Install Graft</a></li>
+      <li><a href="#build">Build a tiny memory</a></li>
+      <li><a href="#branch">Branch it two ways</a></li>
+      <li><a href="#merge">Merge them</a></li>
+      <li><a href="#disagree">Make it disagree</a></li>
+      <li><a href="#built">What you built</a></li>
+    </ul>
+  </aside>
+</div>
+<footer class="page">Graft is Apache-2.0 licensed. Built for the Relate by Neo4j Hackathon.</footer>
+</body>
+</html>

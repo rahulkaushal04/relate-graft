@@ -6,7 +6,6 @@
   graft explain <conflict id>                    one conflict: each side's value and the evidence each branch added
   graft merge <base> <ours> <theirs> -o OUT      merge three store directories outside git
   graft check <store> [--model M]                run a model's invariants on a store
-  graft view [BASE OURS THEIRS] -o DIR           a static page that draws the merge (the open merge if no paths)
   graft setup-claude                             register the Claude Code hook, MCP server and skill in this repo
   graft hook                                     (Claude Code hook entry point; reads hook JSON on stdin)
   graft mcp                                      run the MCP server on stdio
@@ -37,12 +36,10 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("merge"); p.add_argument("base"); p.add_argument("ours"); p.add_argument("theirs")
     p.add_argument("-o", "--out", required=True); p.add_argument("--model", choices=sorted(MODELS))
     p = sub.add_parser("check"); p.add_argument("store"); p.add_argument("--model", choices=sorted(MODELS))
-    p = sub.add_parser("view"); p.add_argument("stores", nargs="*", metavar="STORE")
-    p.add_argument("-o", "--out", required=True); p.add_argument("--model", choices=sorted(MODELS))
     sub.add_parser("setup-claude"); sub.add_parser("hook"); sub.add_parser("mcp")
     a = ap.parse_args(argv)
     try:
-        return _run(a, ap)
+        return _run(a)
     except subprocess.CalledProcessError as e:            # git's own reason, e.g. "not a git repository"
         err = e.stderr.decode(errors="replace") if isinstance(e.stderr, bytes) else (e.stderr or "")
         lines = err.strip().splitlines()
@@ -58,7 +55,7 @@ def _stores(*paths: str) -> None:
             raise ValueError(f"not a Relate store: {p}")
 
 
-def _run(a, ap) -> int:
+def _run(a) -> int:
     if a.cmd == "install":
         print(f"{git.install(a.store)} marked binary in .gitattributes; commit it with the store")
         return 0
@@ -76,24 +73,6 @@ def _run(a, ap) -> int:
         except ValueError as e:
             print(e, file=sys.stderr)
             return 1
-        return 0
-    if a.cmd == "view":
-        from .viewer import revisions, scenario, write_view
-        if len(a.stores) == 3:
-            _stores(*a.stores)
-            scenarios = [scenario("merge", *a.stores, model_name=a.model)]
-        elif not a.stores:
-            scenarios = []
-            for s in git.open_sessions():
-                s.prepare()
-                scenarios.append(scenario(s.store, s._v("base"), s._v("ours"), s._v("theirs"), a.model or s.model_name,
-                                          s.decisions(), revs=revisions(s), store=s.store))
-        else:
-            ap.error("view takes BASE OURS THEIRS, or no paths during a merge")
-        if not scenarios:
-            print("no merge in progress", file=sys.stderr)
-            return 1
-        print(f"wrote {write_view(a.out, scenarios)}; serve the directory over HTTP (python -m http.server -d {a.out})")
         return 0
     if a.cmd == "setup-claude":
         from .agents.claude import setup

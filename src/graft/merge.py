@@ -166,14 +166,15 @@ def _lineage(bn: dict, nodes: dict, rels: dict, side: str, notes: list) -> tuple
 
 
 def describe(note: tuple) -> str:
-    """A merge note as a sentence, for the CLI, the hook, the MCP tools and the viewer."""
+    """A merge note as a sentence, for the CLI, the hook and the MCP tools."""
     kind, *args = note
     if kind == "chronological slot chain":
         return f"Rebuilt the correction chain of {args[0]} ({args[1]} fact{'' if int(args[1]) == 1 else 's'}) in time order"
     if kind == "delete wins over modify":
         return f"Kept the delete of {':'.join(map(str, args[0]))}, which the other branch edited"
     if kind == "edge to deleted node dropped":
-        return f"Dropped a {args[0][0]} relationship to a deleted node"
+        article = "an" if args[0][0][0] in "AEIOU" else "a"
+        return f"Dropped {article} {args[0][0]} relationship to a deleted node"
     if kind == "element ids renumbered, replacements merged as edits":
         return f"{args[0]} was rewritten by an earlier merge; its changes were merged as edits"
     if kind == "same question":

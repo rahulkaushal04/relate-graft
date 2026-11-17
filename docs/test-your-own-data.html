@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test your own data — Graft docs</title>
+<meta name="description" content="Run Graft on a schema you write yourself, see it merge cleanly, then see where structure alone goes silently wrong, and fix it with your own invariant.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke-width='9' stroke-linecap='round'%3E%3Cpath d='M60 20C60 40 28 40 28 60C28 80 60 80 60 100' stroke='%232f70bb'/%3E%3Cpath d='M60 20C60 40 92 40 92 60C92 80 60 80 60 100' stroke='%23a86f0c'/%3E%3C/g%3E%3Ccircle cx='60' cy='100' r='14' fill='%231e7b4f'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body>
+<header class="bar">
+  <div class="bar-in">
+    <a class="mark" href="index.html">
+      <svg viewBox="0 0 120 120" aria-hidden="true"><g fill="none" stroke-width="9" stroke-linecap="round"><path d="M60 20C60 40 28 40 28 60C28 80 60 80 60 100" stroke="var(--ours)"/><path d="M60 20C60 40 92 40 92 60C92 80 60 80 60 100" stroke="var(--theirs)"/></g><circle cx="60" cy="20" r="11" fill="var(--faint)"/><circle cx="60" cy="100" r="14" fill="var(--graft)"/></svg>
+      Graft <span class="tag">docs</span>
+    </a>
+    <nav class="bar-links">
+      <a href="https://github.com/rahulkaushal04/relate-graft">GitHub</a>
+      <a href="../README.md">README</a>
+    </nav>
+  </div>
+</header>
+<div class="layout">
+  <nav class="side" aria-label="Docs">
+    <div class="group"><h3>Get started</h3><ul>
+      <li><a href="index.html">Overview</a></li>
+      <li><a href="quickstart.html">Quickstart</a></li>
+    </ul></div>
+    <div class="group"><h3>How it works</h3><ul><li><a href="concepts.html">Concepts</a></li></ul></div>
+    <div class="group"><h3>Examples</h3><ul><li><a href="use-cases.html">Real-world scenarios</a></li></ul></div>
+    <div class="group"><h3>Your own data</h3><ul><li><a href="test-your-own-data.html" aria-current="page">Test your own data</a></li></ul></div>
+    <div class="group"><h3>Reference</h3><ul><li><a href="reference.html">CLI, MCP &amp; API</a></li></ul></div>
+  </nav>
+  <main class="content">
+    <p class="crumb">Docs / Your own data</p>
+    <h1>Test your own data</h1>
+    <p class="lede">Everything else in these docs uses Relate's agent-memory model, because that's what Graft
+      ships a resolver for. This page uses a schema Graft has never seen — a tiny bug tracker — to show what
+      Graft does on <em>your</em> graph: a clean merge that just works, and then, deliberately, a merge that
+      looks clean but is quietly wrong, so you can see exactly where you'd plug in a rule of your own.</p>
+
+    <div class="callout note">
+      <span class="k">Prerequisite</span>
+      Finish the <a href="quickstart.html">Quickstart</a> first, or at least run <code>make install</code> and
+      <code>source .venv/bin/activate</code> in your clone of Graft. Everything below assumes <code>graft</code>
+      and <code>python</code> are on your <code>PATH</code> and you're working in a scratch folder outside the
+      clone, the same way the quickstart sets one up.
+    </div>
+
+    <ol class="steps">
+      <li>
+        <h2 id="schema">Build a store with your own schema</h2>
+        <p>Not Graft's test helpers this time — just Relate directly, the way you'd use it in your own project.
+          One issue, assigned to one person. The uniqueness constraints are what let Graft match nodes across
+          branches at all; without them, Graft can't tell "this issue got relabelled" from "this issue was
+          deleted and a different one was added" (see <a href="concepts.html#match">Match</a>), so it's worth
+          getting them right from the start.</p>
+        <pre><code>mkdir -p own-data/repo &amp;&amp; cd own-data/repo</code></pre>
+        <div class="file"><div class="name">../build.py</div><pre><code>import relate
+
+c = relate.connect("issues", read_only=False)
+c.execute("CREATE CONSTRAINT issue_key IF NOT EXISTS FOR (i:Issue) REQUIRE i.key IS UNIQUE")
+c.execute("CREATE CONSTRAINT person_email IF NOT EXISTS FOR (p:Person) REQUIRE p.email IS UNIQUE")
+c.execute("""
+    CREATE (i:Issue {key: 'BUG-1', title: 'Login button misaligned on mobile'}),
+           (p:Person {email: 'alice@example.com'}),
+           (i)-[:ASSIGNED_TO]->(p)
+""")
+c.close()</code></pre></div>
+        <pre><code>python ../build.py
+graft check issues --model generic   # "generic model: all invariants hold" (there are none yet)</code></pre>
+        <p>Put it under git, the same way as the quickstart:</p>
+        <pre><code>git init -q -b main
+git add -A &amp;&amp; git -c user.email=you@example.com -c user.name=you commit -qm "issues"
+graft install issues
+git add -A &amp;&amp; git -c user.email=you@example.com -c user.name=you commit -qm "graft install"</code></pre>
+      </li>
+      <li>
+        <h2 id="clean">A real merge that just works</h2>
+        <p>Save a small script that reassigns the issue, taking the new assignee as an argument:</p>
+        <div class="file"><div class="name">../reassign.py</div><pre><code>import sys
+import relate
+
+who = sys.argv[1]
+c = relate.connect("issues", read_only=False)
+c.execute("MATCH (:Issue {key: 'BUG-1'})-[r:ASSIGNED_TO]->(:Person {email: 'alice@example.com'}) DELETE r")
+c.execute("""
+    MATCH (i:Issue {key: 'BUG-1'})
+    MERGE (p:Person {email: $who})
+    CREATE (i)-[:ASSIGNED_TO]->(p)
+""", {"who": who})
+c.close()</code></pre></div>
+        <p>On one branch, reassign it; on another, just add an unrelated fact — a second issue:</p>
+        <pre><code>git checkout -qb add-issue
+python -c "
+import relate
+c = relate.connect('issues', read_only=False)
+c.execute(\"CREATE (:Issue {key: 'BUG-2', title: 'Timeout on slow networks'})\")
+c.close()
+"
+git add -A &amp;&amp; git -c user.email=you@example.com -c user.name=you commit -qm "add BUG-2"
+
+git checkout -q main &amp;&amp; git checkout -qb fix-carol
+python ../reassign.py carol@example.com
+git add -A &amp;&amp; git -c user.email=you@example.com -c user.name=you commit -qm "reassign to carol"
+
+git checkout -q add-issue
+git merge --no-edit fix-carol
+graft resolve issues --model generic
+git -c user.email=you@example.com -c user.name=you commit -qm "merge fix-carol"</code></pre>
+        <p>Real output:</p>
+        <pre><code>graft merged the Relate store issues (generic model, 4 nodes, 1 relationships) and staged it. Run `git commit` to finish.</code></pre>
+        <p>No conflict — a new issue on one branch and a reassignment on the other don't touch anything in common,
+          so both just land. This is Graft doing exactly what you'd want, on a schema it's never been told anything
+          about.</p>
+      </li>
+      <li>
+        <h2 id="wrong">Make it quietly wrong</h2>
+        <p>Now branch twice more, and have <em>both</em> branches reassign the same issue, to different people —
+          the way two people fixing the same bug tracker might, without talking to each other first:</p>
+        <pre><code>git checkout -q main &amp;&amp; git checkout -qb fix-dave
+python ../reassign.py dave@example.com
+git add -A &amp;&amp; git -c user.email=you@example.com -c user.name=you commit -qm "reassign to dave"
+
+git checkout -q fix-carol &amp;&amp; git checkout -qb fix-both
+git merge --no-edit fix-dave</code></pre>
+        <p>git stops, as always. Now resolve it:</p>
+        <pre><code>graft resolve issues --model generic</code></pre>
+        <pre><code>graft merged the Relate store issues (generic model, 4 nodes, 2 relationships) and staged it. Run `git commit` to finish.</code></pre>
+        <p><strong>No conflict was reported — but look at what actually got written.</strong> The issue now has two
+          <code>ASSIGNED_TO</code> edges, to both Carol and Dave:</p>
+        <pre><code>python3 -c "
+import relate
+c = relate.connect('issues')
+for r in c.execute(\"MATCH (:Issue {key: 'BUG-1'})-[:ASSIGNED_TO]->(p) RETURN p.email AS email ORDER BY email\").fetchall():
+    print(r['email'])
+"</code></pre>
+        <pre><code>carol@example.com
+dave@example.com</code></pre>
+        <p>Structurally, Graft did exactly what it should: both branches deleted the old edge to Alice (an
+          agreement, taken once), and each <em>added</em> a different edge, to a different person — not the same
+          key, so not an <code>add/add</code> conflict (see <a href="concepts.html#compare">Compare</a>). Nothing
+          in the schema says an issue can only have one assignee. That rule is yours to write.</p>
+      </li>
+      <li>
+        <h2 id="invariant">Write the rule as an invariant</h2>
+        <p>This is exactly the shape of problem step 5 of <a href="concepts.html#rules">How Graft works</a>
+          describes for the memory model's "one current fact per slot" — except here it's your schema, so it's
+          your invariant. A <code>Model</code> is just a name, an optional resolver, and a dict of Cypher checks
+          (<code>graft.models.Model</code> — the same type <code>MODELS["memory"]</code> is built from):</p>
+        <pre><code>from graft import check, merge, write
+from graft.models import Model
+
+result = merge("base", "ours", "theirs")   # no resolver: pure structural merge
+write("merged", ["base", "ours", "theirs"], result.nodes, result.rels)
+
+issues_model = Model("issues", resolver=None, invariants={
+    "one current assignee per issue":
+        "MATCH (i:Issue)-[:ASSIGNED_TO]->() "
+        "WITH i, count(*) AS n WHERE n > 1 "
+        "RETURN count(*) AS bad",
+})
+print(check("merged", issues_model.invariants))</code></pre>
+        <p>Run against the exact <code>base</code>/<code>ours</code>/<code>theirs</code> from the step above
+          (export them with <code>git archive</code>, or just rebuild them with the scripts above in three
+          folders) and you get:</p>
+        <pre><code>{'one current assignee per issue': 1}</code></pre>
+        <p>The same merge that printed no conflicts is now caught — because the rule that makes it wrong lives in
+          your head, not in the graph's structure, until you write it down as Cypher. An invariant's query just
+          has to return one row with a <code>bad</code> count; <code>check()</code> runs every invariant in the
+          dict and returns only the ones that are nonzero.</p>
+      </li>
+      <li>
+        <h2 id="resolver">If you need Graft to pick one, not just flag it</h2>
+        <p>An invariant catches the problem; a <strong>resolver</strong> can also fix it — the way the memory
+          model rebuilds <code>SUPERSEDES</code> chains so "two agents each wrote the first answer" never even
+          reaches the invariant stage. A resolver is a plain function with this shape (the exact signature
+          <code>models/memory.py</code>'s <code>resolve()</code> implements):</p>
+        <pre><code>def resolver(conflicts, nodes, rels, base_nodes, base_rels, stores=None, decide=None):
+    ...                      # inspect / rewrite nodes and rels, settle or raise conflicts with decide()
+    return conflicts, nodes, rels, notes   # notes: [(kind, *args), ...], shown via graft.describe()</code></pre>
+        <p>For the bug tracker, a resolver could find every <code>Issue</code> with more than one
+          <code>ASSIGNED_TO</code> edge and drop all but one (say, the one from the branch with the later commit,
+          passed in via <code>stores</code>) — or raise a real conflict with <code>decide()</code> and let a
+          person or an agent choose, the way <code>graft_resolve</code> does for a memory conflict. Reading
+          <a href="https://github.com/rahulkaushal04/relate-graft/blob/main/src/graft/models/memory.py"><code>models/memory.py</code></a>
+          end to end is the fastest way to write your own — it's under 100 lines, and every line of it is exactly
+          this pattern.</p>
+      </li>
+    </ol>
+
+    <h2 id="built">What you built</h2>
+    <p>A schema Graft had never seen, merged correctly on a clean change, and merged structurally-clean-but-wrong
+      on a real one — then an invariant of your own that caught the second case. That's the whole extension
+      point: Graft's generic merge (steps 1–3 and 6 of <a href="concepts.html">How Graft works</a>) runs on any
+      schema with uniqueness constraints; a <code>Model</code> is how you add the parts that are specific to
+      yours.</p>
+
+    <div class="callout tip">
+      <span class="k">Next</span>
+      <a href="reference.html#python">The Python API reference</a> has the full <code>Model</code>,
+      <code>MergeResult</code> and <code>Conflict</code> shapes. <a href="concepts.html">How Graft works</a>
+      explains why structural correctness and domain correctness are different things, in more depth.
+    </div>
+
+    <div class="next-prev">
+      <a href="use-cases.html"><span class="to">Back to</span>Real-world scenarios</a>
+      <a class="right" href="reference.html"><span class="to">Next</span>Reference →</a>
+    </div>
+  </main>
+  <aside class="toc">
+    <h3>On this page</h3>
+    <ul>
+      <li><a href="#schema">Build your own schema</a></li>
+      <li><a href="#clean">A merge that just works</a></li>
+      <li><a href="#wrong">Make it quietly wrong</a></li>
+      <li><a href="#invariant">Write the rule as an invariant</a></li>
+      <li><a href="#resolver">If you need a resolver</a></li>
+      <li><a href="#built">What you built</a></li>
+    </ul>
+  </aside>
+</div>
+<footer class="page">Graft is Apache-2.0 licensed. Built for the Relate by Neo4j Hackathon.</footer>
+</body>
+</html>

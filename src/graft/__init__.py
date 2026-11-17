@@ -8,8 +8,7 @@
         write(out, [base, ours, theirs], result.nodes, result.rels)
         check(out, model.invariants)                       # {} when every rule holds
 
-Integrations live in subpackages: graft.git (merges inside git), graft.agents (Claude Code hook, MCP server),
-graft.viewer (the merge viewer).
+Integrations live in subpackages: graft.git (merges inside git), graft.agents (Claude Code hook, MCP server).
 """
 from .invariants import check
 from .merge import Conflict, MergeResult, describe, merge

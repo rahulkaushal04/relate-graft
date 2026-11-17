@@ -34,7 +34,6 @@ def clear(r, says):
     (["merge", "{empty}", "{o}", "{t}", "-o", "{tmp}/m"], "{empty}"),
     (["check", "{missing}"], "{missing}"),
     (["check", "{empty}"], "{empty}"),
-    (["view", "{missing}", "{o}", "{t}", "-o", "{tmp}/v"], "{missing}"),
 ])
 def test_a_path_that_is_not_a_store_is_named(stores, args, bad):
     tmp, b, o, t = stores

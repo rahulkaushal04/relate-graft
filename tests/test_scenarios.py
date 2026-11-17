@@ -10,8 +10,8 @@ expected merge before it runs.
   Scenario 7  a GDPR delete of a person racing a new fact about them
   Scenario 8  three agents, 300 facts, overlapping corrections across 60 slots, an index added on one branch and two
               successive real `git merge`s; the result must equal one agent replaying every episode in time order
-  Scenario 9  a branch that deletes and re-creates a few nodes of a small graph
-  Scenario 10 nodes with no key value of their own: an entity missing its key, two identical tags
+  Scenario 9  a doc-generation tool regenerates a few ADRs while someone hand-edits one of them
+  Scenario 10 nodes with no key value of their own: an unidentified person, a fact tagged twice
   Scenario 11 two agents answer the same question under different slot names, found by Relate's vector search
 """
 import time
@@ -248,23 +248,31 @@ def test_scenario_8_three_agents_two_merges_equal_the_replay(tmp_path):
     assert elapsed < 60, f"two merges of a {len(team_memory())}-statement memory took {elapsed:.0f}s"
 
 
+ADRS = [("CREATE CONSTRAINT adr9_number IF NOT EXISTS FOR (a:ADR) REQUIRE a.number IS UNIQUE", {})] + [
+    ("CREATE (:ADR {number: $n, title: $t, status: 'accepted'})", {"n": n, "t": f"Decision {n}"}) for n in range(1, 9)]
+REGENERATE = [(f"MATCH (a:ADR {{number: {n}}}) DELETE a CREATE (:ADR {{number: {n}, title: $t, status: 'accepted'}})",
+              {"t": f"Decision {n}, regenerated from the design log"}) for n in (1, 2)]
+
+
 def test_scenario_9_replacing_a_few_nodes_is_still_a_conflict(tmp_path):
-    """A branch that deletes and re-creates 2 of 8 nodes is not a rewritten store. Its replacement
-    racing an edit on the other branch must stay a replace/modify conflict, never a silent merge."""
-    people = [("CREATE CONSTRAINT pid IF NOT EXISTS FOR (p:P) REQUIRE p.id IS UNIQUE", {})] + [
-        ("CREATE (:P {id: $i, v: 0})", {"i": i}) for i in range(8)]
-    recreate = [(f"MATCH (p:P {{id: {i}}}) DELETE p CREATE (:P {{id: {i}, v: 1}})", {}) for i in (0, 1)]
-    base, ours, theirs = versions(tmp_path, people, recreate, [("MATCH (p:P {id: 0}) SET p.v = 2", {})])
+    """A doc-generation tool regenerates 2 of 8 ADRs from the design log (it deletes and re-creates those nodes
+    instead of editing them), while someone hand-edits one of the same two ADRs on the other branch. Most ADRs are
+    untouched, so this is not a rewritten store: the regenerated ADR must stay a replace/modify conflict, never a
+    silent merge that could keep the wrong title."""
+    base, ours, theirs = versions(tmp_path, ADRS, REGENERATE,
+                                  [("MATCH (a:ADR {number: 1}) SET a.title = 'Decision 1, revised after review'", {})])
     result, _, _ = merged(tmp_path, base, ours, theirs, "generic")
-    assert [(c.kind, c.key) for c in result.conflicts] == [("replace/modify", ("P", "0"))]
+    assert [(c.kind, c.key) for c in result.conflicts] == [("replace/modify", ("ADR", "1"))]
 
 
 def test_scenario_10_nodes_without_their_own_key_are_all_kept(tmp_path):
-    """An Entity created without its key, and two identical unkeyed Tags, must each survive a merge that touches
-    neither of them."""
+    """Before an agent learns someone's key, it records them as a placeholder Entity with only a name ("the new
+    hire", "the on-call engineer"); and a Fact can carry the same Tag twice if two sessions each tag it "urgent".
+    Both kinds of unkeyed node must survive a merge that touches neither of them."""
     base_stmts = [("CREATE CONSTRAINT k IF NOT EXISTS FOR (e:Entity) REQUIRE e.key IS UNIQUE", {}),
-                  ("CREATE (:Entity {key: 'ada'}), (:Entity {name: 'draft one'}), (:Entity {name: 'draft two'})", {}),
-                  ("CREATE (:Tag {name: 'x'}), (:Tag {name: 'x'})", {})]
+                  ("CREATE (:Entity {key: 'ada'}), (:Entity {name: 'the new hire'}), "
+                   "(:Entity {name: 'the on-call engineer'})", {}),
+                  ("CREATE (:Tag {name: 'urgent'}), (:Tag {name: 'urgent'})", {})]
     base, ours, theirs = versions(tmp_path, base_stmts, [("MATCH (e:Entity {key: 'ada'}) SET e.name = 'Ada'", {})], [])
     result, out, _ = merged(tmp_path, base, ours, theirs, "generic")
     assert result.conflicts == []

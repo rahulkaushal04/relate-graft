@@ -108,7 +108,7 @@ def test_real_conflict_leaves_store_intact_and_reports(tmp_path):
     open_store(str(repo / "memory")).close()                                   # and the store still opens
 
 
-@pytest.mark.parametrize("args", [["status"], ["resolve", "memory"], ["explain", "abc"], ["view", "-o", "v"],
+@pytest.mark.parametrize("args", [["status"], ["resolve", "memory"], ["explain", "abc"],
                                   ["install", "memory"], ["setup-claude"]])
 def test_git_commands_outside_a_repository_say_so(tmp_path, args):
     r = graft(*args, cwd=tmp_path)
