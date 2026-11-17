@@ -178,9 +178,10 @@ that's a conflict. Git does this line by line; Graft does it node by node and pr
 | **5. Check the rules** | Run Cypher checks on the result: one current fact per slot, a fact replaced at most once, every fact has a source, no loops. |
 | **6. Write or stop** | If everything holds, write a fresh store through Relate and stage it in git. If not, list the conflicts with IDs. A decision (`--choose ID=CHOICE`) re-runs the merge with that choice. |
 
-Why step 5 matters: two agents that each write the *first* fact into an empty slot merge "cleanly" as structure,
-yet the memory now has two current answers. In the [benchmark](#results), 27 of 150 scenarios are like this, and
-Graft flags all 27.
+Why step 5 matters: two agents that each write a fact into the same slot merge cleanly as structure — no node or
+property conflict — yet the memory ends up with two current answers for one question. In the
+[benchmark](#results), 73 of 150 agent-memory scenarios are exactly this; the rule check in step 5 is what catches
+all 73, not the merge structure itself.
 
 ## Use Graft
 

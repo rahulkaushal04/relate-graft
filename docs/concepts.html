@@ -129,9 +129,9 @@
       <tr><td><code>SUPERSEDES</code> is acyclic</td><td>Guards the chain rebuild in step 4 against ever looping</td></tr>
     </table>
     <p>The first row is the one that matters in practice: in the benchmark on
-      <a href="../README.md#results">the README</a>, 27 of 150 agent-memory scenarios hit exactly this, and
-      structure-only merging (no model) let every one of them through silently. A merge that violates a rule is
-      never written — it's reported the same way a conflict is.</p>
+      <a href="../README.md#results">the README</a>, 73 of 150 agent-memory scenarios hit exactly this — two
+      branches write into the same slot, and the merge structure alone is clean. Only the rule check in this step
+      catches them. A merge that violates a rule is never written — it's reported the same way a conflict is.</p>
 
     <h2 id="write">6. Write or stop</h2>
     <p>If every conflict is settled and every rule holds, Graft writes a <em>fresh</em> store through Relate

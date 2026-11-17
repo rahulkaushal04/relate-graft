@@ -82,7 +82,7 @@ def resolve(conflicts: list, nodes: dict, rels: dict, base_nodes: dict, base_rel
     touched |= {nodes[c.key].props.get("slot") for c in conflicts
                 if c.kind == "property" and c.key in nodes and _is_fact(nodes[c.key])}
     notes = []
-    for slot in touched:
+    for slot in sorted(touched):
         chain = sorted((k for k, n in nodes.items() if _is_fact(n) and n.props.get("slot") == slot),
                        key=lambda k: str(nodes[k].props.get("recordedAt")))
         for k in [k for k in rels if k[0] == "SUPERSEDES" and k[1] in chain]:

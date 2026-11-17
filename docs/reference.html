@@ -49,7 +49,7 @@
       <tr><td><code>graft resolve STORE [--choose ID=CHOICE]...</code></td><td>During a <code>git merge</code>, <code>rebase</code> or <code>cherry-pick</code>: merges the store, stages it, and names the command that finishes</td><td>0 merged, 1 conflicts remain</td></tr>
       <tr><td><code>graft status</code></td><td>JSON: whether a git operation is in progress, and each store's open conflicts</td><td>always 0</td></tr>
       <tr><td><code>graft explain ID</code></td><td>One conflict: both sides' value and the evidence each branch added since the base</td><td>0 found, 1 no such conflict</td></tr>
-      <tr><td><code>graft merge BASE OURS THEIRS -o OUT [--model M]</code></td><td>Merges three store directories directly, no git involved</td><td>0 merged, 1 conflicts</td></tr>
+      <tr><td><code>graft merge BASE OURS THEIRS -o OUT [--model M]</code></td><td>Merges three store directories directly, no git involved</td><td>0 merged, 1 conflicts (or an invariant violation after an otherwise-clean merge)</td></tr>
       <tr><td><code>graft check STORE [--model M]</code></td><td>Runs a model's invariants on a store, as Cypher</td><td>0 hold, 1 violated</td></tr>
       <tr><td><code>graft setup-claude</code></td><td>Writes the Claude Code hook, the MCP server registration, and a skill, into this repository</td><td>0</td></tr>
       <tr><td><code>graft hook</code></td><td>The Claude Code hook's entry point; reads hook JSON from stdin, writes hook JSON to stdout</td><td>0</td></tr>
@@ -95,10 +95,22 @@ $ graft explain 90a040ed10
   "id": "90a040ed10", "kind": "property", "element": ["Entity", "kim"], "detail": "name",
   "choices": ["ours", "theirs"], "values": {"base": "Kim", "ours": "Kim Park", "theirs": "Kim Park-Lee"},
   "evidence_added_since_base": {
-    "ours":   [{"relationship": "ABOUT", "labels": ["Fact"],
-                "properties": {"id": "c-f1", "text": "Kim's full name is Kim Park.", "recordedAt": "2026-03-14 09:00:00+00:00"}}],
-    "theirs": [{"relationship": "ABOUT", "labels": ["Fact"],
-                "properties": {"id": "d-f1", "text": "Kim's full name is Kim Park-Lee.", "recordedAt": "2026-03-16 11:00:00+00:00"}}]
+    "ours": [
+      {"direction": "in", "labels": ["Episode"], "relationship": "MENTIONS",
+       "properties": {"id": "c-e1", "session": "c", "kind": "message", "at": "2026-03-14 09:00:00+00:00",
+                      "text": "Kim's full name is Kim Park."}},
+      {"direction": "in", "labels": ["Fact"], "relationship": "ABOUT",
+       "properties": {"id": "c-f1", "slot": "people/kim/name", "text": "Kim's full name is Kim Park.",
+                      "recordedAt": "2026-03-14 09:00:00+00:00", "validFrom": "2026-03-14 09:00:00+00:00"}}
+    ],
+    "theirs": [
+      {"direction": "in", "labels": ["Episode"], "relationship": "MENTIONS",
+       "properties": {"id": "d-e1", "session": "d", "kind": "message", "at": "2026-03-16 11:00:00+00:00",
+                      "text": "Kim's full name is Kim Park-Lee."}},
+      {"direction": "in", "labels": ["Fact"], "relationship": "ABOUT",
+       "properties": {"id": "d-f1", "slot": "people/kim/name", "text": "Kim's full name is Kim Park-Lee.",
+                      "recordedAt": "2026-03-16 11:00:00+00:00", "validFrom": "2026-03-16 11:00:00+00:00"}}
+    ]
   }
 }
 
@@ -210,7 +222,8 @@ else:
       <code>{"generic": Model(...), "memory": Model(...)}</code>; write your own for a different schema
       (<code>resolver</code> can be <code>None</code>). <code>result</code> is a
       <code>MergeResult(conflicts, notes, nodes, rels)</code>; each <code>c</code> in <code>result.conflicts</code>
-      is a <code>Conflict(kind, key, detail, choices)</code> whose <code>c.id</code> is derived from those fields.
+      is a <code>Conflict(kind, key, detail, choices)</code> whose <code>c.id</code> is derived from
+      <code>kind</code>, <code>key</code> and <code>detail</code> (not <code>choices</code>).
       <code>describe(note)</code> turns one of <code>result.notes</code> into a sentence. See
       <a href="test-your-own-data.html">Test your own data</a> for a full worked example of writing your own
       <code>Model</code>.</p>

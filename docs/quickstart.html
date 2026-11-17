@@ -150,15 +150,33 @@ git checkout -q agent-c &amp;&amp; git merge --no-edit agent-d</code></pre>
           anything differently above — use the one Graft actually printed. Ask what each side's evidence is:</p>
         <pre><code>graft explain 26ed62f04f</code></pre>
         <pre><code>{
-  "id": "26ed62f04f", "kind": "property", "element": ["Entity", "ada"], "detail": "name",
-  "choices": ["ours", "theirs"], "values": {"base": "Ada", "ours": "Ada R.", "theirs": "Ada Reyes"},
+  "id": "26ed62f04f",
+  "kind": "property",
+  "element": ["Entity", "ada"],
+  "detail": "name",
+  "choices": ["ours", "theirs"],
+  "values": {"base": "Ada", "ours": "Ada R.", "theirs": "Ada Reyes"},
   "evidence_added_since_base": {
-    "ours":   [{"relationship": "ABOUT", "labels": ["Fact"],
-                "properties": {"id": "C-f1", "text": "Ada goes by Ada R. now.", "recordedAt": "2026-04-03 09:00:00+00:00", ...}}],
-    "theirs": [{"relationship": "ABOUT", "labels": ["Fact"],
-                "properties": {"id": "D-f1", "text": "Ada goes by Ada Reyes now.", "recordedAt": "2026-04-04 09:00:00+00:00", ...}}]
+    "ours": [
+      {"direction": "in", "labels": ["Episode"], "relationship": "MENTIONS",
+       "properties": {"id": "C-e1", "session": "C", "kind": "message", "at": "2026-04-03 09:00:00+00:00",
+                      "text": "Ada goes by Ada R. now."}},
+      {"direction": "in", "labels": ["Fact"], "relationship": "ABOUT",
+       "properties": {"id": "C-f1", "slot": "people/ada/name", "text": "Ada goes by Ada R. now.",
+                      "recordedAt": "2026-04-03 09:00:00+00:00", "validFrom": "2026-04-03 09:00:00+00:00"}}
+    ],
+    "theirs": [
+      {"direction": "in", "labels": ["Episode"], "relationship": "MENTIONS",
+       "properties": {"id": "D-e1", "session": "D", "kind": "message", "at": "2026-04-04 09:00:00+00:00",
+                      "text": "Ada goes by Ada Reyes now."}},
+      {"direction": "in", "labels": ["Fact"], "relationship": "ABOUT",
+       "properties": {"id": "D-f1", "slot": "people/ada/name", "text": "Ada goes by Ada Reyes now.",
+                      "recordedAt": "2026-04-04 09:00:00+00:00", "validFrom": "2026-04-04 09:00:00+00:00"}}
+    ]
   }
 }</code></pre>
+        <p>Each side added one new episode (the message it came from) and one new fact — that's the real evidence,
+          not a summary of it.</p>
         <p>Theirs is newer, so pick it:</p>
         <pre><code>graft resolve memory --choose 26ed62f04f=theirs
 git -c user.email=you@example.com -c user.name=you commit -qm "merge agent-d"</code></pre>
