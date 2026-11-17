@@ -1,0 +1,111 @@
+<svg viewBox="0 0 860 470" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">
+<title>Two git branches each correct Entity ada's name to a different value. Graft matches the entity, compares the property, finds the conflict, and resolves it by time order.</title>
+<style>
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+</style>
+
+<g>
+  <rect x="340" y="20" width="180" height="58" rx="10" fill="#f2f4f3" stroke="#e3e7e4"/>
+  <rect x="340" y="20" width="4" height="58" fill="#9a9d9b"/>
+  <text x="430" y="45" text-anchor="middle" font-weight="600" font-size="16" fill="#131416">Entity ada</text>
+  <text class="mono" x="430" y="66" text-anchor="middle" font-size="13" fill="#5b5e5f">name: "Ada"</text>
+</g>
+
+<g>
+  <path d="M430,78 L180,150" fill="none" stroke="#2f70bb" stroke-width="2.5">
+    <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.14;0.14;1" dur="12s" repeatCount="indefinite"/>
+  </path>
+  <text x="180" y="140" text-anchor="middle" font-weight="600" font-size="14" fill="#2f70bb">
+    agent-c &#183; ours
+    <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.14;0.14;1" dur="12s" repeatCount="indefinite"/>
+  </text>
+  <g>
+    <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.14;0.14;1" dur="12s" repeatCount="indefinite"/>
+    <rect x="85" y="150" width="190" height="78" rx="9" fill="#ffffff" stroke="#e3e7e4"/>
+    <rect x="85" y="150" width="4" height="78" fill="#2f70bb"/>
+    <text class="mono" x="100" y="172" font-size="12" fill="#5b5e5f">people/ada/name</text>
+    <text x="100" y="197" font-style="italic" font-size="16" fill="#131416">&#8594; "Ada R."</text>
+    <text class="mono" x="100" y="217" font-size="12" fill="#5b5e5f">2026-04-03</text>
+  </g>
+</g>
+
+<g>
+  <path d="M430,78 L680,150" fill="none" stroke="#a86f0c" stroke-width="2.5">
+    <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.14;0.14;1" dur="12s" repeatCount="indefinite"/>
+  </path>
+  <text x="680" y="140" text-anchor="middle" font-weight="600" font-size="14" fill="#a86f0c">
+    agent-d &#183; theirs
+    <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.14;0.14;1" dur="12s" repeatCount="indefinite"/>
+  </text>
+  <g>
+    <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.14;0.14;1" dur="12s" repeatCount="indefinite"/>
+    <rect x="585" y="150" width="190" height="78" rx="9" fill="#ffffff" stroke="#e3e7e4"/>
+    <rect x="585" y="150" width="4" height="78" fill="#a86f0c"/>
+    <text class="mono" x="600" y="172" font-size="12" fill="#5b5e5f">people/ada/name</text>
+    <text x="600" y="197" font-style="italic" font-size="16" fill="#131416">&#8594; "Ada Reyes"</text>
+    <text class="mono" x="600" y="217" font-size="12" fill="#5b5e5f">2026-04-04</text>
+  </g>
+</g>
+
+<g>
+  <path d="M180,228 L430,265" fill="none" stroke="#2f70bb" stroke-width="2" stroke-dasharray="5 5">
+    <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.34;0.34;1" dur="12s" repeatCount="indefinite"/>
+  </path>
+  <path d="M680,228 L430,265" fill="none" stroke="#a86f0c" stroke-width="2" stroke-dasharray="5 5">
+    <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.34;0.34;1" dur="12s" repeatCount="indefinite"/>
+  </path>
+  <circle cx="430" cy="265" r="30" fill="#ffffff">
+    <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.34;0.34;1" dur="12s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="430" cy="265" r="30" fill="none" stroke-width="3">
+    <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.34;0.34;1" dur="12s" repeatCount="indefinite"/>
+    <animate attributeName="stroke" values="#c4242a;#c4242a;#1e7b4f;#1e7b4f" keyTimes="0;0.56;0.56;1" dur="12s" repeatCount="indefinite" calcMode="discrete"/>
+  </circle>
+  <text x="430" y="272" text-anchor="middle" font-weight="700" font-size="20" fill="#c4242a">
+    ?
+    <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.34;0.34;0.56;0.56;1" dur="12s" repeatCount="indefinite"/>
+  </text>
+  <text x="430" y="272" text-anchor="middle" font-weight="700" font-size="20" fill="#1e7b4f">
+    &#10003;
+    <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.56;0.56;1" dur="12s" repeatCount="indefinite"/>
+  </text>
+  <text class="mono" x="345" y="270" text-anchor="end" font-size="13" fill="#2f70bb">
+    "Ada R."
+    <animate attributeName="opacity" values="0;0;1;1;0.35;0.35" keyTimes="0;0.34;0.34;0.56;0.56;1" dur="12s" repeatCount="indefinite"/>
+  </text>
+  <text class="mono" x="515" y="270" text-anchor="start" font-size="13" font-weight="600" fill="#a86f0c">
+    "Ada Reyes"
+    <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.34;0.34;1" dur="12s" repeatCount="indefinite"/>
+  </text>
+</g>
+
+<g>
+  <path d="M430,295 L430,330" stroke="#1e7b4f" stroke-width="2.5">
+    <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.56;0.56;1" dur="12s" repeatCount="indefinite"/>
+  </path>
+  <g>
+    <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.56;0.56;1" dur="12s" repeatCount="indefinite"/>
+    <rect x="335" y="330" width="190" height="92" rx="10" fill="#f2f4f3" stroke="#e3e7e4"/>
+    <rect x="335" y="330" width="4" height="92" fill="#1e7b4f"/>
+    <text x="430" y="353" text-anchor="middle" font-weight="600" font-size="15" fill="#131416">memory</text>
+    <text class="mono" x="430" y="373" text-anchor="middle" font-size="12.5" fill="#5b5e5f">name: "Ada Reyes"</text>
+    <text class="mono" x="430" y="391" text-anchor="middle" font-size="11.5" fill="#5b5e5f">chain rebuilt, time order</text>
+    <text class="mono" x="430" y="409" text-anchor="middle" font-size="11.5" fill="#1e7b4f">&#10003; invariants hold</text>
+  </g>
+</g>
+
+<g font-size="16" text-anchor="middle">
+  <text x="430" y="452" fill="#5b5e5f">Two branches, same memory.
+    <animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.14;0.14;1" dur="12s" repeatCount="indefinite"/>
+  </text>
+  <text x="430" y="452" fill="#5b5e5f">Each corrects Ada's name differently.
+    <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.14;0.14;0.34;0.34;1" dur="12s" repeatCount="indefinite"/>
+  </text>
+  <text x="430" y="452" fill="#5b5e5f">Graft finds the conflict and asks.
+    <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.34;0.34;0.56;0.56;1" dur="12s" repeatCount="indefinite"/>
+  </text>
+  <text x="430" y="452" fill="#5b5e5f">Resolved by time order. Nothing lost.
+    <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.56;0.56;1" dur="12s" repeatCount="indefinite"/>
+  </text>
+</g>
+</svg>

@@ -88,6 +88,14 @@ practical than this README:
 | [Test your own data](docs/test-your-own-data.html) | Run Graft on a schema it's never seen, watch a structurally-clean merge be quietly wrong, and fix it with an invariant you write yourself. |
 | [Reference](docs/reference.html) | Every CLI command, MCP tool, Python API call and config setting, with real verified output. |
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/walkthrough-dark.svg">
+    <img src="assets/walkthrough-light.svg" alt="Two branches each correct Entity ada's name differently; Graft finds the conflict, resolves it by time order, and the merged store passes its invariants." width="640">
+  </picture>
+</p>
+<p align="center">The same merge animated: <a href="docs/walkthrough.html#fig-1">see it full-size, and four more scenarios</a>.</p>
+
 ## Try it in two minutes
 
 You need Python 3.10 or newer, git, and [uv](https://docs.astral.sh/uv/).

@@ -7,5 +7,6 @@ __pycache__/
 dist/
 build/
 *.egg-info/
-# Relate stores are committed WHOLE, including .cypherlite.lock and .cypherlite.writer:
-# they mark the directory's storage role, and a clone without them fails to open.
+assets/diagrams.html
+assets/social.html
+assets/gen-walkthrough-svg.py
