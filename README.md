@@ -16,7 +16,7 @@ over MCP, and as a Python library.
 [![Tests: 64](https://img.shields.io/badge/tests-64_passing-brightgreen)](tests/)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 
-[Docs](docs/index.html) · [Try it](#try-it-in-two-minutes) · [Use case](#use-case) ·
+[Docs](https://rahulkaushal04.github.io/relate-graft/) · [Try it](#try-it-in-two-minutes) · [Use case](#use-case) ·
 [How it uses Relate](#how-it-uses-relate) · [How it works](#how-it-works) · [Use it](#use-graft) ·
 [Results](#results) · [Data](#where-the-data-lives) · [Limits](#design-choices-and-limits)
 
@@ -33,7 +33,7 @@ graft merged the Relate store memory (memory model, 19 nodes, 33 relationships) 
   Rebuilt the correction chain of docs/owner (2 facts) in time order.
 ```
 
-**[Read the docs →](docs/index.html)**: a quickstart, how the merge actually works step by step, eleven worked
+**[Read the docs →](https://rahulkaushal04.github.io/relate-graft/)**: a quickstart, how the merge actually works step by step, eleven worked
 real-world scenarios, and a guide to running Graft on a schema of your own.
 
 ## The problem in one minute
@@ -75,18 +75,17 @@ What Graft does, in plain terms:
 
 ## Documentation
 
-**[rahulkaushal04.github.io/relate-graft](https://rahulkaushal04.github.io/relate-graft/)** (or
-[docs/index.html](docs/index.html) in this repo) is the full documentation site, more detailed and more
-practical than this README:
+**[rahulkaushal04.github.io/relate-graft](https://rahulkaushal04.github.io/relate-graft/)** is the full
+documentation site, more detailed and more practical than this README:
 
 | Page | What it covers |
 |---|---|
-| [Quickstart](docs/quickstart.html) | Install Graft, build a real store, merge it twice: once clean, once a genuine conflict. Every command's real output. |
-| [How Graft works](docs/concepts.html) | The six-step pipeline in full: matching, comparing, repairing edges, the memory model, invariants, writing. What's generic and what's specific to one schema. |
-| [Watch it merge](docs/walkthrough.html) | Five real scenarios, animated step by step: the graph changing, not just a transcript. |
-| [Real-world scenarios](docs/use-cases.html) | All 11 scenarios from the test suite, written up as context, objective, workflow, outcome. |
-| [Test your own data](docs/test-your-own-data.html) | Run Graft on a schema it's never seen, watch a structurally-clean merge be quietly wrong, and fix it with an invariant you write yourself. |
-| [Reference](docs/reference.html) | Every CLI command, MCP tool, Python API call and config setting, with real verified output. |
+| [Quickstart](https://rahulkaushal04.github.io/relate-graft/quickstart.html) | Install Graft, build a real store, merge it twice: once clean, once a genuine conflict. Every command's real output. |
+| [How Graft works](https://rahulkaushal04.github.io/relate-graft/concepts.html) | The six-step pipeline in full: matching, comparing, repairing edges, the memory model, invariants, writing. What's generic and what's specific to one schema. |
+| [Watch it merge](https://rahulkaushal04.github.io/relate-graft/walkthrough.html) | Five real scenarios, animated step by step: the graph changing, not just a transcript. |
+| [Real-world scenarios](https://rahulkaushal04.github.io/relate-graft/use-cases.html) | All 11 scenarios from the test suite, written up as context, objective, workflow, outcome. |
+| [Test your own data](https://rahulkaushal04.github.io/relate-graft/test-your-own-data.html) | Run Graft on a schema it's never seen, watch a structurally-clean merge be quietly wrong, and fix it with an invariant you write yourself. |
+| [Reference](https://rahulkaushal04.github.io/relate-graft/reference.html) | Every CLI command, MCP tool, Python API call and config setting, with real verified output. |
 
 <p align="center">
   <picture>
@@ -94,7 +93,7 @@ practical than this README:
     <img src="assets/walkthrough-light.svg" alt="Two branches each correct Entity ada's name differently; Graft finds the conflict, resolves it by time order, and the merged store passes its invariants." width="640">
   </picture>
 </p>
-<p align="center">The same merge animated: <a href="docs/walkthrough.html#fig-1">see it full-size, and four more scenarios</a>.</p>
+<p align="center">The same merge animated: <a href="https://rahulkaushal04.github.io/relate-graft/walkthrough.html#fig-1">see it full-size, and four more scenarios</a>.</p>
 
 ## Try it in two minutes
 
@@ -119,10 +118,10 @@ install):
 python3 -m venv .venv && .venv/bin/pip install -U pip && .venv/bin/pip install -e '.[dev]'
 ```
 
-From there, **[docs/quickstart.html](docs/quickstart.html)** walks through building a real store, merging two
-branches that agree, and then two that genuinely disagree, with Graft's real output at every step, not a
-transcript. **[docs/test-your-own-data.html](docs/test-your-own-data.html)** does the same thing on a schema
-Graft has never seen, including writing your own invariant.
+From there, **[the quickstart](https://rahulkaushal04.github.io/relate-graft/quickstart.html)** walks through
+building a real store, merging two branches that agree, and then two that genuinely disagree, with Graft's real
+output at every step, not a transcript. **[Test your own data](https://rahulkaushal04.github.io/relate-graft/test-your-own-data.html)**
+does the same thing on a schema Graft has never seen, including writing your own invariant.
 
 ## Use case
 
@@ -194,8 +193,8 @@ all 73, not the merge structure itself.
 
 ## Use Graft
 
-Every command, the MCP tools' exact JSON, and the Python API's full surface are in
-[docs/reference.html](docs/reference.html). This section is the quickstart.
+Every command, the MCP tools' exact JSON, and the Python API's full surface are in the
+[reference](https://rahulkaushal04.github.io/relate-graft/reference.html). This section is the quickstart.
 
 ### In git
 
@@ -281,7 +280,7 @@ else:
 
 `base`, `ours` and `theirs` are paths to Relate stores (folders or `.rl` files). `out` must be a new path. `describe(note)`
 turns `result.notes` into sentences. For your own schema, write a `Model(name, resolver, invariants)`. See
-[docs/test-your-own-data.html](docs/test-your-own-data.html) for a full worked example.
+[Test your own data](https://rahulkaushal04.github.io/relate-graft/test-your-own-data.html) for a full worked example.
 [tests/test_api.py](tests/test_api.py) runs the snippet above exactly as written.
 
 ## Results
@@ -315,7 +314,7 @@ silently.
 ### Real-world scenarios
 
 [tests/test_scenarios.py](tests/test_scenarios.py) merges stores modelled on recipes from Relate's cookbook. Each
-expected result was written before the test first ran. [docs/use-cases.html](docs/use-cases.html) walks through
+expected result was written before the test first ran. [Real-world scenarios](https://rahulkaushal04.github.io/relate-graft/use-cases.html) walks through
 all 11, context, objective, workflow and outcome for each.
 
 | Scenario | What happens | What must hold |
