@@ -77,9 +77,10 @@
       have:</p>
     <table>
       <tr><th>Case</th><th>What happens</th></tr>
-      <tr><td>Added on both sides, differently</td><td><code>add/add</code> conflict</td></tr>
-      <tr><td>Deleted on one side, edited on the other</td><td>The delete wins, noted as <code>"delete wins over modify"</code>, never silent</td></tr>
-      <tr><td>Same key, new element id on one side (deleted and re-created)</td><td>That's a <em>replace</em>, not an edit. Replace racing a concurrent edit is a <code>replace/modify</code> conflict</td></tr>
+      <tr><td>Added on both sides, differently (a node, or a relationship)</td><td><code>add/add</code> conflict</td></tr>
+      <tr><td>Deleted on one side, plainly edited on the other</td><td>The delete wins, noted as <code>"delete wins over modify"</code>, never silent</td></tr>
+      <tr><td>Deleted on one side, <em>replaced</em> on the other (deleted and re-created, so it kept its key but got a new element id)</td><td>A delete racing a replace is a <code>delete/replace</code> conflict, not an automatic delete-wins</td></tr>
+      <tr><td>Same key, new element id on one side (deleted and re-created), racing a concurrent edit on the other</td><td>That's a <em>replace</em>, not an edit. A <code>replace/modify</code> conflict</td></tr>
       <tr><td>A whole store rewritten (most ids changed, e.g. by an earlier Graft merge)</td><td><code>_lineage()</code> remaps the new ids back onto the base's, so the rewrite is treated as edits, not mass replacement</td></tr>
     </table>
     <p>Relationships of the same type between the same two nodes (an order history's many <code>BOUGHT</code>
