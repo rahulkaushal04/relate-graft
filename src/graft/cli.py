@@ -96,7 +96,7 @@ def _run(a) -> int:
         print(f"{model.name} model: " + ("all invariants hold" if not bad else f"violations {bad}"))
         return 1 if bad else 0
     _stores(a.base, a.ours, a.theirs)
-    model = MODELS[a.model] if a.model else detect(a.base)
+    model = MODELS[a.model] if a.model else detect(a.base, a.ours, a.theirs)
     result = merge(a.base, a.ours, a.theirs, resolver=model.resolver)
     if result.conflicts:
         for c in result.conflicts:

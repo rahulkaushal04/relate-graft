@@ -104,7 +104,9 @@ def _merge_nodes(bn, on, tn, d: _Decisions, notes) -> dict:
             else:
                 v = d.settle(Conflict("replace/modify", k), {"ours": o, "theirs": t}, o)
         else:
-            v = Node(b.eid, tuple(sorted(set(o.labels) | set(t.labels))), _merge_props(b.props, o.props, t.props, k, d))
+            b_, o_, t_ = set(b.labels), set(o.labels), set(t.labels)
+            labels = (b_ & o_ & t_) | (o_ - b_) | (t_ - b_)        # a label either side removed stays removed
+            v = Node(b.eid, tuple(sorted(labels)), _merge_props(b.props, o.props, t.props, k, d))
         if v is not None:
             nodes[k] = v
     return nodes

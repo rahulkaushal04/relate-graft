@@ -13,7 +13,7 @@ over MCP, and as a Python library.
 [![Relate 1.0.1](https://img.shields.io/badge/Relate-1.0.1-13865b)](https://relatedb.ai)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776ab?logo=python&logoColor=white)](pyproject.toml)
 [![MCP server](https://img.shields.io/badge/MCP-server-6b4fbb)](#with-an-ai-agent-claude-code-and-mcp)
-[![Tests: 64](https://img.shields.io/badge/tests-64_passing-brightgreen)](tests/)
+[![Tests: 67](https://img.shields.io/badge/tests-67_passing-brightgreen)](tests/)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 
 [Docs](https://rahulkaushal04.github.io/relate-graft/) · [Try it](#try-it-in-two-minutes) · [Use case](#use-case) ·
@@ -108,7 +108,7 @@ make install   # creates .venv with graft and its test tools
 ```
 
 ```bash
-make test      # 64 tests, about 40 seconds
+make test      # 67 tests, about 40 seconds
 ```
 
 No uv? Instead of `make install`, run this with Python 3.10 or newer (the `pip` upgrade is needed for an editable
@@ -268,7 +268,7 @@ The CLI, hook and MCP server are all built on a small API:
 ```python
 from graft import check, detect, merge, write
 
-model = detect(base)                                  # Relate's agent-memory model, or generic
+model = detect(base, ours, theirs)                    # Relate's agent-memory model, or generic
 result = merge(base, ours, theirs, resolver=model.resolver)
 if result.conflicts:
     for c in result.conflicts:
@@ -391,7 +391,7 @@ src/graft/
   agents/          the Claude Code hook, the MCP server, graft setup-claude
   testing.py       helpers that build example stores for the tests and benchmark
   cli.py           the graft command
-tests/             64 tests; test_scenarios.py holds the real-world merges
+tests/             67 tests; test_scenarios.py holds the real-world merges
 bench/run.py       the benchmark behind Results
 examples/team-memory/  a persistent Relate store, committed whole (see Where the data lives)
 docs/              documentation, hosted on GitHub Pages: docs/index.html is the front page

@@ -2,7 +2,7 @@
 
     from graft import detect, merge, write, check
 
-    model = detect(base)                                   # Relate's agent-memory model, or generic
+    model = detect(base, ours, theirs)                     # Relate's agent-memory model, or generic
     result = merge(base, ours, theirs, resolver=model.resolver)
     if not result.conflicts:
         write(out, [base, ours, theirs], result.nodes, result.rels)

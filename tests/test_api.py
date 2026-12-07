@@ -14,7 +14,7 @@ def test_readme_library_example(tmp_path):
     # --- the README example, verbatim
     from graft import check, detect, merge, write
 
-    model = detect(base)                                  # Relate's agent-memory model, or generic
+    model = detect(base, ours, theirs)                    # Relate's agent-memory model, or generic
     result = merge(base, ours, theirs, resolver=model.resolver)
     if result.conflicts:
         for c in result.conflicts:

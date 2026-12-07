@@ -46,6 +46,17 @@ def test_same_property_changed_differently_is_a_conflict(stores):
     assert kinds(merge(p["base"], p["ours"], p["theirs"])) == ["property"]
 
 
+def test_label_changes_merge_against_the_base(stores):
+    """A label one side removed stays removed when the other side edits the same node."""
+    p = stores(BASE + [("MATCH (p:Person) SET p:Active", {})],
+               [("MATCH (p:Person {name:'ada'}) REMOVE p:Active SET p:Lead", {})],
+               [("MATCH (p:Person {name:'ada'}) SET p.role = 'pm'", {})])
+    r = merge(p["base"], p["ours"], p["theirs"])
+    assert not r.conflicts
+    assert r.nodes[("Person", "ada")].labels == ("Lead", "Person")
+    assert r.nodes[("Person", "ada")].props["role"] == "pm"
+
+
 def test_identical_changes_merge_once(stores):
     same = [("MATCH (p:Person {name:'ada'}) SET p.role = 'lead'", {})]
     merged_equals_sequential(stores(BASE, same, same), same, [])

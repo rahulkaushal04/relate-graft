@@ -60,7 +60,7 @@
     </table>
     <p>Model names are <code>generic</code> (structure and invariants only) or <code>memory</code> (Relate's
       agent-memory model, with the <code>SUPERSEDES</code>-chain resolver). Left unset, every command that needs
-      one calls <code>detect()</code>, which picks <code>memory</code> if the store has <code>Fact</code> nodes
+      one calls <code>detect()</code>, which picks <code>memory</code> if the store (for a merge, any of base, ours and theirs) has <code>Fact</code> nodes
       with a <code>slot</code> property, else <code>generic</code>. There's no third choice from the CLI. A
       <code>Model</code> you write yourself is used through the <a href="#python">Python API</a>, not
       <code>--model</code> (see <a href="test-your-own-data.html">Test your own data</a>).</p>
@@ -207,7 +207,7 @@ wrote .claude/settings.json, .mcp.json, .claude/skills/graft/SKILL.md; restart C
     <p>Everything above is built on this surface (<code>src/graft/__init__.py</code>):</p>
     <pre><code>from graft import check, detect, merge, write
 
-model = detect(base)                                  # Relate's agent-memory model, or generic
+model = detect(base, ours, theirs)                    # Relate's agent-memory model, or generic
 result = merge(base, ours, theirs, resolver=model.resolver)
 if result.conflicts:
     for c in result.conflicts:

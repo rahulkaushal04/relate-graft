@@ -38,7 +38,7 @@ def versions(tmp_path, base, ours, theirs, ext=""):
 
 
 def merged(tmp_path, base, ours, theirs, model=None):
-    model = MODELS[model] if model else detect(base)
+    model = MODELS[model] if model else detect(base, ours, theirs)
     result = merge(base, ours, theirs, resolver=model.resolver)
     out = str(tmp_path / ("merged" + (".rl" if base.endswith(".rl") else "")))
     if not result.conflicts:

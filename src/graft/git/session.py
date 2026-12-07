@@ -117,7 +117,7 @@ class Session:
         return json.load(open(path)) if os.path.exists(path) else {}
 
     def model(self):
-        return MODELS[self.model_name] if self.model_name else detect(self._v("base"))
+        return MODELS[self.model_name] if self.model_name else detect(*(self._v(v) for v in ("base", "ours", "theirs")))
 
     # ------------------------------------------------------------- merge
     def run(self) -> dict:

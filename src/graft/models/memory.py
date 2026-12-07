@@ -81,6 +81,7 @@ def resolve(conflicts: list, nodes: dict, rels: dict, base_nodes: dict, base_rel
                if _is_fact(n) and (k not in base_nodes or stable(base_nodes[k].props) != stable(n.props))}
     touched |= {nodes[c.key].props.get("slot") for c in conflicts
                 if c.kind == "property" and c.key in nodes and _is_fact(nodes[c.key])}
+    touched.discard(None)                             # a fact with no slot is in no correction chain
     notes = []
     for slot in sorted(touched):
         chain = sorted((k for k, n in nodes.items() if _is_fact(n) and n.props.get("slot") == slot),

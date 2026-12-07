@@ -19,11 +19,15 @@ MODELS = {
 }
 
 
-def detect(path: str) -> Model:
-    """Relate's agent-memory model if the store has Fact nodes with a slot; otherwise generic."""
+def _has_facts(path: str) -> bool:
     c = open_store(path)
     try:
-        has_facts = c.execute("MATCH (f:Fact) WHERE f.slot IS NOT NULL RETURN count(f) > 0 AS yes").fetchall()[0]["yes"]
+        return c.execute("MATCH (f:Fact) WHERE f.slot IS NOT NULL RETURN count(f) > 0 AS yes").fetchall()[0]["yes"]
     finally:
         c.close()
-    return MODELS["memory" if has_facts else "generic"]
+
+
+def detect(*paths: str) -> Model:
+    """Relate's agent-memory model if any of the stores has Fact nodes with a slot; otherwise generic. Pass base,
+    ours and theirs: a memory that starts empty has its first facts only on the branches."""
+    return MODELS["memory" if any(_has_facts(p) for p in paths) else "generic"]

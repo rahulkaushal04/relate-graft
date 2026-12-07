@@ -58,3 +58,22 @@ def test_structure_alone_breaks_the_memory_invariant_and_check_catches_it(stores
     assert not r.conflicts
     write(p["out"], p["base"], r.nodes, r.rels)
     assert check(p["out"], INVARIANTS) == {"one current fact per slot": 1}
+
+
+def test_memory_that_starts_empty_is_merged_as_memory(stores):
+    """A new memory has no facts at the branch point; the branches' facts still pick the memory model."""
+    from graft.cli import main
+    from graft.testing import MEMORY_SCHEMA, entity
+    empty = [(s, {}) for s in MEMORY_SCHEMA] + [entity(k) for k in ("ada", "noor")] + [entity("docs", "Project")]
+    p = stores(empty, [DOCS_A], [DOCS_B])
+    assert detect(p["base"], p["ours"], p["theirs"]).name == "memory"
+    assert main(["merge", p["base"], p["ours"], p["theirs"], "-o", p["out"]]) == 0
+    assert current(p["out"], "docs/owner") == ["Noor owns the docs."]
+
+
+def test_a_fact_without_a_slot_is_left_out_of_slot_chains(stores):
+    note = ("CREATE (:Fact {id: 'n1', text: 'a note'})-[:FROM]->(:Episode {id: 'n1-e'})", {})
+    p = stores(memory_base(), [note, DOCS_A], [])
+    r = merge(p["base"], p["ours"], p["theirs"], resolver=MODELS["memory"].resolver)
+    assert not r.conflicts
+    assert ("chronological slot chain", None, 1) not in r.notes
