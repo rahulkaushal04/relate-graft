@@ -10,6 +10,7 @@ import hashlib
 import json
 import os
 import shutil
+from contextlib import contextmanager
 from typing import NamedTuple
 
 import relate
@@ -28,6 +29,22 @@ class Rel(NamedTuple):
 
 def open_store(path: str, read_only: bool = True):
     return relate.connect(path, read_only=read_only)
+
+
+@contextmanager
+def snapshot_format(name: str | None):
+    """Set the codec a new directory store is written in, for this block only. Left set, it would make every later
+    open in the same process (the MCP server's, say) demand that codec of stores written in another one."""
+    before = os.environ.get("RELATE_SNAPSHOT_FORMAT")
+    if name:
+        os.environ["RELATE_SNAPSHOT_FORMAT"] = name
+    try:
+        yield
+    finally:
+        if before is None:
+            os.environ.pop("RELATE_SNAPSHOT_FORMAT", None)
+        else:
+            os.environ["RELATE_SNAPSHOT_FORMAT"] = before
 
 
 def codec(path: str) -> str:
@@ -147,22 +164,21 @@ def write(out: str, schema_from, nodes: dict, rels: dict) -> None:
     if os.path.exists(out):
         raise FileExistsError(f"{out} already exists; write the merge to a new path")
     sources = [schema_from] if isinstance(schema_from, str) else list(schema_from)
-    if not is_single_file(sources[0]):
-        os.environ["RELATE_SNAPSHOT_FORMAT"] = codec(sources[0])
     schema = list(dict.fromkeys(stmt for src in sources for stmt in schema_statements(src)))
-    c = open_store(out, read_only=False)
-    try:
-        for stmt in schema:
-            c.execute(stmt)
-        eid = {}
-        for k, n in nodes.items():
-            labels = "".join(f":`{label}`" for label in n.labels)
-            eid[k] = c.execute(f"CREATE (n{labels}) SET n = $p RETURN elementId(n) AS id", {"p": n.props}).fetchall()[0]["id"]
-        for (rtype, a, b, *_), r in rels.items():
-            c.execute(f"MATCH (a), (b) WHERE elementId(a) = $a AND elementId(b) = $b "
-                      f"CREATE (a)-[r:`{rtype}`]->(b) SET r = $p", {"a": eid[a], "b": eid[b], "p": r.props})
-    finally:
-        c.close()
+    with snapshot_format(None if is_single_file(sources[0]) else codec(sources[0])):
+        c = open_store(out, read_only=False)
+        try:
+            for stmt in schema:
+                c.execute(stmt)
+            eid = {}
+            for k, n in nodes.items():
+                labels = "".join(f":`{label}`" for label in n.labels)
+                eid[k] = c.execute(f"CREATE (n{labels}) SET n = $p RETURN elementId(n) AS id", {"p": n.props}).fetchall()[0]["id"]
+            for (rtype, a, b, *_), r in rels.items():
+                c.execute(f"MATCH (a), (b) WHERE elementId(a) = $a AND elementId(b) = $b "
+                          f"CREATE (a)-[r:`{rtype}`]->(b) SET r = $p", {"a": eid[a], "b": eid[b], "p": r.props})
+        finally:
+            c.close()
 
 
 def canonical(path: str) -> tuple:

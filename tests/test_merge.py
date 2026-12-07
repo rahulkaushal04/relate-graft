@@ -114,3 +114,18 @@ def test_typed_values_round_trip(stores):
     c.close()
     assert row["s"] == dt.datetime(2026, 3, 2, 10, 0, tzinfo=dt.timezone.utc)
     assert list(row["v"].values) == [0.5, 0.25]
+
+
+def test_merge_output_order_is_the_same_in_every_process(stores):
+    """Notes, conflicts and the order nodes are written in must not depend on Python's per-process hash seed."""
+    import os
+    import subprocess
+    import sys
+    from graft.testing import fact, memory_base
+    p = stores(memory_base(), [("MATCH (e:Entity {key: 'grace'}) DETACH DELETE e", {})],
+               [fact("b-f1", "b-e1", "B", "2026-03-11T09:00:00Z", "grace/timezone", ["grace"], "Grace is in Lisbon.")])
+    code = ("import sys; from graft import merge, MODELS; r = merge(*sys.argv[1:4], resolver=MODELS['memory'].resolver); "
+            "print(r.notes, r.conflicts, list(r.nodes), list(r.rels))")
+    outs = {subprocess.run([sys.executable, "-c", code, p["base"], p["ours"], p["theirs"]], capture_output=True, text=True,
+                           check=True, env={**os.environ, "PYTHONHASHSEED": seed}).stdout for seed in ("1", "3", "6")}
+    assert len(outs) == 1

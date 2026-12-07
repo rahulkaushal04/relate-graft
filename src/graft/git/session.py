@@ -16,7 +16,7 @@ import subprocess
 from .. import invariants as inv
 from ..merge import Conflict, describe, merge
 from ..models import MODELS, detect
-from ..store import copy, is_store, open_store, remove, schema_keys, stable, write
+from ..store import copy, is_store, open_store, remove, schema_keys, snapshot_format, stable, write
 
 
 def git(*args: str, cwd: str | None = None) -> str:
@@ -48,6 +48,8 @@ def conflicted_stores(repo: str) -> list[str]:
             continue
         parts = path.split("/")
         for i in range(len(parts) - 1, 0, -1):
+            if parts[i - 1] == ".cypherlite":            # a markdown store's internals, not its root
+                continue
             candidate = "/".join(parts[:i])
             if is_store(os.path.join(repo, candidate)) or _store_in(repo, operation(repo)[0], candidate):
                 roots.add(candidate)
@@ -224,19 +226,19 @@ class Session:
     def _write_conflict_graph(self, report: dict) -> None:
         path = self._path("conflicts")
         shutil.rmtree(path, ignore_errors=True)
-        os.environ["RELATE_SNAPSHOT_FORMAT"] = "json"
-        c = open_store(path, read_only=False)
-        try:
-            meta = json.load(open(self._path("meta.json")))
-            c.execute("CREATE (:Merge {store: $s, model: $m, base: $b, ours: $o, theirs: $t})",
-                      {"s": report["store"], "m": report["model"], "b": meta["base"], "o": meta["ours"], "t": meta["theirs"]})
-            for x in report["conflicts"]:
-                c.execute("MATCH (m:Merge) CREATE (m)-[:HAS]->(:Conflict {id: $id, kind: $kind, element: $el, "
-                          "detail: $detail, choices: $choices, base: $b, ours: $o, theirs: $t})",
-                          {"id": x["id"], "kind": x["kind"], "el": json.dumps(x["element"]), "detail": x["detail"],
-                           "choices": x["choices"], "b": json.dumps(x["values"]["base"], default=str),
-                           "o": json.dumps(x["values"]["ours"], default=str), "t": json.dumps(x["values"]["theirs"], default=str)})
-            for name, n in report["invariant_violations"].items():
-                c.execute("MATCH (m:Merge) CREATE (m)-[:HAS]->(:Violation {invariant: $n, count: $c})", {"n": name, "c": n})
-        finally:
-            c.close()
+        with snapshot_format("json"):
+            c = open_store(path, read_only=False)
+            try:
+                meta = json.load(open(self._path("meta.json")))
+                c.execute("CREATE (:Merge {store: $s, model: $m, base: $b, ours: $o, theirs: $t})",
+                          {"s": report["store"], "m": report["model"], "b": meta["base"], "o": meta["ours"], "t": meta["theirs"]})
+                for x in report["conflicts"]:
+                    c.execute("MATCH (m:Merge) CREATE (m)-[:HAS]->(:Conflict {id: $id, kind: $kind, element: $el, "
+                              "detail: $detail, choices: $choices, base: $b, ours: $o, theirs: $t})",
+                              {"id": x["id"], "kind": x["kind"], "el": json.dumps(x["element"]), "detail": x["detail"],
+                               "choices": x["choices"], "b": json.dumps(x["values"]["base"], default=str),
+                               "o": json.dumps(x["values"]["ours"], default=str), "t": json.dumps(x["values"]["theirs"], default=str)})
+                for name, n in report["invariant_violations"].items():
+                    c.execute("MATCH (m:Merge) CREATE (m)-[:HAS]->(:Violation {invariant: $n, count: $c})", {"n": name, "c": n})
+            finally:
+                c.close()

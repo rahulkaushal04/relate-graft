@@ -65,7 +65,7 @@ class _Decisions:
 
 def _merge_props(base: dict, ours: dict, theirs: dict, key, d: _Decisions) -> dict:
     merged = {}
-    for p in set(base) | set(ours) | set(theirs):
+    for p in sorted(set(base) | set(ours) | set(theirs)):
         b, o, t = base.get(p), ours.get(p), theirs.get(p)
         if _same(o, t) or _same(t, b):
             v = o
@@ -83,7 +83,7 @@ def _merge_nodes(bn, on, tn, d: _Decisions, notes) -> dict:
     for k in bn:
         if is_unkeyed(k) and (k not in on or k not in tn):
             d.conflicts.append(Conflict("unkeyed node changed", k, "add a uniqueness constraint for this label", ()))
-    for k in set(bn) | set(on) | set(tn):
+    for k in sorted(set(bn) | set(on) | set(tn)):       # sorted: set order changes with the hash seed
         b, o, t = bn.get(k), on.get(k), tn.get(k)
         if _same(o, t) or _same(t, b):
             v = o
@@ -114,7 +114,7 @@ def _merge_nodes(bn, on, tn, d: _Decisions, notes) -> dict:
 
 def _merge_rels(br, orl, tr, nodes, d: _Decisions, notes) -> dict:
     rels = {}
-    for k in set(br) | set(orl) | set(tr):
+    for k in sorted(set(br) | set(orl) | set(tr)):
         b, o, t = br.get(k), orl.get(k), tr.get(k)
         if _same(o, t) or _same(t, b):
             v = o

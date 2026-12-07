@@ -5,10 +5,11 @@ import subprocess
 import sys
 
 import anyio
+import pytest
 
 from graft.store import open_store
 from graft.testing import fact, run
-from test_git import ADA, LIN, NOOR, graft, sh, two_branch_repo
+from test_git import ADA, LIN, NOOR, graft, sh, store_name, two_branch_repo
 
 
 def renamed(name, fact_id, at, session):
@@ -212,3 +213,20 @@ def test_leftover_state_never_touches_a_store_git_did_not_flag(tmp_path):
     sh("git merge --no-edit agent-a", repo, check=False)                 # conflicts in notes.txt only
     assert json.loads(graft("status", cwd=repo).stdout)["stores"] == []
     assert "memory" not in sh("git diff --cached --name-only", repo).stdout
+
+
+@pytest.mark.parametrize("codec", ["json", "markdown", "parquet", "rl"])
+def test_mcp_finds_explains_and_resolves_in_every_store_format(tmp_path, monkeypatch, codec):
+    """One long-lived MCP server process: status, explain and resolve, with no store named by the agent."""
+    from graft.agents import mcp_server
+    repo = two_branch_repo(tmp_path, codec, renamed("Ada L.", "a-f9", "2026-03-10T09:00:00Z", "A"),
+                           renamed("Ada Lovelace", "b-f9", "2026-03-14T09:00:00Z", "B"))
+    sh("git merge --no-edit agent-b", repo, check=False)
+    monkeypatch.delenv("RELATE_SNAPSHOT_FORMAT", raising=False)          # a fresh server process sets nothing
+    monkeypatch.setenv("GRAFT_REPO", str(repo))
+    ((store,),) = [[s["store"] for s in mcp_server.graft_status()["stores"]]]
+    assert store == store_name(codec)
+    (c,) = mcp_server.graft_status()["stores"][0]["conflicts"]
+    assert mcp_server.graft_explain(c["id"])["evidence_added_since_base"]["theirs"]
+    assert mcp_server.graft_resolve(c["id"], "theirs")["merged"]
+    assert name_in(str(repo / store)) == "Ada Lovelace"
